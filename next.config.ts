@@ -28,6 +28,11 @@ const nextConfig: NextConfig = {
         destination: "/:lang/blog/:slug",
         permanent: true,
       },
+      {
+        source: "/:lang(en|km)/projects/the-unbroken-debt",
+        destination: "/:lang/projects/the-ghost-debt",
+        permanent: true,
+      },
     ];
   },
 };

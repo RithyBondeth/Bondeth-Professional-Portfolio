@@ -4,6 +4,7 @@ import {
   educations,
   experiences,
   projects,
+  recognitions,
   siteConfig,
   skillGroups,
 } from "@/features/portfolio/data/portfolio";
@@ -26,6 +27,13 @@ const skillsKnowledge = skillGroups
   .map(
     (group) =>
       `- ${group.category}: ${group.skills.map((skill) => skill.name).join(", ")}`,
+  )
+  .join("\n");
+
+const recognitionKnowledge = recognitions
+  .map(
+    (item) =>
+      `- ${item.title} — ${item.issuer} (${item.dateLabel}, ${item.location}): ${item.description}${item.link ? ` Link: ${item.link.href}.` : ""}`,
   )
   .join("\n");
 
@@ -84,6 +92,9 @@ ${experienceKnowledge}
 
 Education:
 ${educationKnowledge}
+
+Recognition & showcases:
+${recognitionKnowledge}
 
 Skills:
 ${skillsKnowledge}

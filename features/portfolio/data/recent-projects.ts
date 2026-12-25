@@ -160,27 +160,86 @@ export const recentProjects: Project[] = [
     logo: "/project-logos/bondeth-studio.webp",
   },
   {
-    slug: "the-unbroken-debt",
+    slug: "the-ghost-debt",
     group: "games-3d",
-    title: "Boon Sop: The Unbroken Debt",
+    title: "The Ghost Debt (បំណុលខ្មោច)",
     description:
-      "An episodic first-person survival horror game for the browser, set in rural Cambodia in 1932.",
+      "A first-person survival horror game set in Cambodia, 1932 — playable in the browser on WebGPU with Khmer voice acting and bilingual subtitles.",
     overview:
-      "The Babylon.js game uses WebGPU and scales resolution when a frame runs over budget. The satchel and sketchbook serve as in-world interfaces for inventory, maps, and notes, while stealth and resource decisions shape how the player moves through the episode.",
+      "Follows Sora from her Phnom Penh studio along a rainy road to Kampong Speu to keep watch over Uncle Sok's funeral and uncover an unpaid promise made to a guardian spirit in 1910. Built with Babylon.js, WebGPU, and TypeScript, featuring a fuel-limited kerosene lamp with dark adaptation, an in-world satchel and notebook, action-triggered hauntings, and portable browser save codes.",
     tags: ["Babylon.js", "WebGPU", "TypeScript", "Vite"],
     category: "Web",
     domains: ["Games", "3D"],
+    tier: "production",
+    year: "2026",
+    role: "Creator and developer",
+    featuredResult:
+      "Episode I playable end-to-end in the browser on WebGPU with Khmer voice acting.",
     visibility: "public",
     links: [
-      { kind: "app", url: "https://the-unbroken-debt.vercel.app" },
+      { kind: "app", url: "https://www.the-ghost-debt.online" },
+      { kind: "site", url: "https://website.the-ghost-debt.online" },
       {
         kind: "repo",
-        url: "https://github.com/RithyBondeth/The-Unbroken-Debt",
+        url: "https://github.com/The-Ghost-Debt-Studio/The-Ghost-Debt-Game",
       },
     ],
+    caseStudy: {
+      problem:
+        "A browser-based 3D survival horror game set in 1932 Cambodia has to deliver atmospheric lighting, tactile storytelling, and Khmer cultural authenticity without breaking immersion behind heavy HUD overlays or requiring a desktop download to try Episode I.",
+      constraints: [
+        "Runs directly in WebGPU-capable browsers with dynamic resolution scaling under frame-time pressure",
+        "Full English and Khmer text/subtitles paired with Khmer voice acting",
+        "Persistent checkpoints in the browser plus portable save codes across episodes",
+      ],
+      decisions: [
+        {
+          title: "Put inventory, map, and clues inside the world",
+          body: "Instead of a permanent HUD, Sora's satchel lets players inspect objects in 3D and her notebook holds the map, goals, notes, people, and papers. Letters and clues exist as tactile papers inside the scene.",
+        },
+        {
+          title: "Drive tension through light, scarcity, and player actions",
+          body: "The kerosene lamp runs on limited matches and oil; away from light, vision adapts slowly as color drains away. Hauntings trigger from what the player does rather than fixed timers, paired with environmental puzzles like the hall clock, gramophone cipher, and combination padlocks.",
+        },
+        {
+          title: "Structure the story as multi-episode saves",
+          body: "Episode I (The House of Mourning) is playable from start to finish, while Episodes II (The Whispering Pagoda) and III (The Drowned Village) continue directly from completed saves — backed by 17 design, story, art, audio, and technical production documents in the repository.",
+          tradeoff:
+            "WebGPU delivers modern lighting in the browser but requires a compatible browser and GPU; an offline desktop edition for macOS and Windows is planned.",
+        },
+      ],
+      outcome:
+        "Episode I (The House of Mourning) is live and playable end-to-end at the-ghost-debt.online alongside the studio website, with Episodes II and III in active development and full open-source code under The Ghost Debt Studio.",
+      metrics: [
+        { value: "Episode I", label: "playable end-to-end" },
+        { value: "WebGPU", label: "browser 3D engine" },
+        { value: "EN + ខ្មែរ", label: "subtitles & Khmer voice" },
+        { value: "5 episodes", label: "planned & documented" },
+      ],
+      gallery: [
+        {
+          src: "/projects/the-ghost-debt/ep1-funeral.webp",
+          alt: "Uncle Sok's funeral under the stilt house with portrait, candles, incense, and offerings",
+          caption:
+            "Episode I — Uncle Sok's funeral under the stilt house in Kampong Speu.",
+          sourceUrl:
+            "https://github.com/The-Ghost-Debt-Studio/The-Ghost-Debt-Game",
+          capturedAt: "2026-12-20",
+        },
+        {
+          src: "/projects/the-ghost-debt/ep1-lamp.webp",
+          alt: "Sora holding a kerosene lamp at the locked compound gate at night",
+          caption:
+            "Episode I — Exploring the family compound gate by kerosene lamp.",
+          sourceUrl:
+            "https://github.com/The-Ghost-Debt-Studio/The-Ghost-Debt-Game",
+          capturedAt: "2026-12-20",
+        },
+      ],
+    },
     previewType: "landing",
-    image: "/previews/the-unbroken-debt-landing-e81fc7565182.webp",
-    logo: "/project-logos/the-unbroken-debt.webp",
+    image: "/previews/the-ghost-debt-landing-3f3c81ee2a75.webp",
+    logo: "/project-logos/the-ghost-debt.webp",
   },
   {
     slug: "angkor-architect",

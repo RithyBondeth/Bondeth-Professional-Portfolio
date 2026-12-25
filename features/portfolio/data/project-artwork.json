@@ -23,14 +23,6 @@
       "Give your ideas a voice."
     ]
   },
-  "the-unbroken-debt": {
-    "hero": "An ancestral debt. A long night.",
-    "features": [
-      "Step into the unknown.",
-      "Your inventory lives in the world.",
-      "Make every resource count."
-    ]
-  },
   "angkor-architect": {
     "hero": "Build a city. Think like Angkor.",
     "features": [
@@ -69,6 +61,14 @@
       "Know what’s happening.",
       "Keep your music within reach.",
       "Small tools. Less switching."
+    ]
+  },
+  "bondex-buddy": {
+    "hero": "A little life on your desk.",
+    "features": [
+      "Meet your desk spirits.",
+      "Small pocket. Useful tools.",
+      "Find your focus rhythm."
     ]
   },
   "apsara-talent": {

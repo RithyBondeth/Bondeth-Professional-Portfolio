@@ -9,8 +9,8 @@ import { getProjects } from "@/features/portfolio/data/localized-content";
 import { siteConfig } from "@/features/portfolio/data/portfolio";
 import { formatCount, getDictionary, type Locale } from "@/shared/i18n";
 
-/** Featured hiring platform, native macOS utility, and creator toolkit. */
-const FEATURED_SLUGS = ["apsara-talent", "bondex-notch", "bondeth-studio"];
+/** Featured WebGPU horror game, hiring platform, and native macOS utility. */
+const FEATURED_SLUGS = ["the-ghost-debt", "apsara-talent", "bondex-notch"];
 
 export default function LandingProjects(props: { lang: Locale }) {
   const { lang } = props;
