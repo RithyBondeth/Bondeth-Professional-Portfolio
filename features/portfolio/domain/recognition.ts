@@ -46,8 +46,8 @@ export interface Recognition {
   };
   /** Lead image, shown large. */
   cover: RecognitionImage;
-  /** The certificate itself, opened full size from its thumbnail. */
-  certificate: RecognitionImage;
+  /** The certificate itself, opened full size from its thumbnail, when applicable. */
+  certificate?: RecognitionImage;
   /** Further event photos, shown as thumbnails. */
   photos: RecognitionImage[];
 }

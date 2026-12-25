@@ -287,6 +287,63 @@ export const educations: Education[] = [
 /** Newest first. Images live in /public/recognition, resized with EXIF/GPS stripped. */
 export const recognitions: Recognition[] = [
   {
+    id: "francotech-cambodia-pavilion-2026",
+    title: "FrancoTech 2026 — Cambodia Pavilion Showcase",
+    titleKm: "ការតាំងបង្ហាញនៅស្តង់កម្ពុជា — FrancoTech 2026",
+    issuer:
+      "Digital Economy and Business Committee (DEBC) · Techo Startup Center (TSC), MEF",
+    issuerKm:
+      "គណៈកម្មាធិការសេដ្ឋកិច្ច និងធុរកិច្ចឌីជីថល (DEBC) · មជ្ឈមណ្ឌលបណ្តុះធុរកិច្ចថ្មី «តេជោ» (TSC) ក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ",
+    date: "2026-11-15",
+    dateLabel: "15 November 2026",
+    dateLabelKm: "១៥ វិច្ឆិកា ២០២៦",
+    location: "Phnom Penh, Cambodia",
+    locationKm: "រាជធានីភ្នំពេញ",
+    description:
+      "Sole developer of the interactive pavilion display for Cambodia's Digital Economy and Business Committee (DEBC), built in collaboration with Techo Startup Center (TSC) of the Ministry of Economy and Finance for FrancoTech during the 20th Francophonie Summit in Phnom Penh. Presented live at the Cambodia pavilion during a visit by high-level leaders and delegations from Cambodia, France, and Vietnam.",
+    descriptionKm:
+      "អ្នកអភិវឌ្ឍតែម្នាក់គត់សម្រាប់អេក្រង់អន្តរកម្មនៅស្តង់កម្ពុជា របស់គណៈកម្មាធិការសេដ្ឋកិច្ច និងធុរកិច្ចឌីជីថល (DEBC) ដោយសហការជាមួយមជ្ឈមណ្ឌលបណ្តុះធុរកិច្ចថ្មី «តេជោ» (TSC) នៃក្រសួងសេដ្ឋកិច្ច និងហិរញ្ញវត្ថុ សម្រាប់ព្រឹត្តិការណ៍ FrancoTech ក្នុងកិច្ចប្រជុំកំពូលហ្វ្រង់កូហ្វូនីលើកទី ២០ នៅរាជធានីភ្នំពេញ។ ត្រូវបានដាក់បង្ហាញផ្ទាល់នៅស្តង់កម្ពុជា ក្នុងដំណើរទស្សនកិច្ចរបស់ថ្នាក់ដឹកនាំជាន់ខ្ពស់ និងគណៈប្រតិភូមកពីប្រទេសកម្ពុជា បារាំង និងវៀតណាម។",
+    metric: {
+      value: "20th Summit",
+      valueKm: "កិច្ចប្រជុំកំពូលលើកទី ២០",
+      label:
+        "Francophonie Summit (FrancoTech) — Cambodia Digital Economy Pavilion",
+      labelKm:
+        "កិច្ចប្រជុំកំពូលហ្វ្រង់កូហ្វូនី (FrancoTech) — ស្តង់សេដ្ឋកិច្ចឌីជីថលកម្ពុជា",
+    },
+    link: {
+      href: "https://francotech-interaction-screen.vercel.app/",
+      label: "Open interactive screen",
+      labelKm: "បើកអេក្រង់អន្តរកម្ម",
+    },
+    cover: {
+      src: "/recognition/francotech-delegation.webp",
+      width: 1200,
+      height: 960,
+      alt: "High-level leaders and delegations from Cambodia, France, and Vietnam visiting the Cambodia pavilion at FrancoTech 2026",
+      altKm:
+        "ថ្នាក់ដឹកនាំជាន់ខ្ពស់ និងគណៈប្រតិភូកម្ពុជា បារាំង និងវៀតណាម ទស្សនាស្តង់កម្ពុជាក្នុងព្រឹត្តិការណ៍ FrancoTech 2026",
+    },
+    photos: [
+      {
+        src: "/recognition/francotech-portrait.webp",
+        width: 1037,
+        height: 1600,
+        alt: "Bondeth standing in front of the live DEBC interactive touchscreen at the Cambodia pavilion",
+        altKm:
+          "ឫទ្ធីបណ្ឌិតឈរនៅមុខអេក្រង់អន្តរកម្ម DEBC ដែលកំពុងដំណើរការផ្ទាល់ នៅស្តង់កម្ពុជា",
+      },
+      {
+        src: "/recognition/francotech-booth.webp",
+        width: 1200,
+        height: 1600,
+        alt: "The Cambodia Digital Economy pavilion booth showing the wall-mounted touchscreen welcome screen and demo podiums",
+        altKm:
+          "ស្តង់សេដ្ឋកិច្ចឌីជីថលកម្ពុជា បង្ហាញអេក្រង់អន្តរកម្មធំជាប់ជញ្ជាំង និងកុំព្យូទ័របង្ហាញគំរូ",
+      },
+    ],
+  },
+  {
     id: "misti-informal-economy-2026",
     title: "Certificate of Appreciation",
     titleKm: "បណ្ណសរសើរ",
@@ -451,6 +508,63 @@ export const projects: Project[] = [
     },
     image: "/project-preview/bondex-notch.png",
     logo: "/project-logos/bondex-notch.webp",
+  },
+  {
+    slug: "bondex-buddy",
+    group: "developer-tools",
+    title: "Bondex Buddy",
+    description:
+      "A quiet, pixel-art desktop companion for macOS and Windows — focus timer, tasks, reminders, temporary file drops, clipboard clips, water breaks, and agent handoffs right on your desk.",
+    overview:
+      "Built with Tauri v2, Rust, TypeScript, and an integer-scaled pixel Canvas renderer, paired with an interactive Next.js website featuring live companion habitats and a browser focus timer. All data stays local on the device with no accounts, analytics, or cloud storage, and switching among Blue Jelly, Ember, Moon, Moss, or the seven Avengers keeps active focus sessions and tasks intact.",
+    tags: ["Tauri", "Rust", "TypeScript", "Next.js", "Canvas", "Vercel"],
+    category: "macOS",
+    domains: ["Developer Tools", "Productivity"],
+    tier: "production",
+    year: "2026",
+    role: "Sole developer",
+    visibility: "public",
+    links: [{ kind: "site", url: "https://bondex-buddy.vercel.app" }],
+    // Sourced from the project's own repository (README.md, website/README.md,
+    // and docs). Verified at revision 9009f0f.
+    caseStudy: {
+      problem:
+        "Everyday desk utilities — a focus timer, quick task reminders, clipboard clips, and temporary file drops — usually live inside heavy browser tabs or intrusive windows. Bondex Buddy folds them into a quiet, local-first pixel companion that rests at the edge of your screen without nagging.",
+      constraints: [
+        "Local-first on macOS and Windows — no accounts, analytics, cloud storage, or external APIs",
+        "Never records keystroke contents, screenshots, or user activity history",
+        "Integer-scaled pixel art with image smoothing disabled, muted-by-default audio, and OS reduced-motion support",
+        "Transparent, click-through desktop overlay with hit-mask docking and single-instance startup",
+      ],
+      decisions: [
+        {
+          title: "Keep the engine pure and native integration narrow",
+          body: "Mood, timer, and progression rules live in a framework-free TypeScript engine tested with Vitest, while the Rust Tauri v2 shell owns transparent window placement, hit-mask coordinates, menu bar/tray actions, and single-instance macOS reopen handling.",
+        },
+        {
+          title: "Small pocket utilities that respect deep focus",
+          body: "Clicking the companion opens a themed pocket holding Focus sessions and tasks, clipboard-to-task conversion, 24-hour temporary file drops, and coding-agent handoff shortcuts. Scheduled water-break visits wait for a running focus session to reach its break.",
+        },
+        {
+          title: "Interactive Next.js habitat showcase on the web",
+          body: "Shipped a standalone Next.js 16 website featuring 11 pixel-art habitats (4 desk spirits and 7 Avengers), opaque-pixel pointer hit testing on a 30 fps Canvas, ambient particles, and a persisted browser focus timer so visitors can meet the companions before installing.",
+          tradeoff:
+            "Public signed desktop installers (macOS notarization and Windows packaging) are still being finalized; the desktop app currently builds from source alongside the live interactive website.",
+        },
+      ],
+      outcome:
+        "Core desktop phases, motion system, single-instance handling, and macOS/Windows CI checks are merged on GitHub, and the interactive companion website is deployed live on Vercel.",
+      metrics: [
+        { value: "11", label: "pixel companions & habitats" },
+        { value: "macOS + Win", label: "Tauri v2 & Rust" },
+        { value: "0", label: "accounts or trackers" },
+        { value: "4", label: "pocket tools" },
+      ],
+      gallery: [],
+    },
+    previewType: "landing",
+    image: "/previews/bondex-buddy-landing-edbc58e43656.webp",
+    logo: "/project-logos/bondex-buddy.webp",
   },
   {
     slug: "apsara-talent",
@@ -625,10 +739,10 @@ export const projects: Project[] = [
     group: "ai-data",
     title: "Apsara Agentic",
     description:
-      "A local, bring-your-own-key coding agent for the terminal — it reads and edits a real repository, runs checks, and asks before every change. No Apsara server in the loop.",
+      "A local, bring-your-own-key coding agent for the terminal and desktop — it reads and edits a real repository, runs checks, and asks before every change. No Apsara server in the loop.",
     overview:
-      "The model proposes; the CLI owns permissions, execution, recovery, and state. File tools are confined to the chosen workspace, every edit is shown as a diff and checkpointed before it lands, and a change only counts as done once the project's own tests pass. Written in Python with LiteLLM for model routing, MCP for external tools, and Tree-sitter for code intelligence across a dozen languages, with a Next.js site for the alpha.",
-    tags: ["Python", "LiteLLM", "MCP", "Tree-sitter", "Next.js", "TypeScript"],
+      "The model proposes; the CLI runtime owns permissions, execution, recovery, and state, while Apsara Agentic Desktop (Flutter) adds a native multi-pane workstation over JSON-RPC 2.0 stdio with Chat/Plan/Agent modes, Extended Thinking, split-pane diffs, an embedded WKWebView browser, Khmer localization, and MCP plugins. Written in Python (LiteLLM, MCP, Tree-sitter) and Flutter/Dart, with a bilingual Next.js site.",
+    tags: ["Python", "Flutter", "Dart", "LiteLLM", "MCP", "Tree-sitter"],
     category: "CLI",
     domains: ["AI"],
     tier: "production",
@@ -646,14 +760,18 @@ export const projects: Project[] = [
         "Runs on the developer's machine with their own model key",
         "Never writes outside the chosen workspace",
         "No edit lands without a person approving the diff",
-        "Python 3.10–3.14 on Linux and macOS, with Windows smoke tests",
+        "Python 3.10–3.14 on Linux and macOS, with Windows smoke tests, plus a Flutter desktop client over JSON-RPC stdio",
       ],
       decisions: [
         {
           title: "The CLI owns the loop, not the model",
-          body: "The model proposes actions; the runtime decides what runs. Built-in file paths resolve beneath the workspace root, shell commands are off by default and checked against an allowlist at every stage of a pipe, and MCP tools that look like they change external state need approval.",
+          body: "The model proposes actions; the runtime decides what runs. Built-in file paths resolve beneath the workspace root, Plan mode enforces read-only planning before edits, shell commands are off by default and checked against an allowlist at every stage of a pipe, and MCP tools that look like they change external state need approval.",
           tradeoff:
             "An approved command still runs with the user's own permissions — the allowlist is a guardrail, not an operating-system sandbox, and the docs say so rather than implying otherwise.",
+        },
+        {
+          title: "Keep the desktop workstation thin over JSON-RPC stdio",
+          body: "Apsara Agentic Desktop (Flutter) contains no LLM orchestration logic of its own: it renders Chat/Plan/Agent turns, Extended Thinking, split-pane artifacts, provider keys, and approvals while speaking newline-delimited JSON-RPC 2.0 over stdio to `apsara serve --stdio`.",
         },
         {
           title: "Every change can be undone",
@@ -671,11 +789,11 @@ export const projects: Project[] = [
         },
       ],
       outcome:
-        "Released to trusted developers as private alpha 0.1.0a1 on 10 August 2026 — installable with pipx and usable day to day, with interfaces still free to change between releases.",
+        "Actively shipping CLI alpha 0.1.0a2 (with Plan mode and RPC provider key management) alongside Apsara Agentic Desktop 0.1.0 (Flutter workstation with Extended Thinking, split-pane diffs, built-in browser, and Khmer i18n) and the redesigned bilingual landing site at agentic.apsara.social.",
       metrics: [
-        { value: "0.1.0a1", label: "private alpha · Aug 2026" },
-        { value: "424", label: "automated tests" },
-        { value: "3.10–3.14", label: "Python versions" },
+        { value: "0.1.0a2", label: "CLI alpha · Dec 2026" },
+        { value: "Desktop 0.1.0", label: "Flutter + JSON-RPC stdio" },
+        { value: "424+", label: "automated tests" },
         { value: "0", label: "servers in the loop" },
       ],
       gallery: [
@@ -699,7 +817,7 @@ export const projects: Project[] = [
     description:
       "A bilingual learning platform for Cambodian students from Grade 1 to university, with Apsara AI — a tutor that explains in Khmer, grounded in the lesson the student is on.",
     overview:
-      "Courses follow the national structure — grade and subject for Grades 1–12, faculty and major for university — down to modules, lessons, quizzes, and coding challenges. Two NestJS gateways sit over six services on RabbitMQ with PostgreSQL and Drizzle. The tutor runs on Claude behind a provider gateway that can also route to OpenAI, Gemini, or DeepSeek; coding challenges are graded with Judge0, and plans go through Stripe.",
+      "Courses follow the national structure — grade and subject for Grades 1–12, faculty and major for university — down to modules, lessons, quizzes, interactive coding sandboxes (JavaScript, Tailwind CSS, React with a live component map, and an interactive Git simulator), and Judge0-graded challenges. Two NestJS gateways sit over six services on RabbitMQ with PostgreSQL and Drizzle, behind a Next.js BFF proxy, while the tutor routes through Claude, OpenAI, Gemini, or DeepSeek.",
     tags: [
       "TypeScript",
       "Next.js",
@@ -739,6 +857,10 @@ export const projects: Project[] = [
         {
           title: "One gateway, several model providers",
           body: "Model calls go through a provider gateway with Anthropic, OpenAI, Gemini, DeepSeek, and OpenAI-compatible adapters, so the tutor is not tied to one vendor's pricing or availability.",
+        },
+        {
+          title: "Hands-on sandboxes inside technical lessons",
+          body: "Technical tracks embed interactive lesson workspaces directly alongside explanations — including JavaScript, Tailwind CSS, a React editor with a live component map, and an interactive Git simulator — so students practice without leaving the lesson.",
         },
       ],
       metrics: [
@@ -819,7 +941,7 @@ export const projects: Project[] = [
         },
       ],
       outcome:
-        "Version 1.0.0 is release-ready: CI builds Android and iOS on every pull request, the API's end-to-end suite gates every change, and the store listings are prepared in English and Khmer. It has not been published to the stores yet.",
+        "Version 1.0.0 is release-ready with a refreshed mobile interface, retry-safe ledger saves, duplicate device-only receipt protection, and an updated bilingual landing site with animated phone previews. CI builds Android and iOS on every pull request and gates changes on the API end-to-end suite; store listings are prepared in English and Khmer.",
       metrics: [
         { value: "KHR + USD", label: "one ledger" },
         { value: "iOS & Android", label: "one Flutter codebase" },
@@ -1003,6 +1125,64 @@ export const projects: Project[] = [
     links: [{ kind: "app", url: "https://3d.bondeth.dev" }],
     image: "/previews/bondeth-world-island.webp",
     logo: "/project-logos/bondeth-world.webp",
+  },
+  {
+    slug: "francotech-interaction-screen",
+    group: "public-sector",
+    title: "FrancoTech Interactive Screen",
+    description:
+      "An interactive pavilion touchscreen built with DEBC and Techo Startup Center (MEF) for FrancoTech at the 20th Francophonie Summit in Phnom Penh, showcasing Cambodia's digital economy ecosystem in Khmer and French.",
+    overview:
+      "Built solo as a Flutter Web (CanvasKit) kiosk application for large pavilion touchscreens and podium laptops. Visitors start from a trilingual welcome splash and explore an isometric Digital Economy hub surrounded by five interactive pillars, a guided 4-step ecosystem walkthrough, an embedded video player, QR modal, and instant Khmer/French language switching.",
+    tags: ["Flutter", "Dart", "CanvasKit", "Vercel"],
+    category: "Web",
+    domains: ["GovTech", "Creative"],
+    tier: "production",
+    year: "2026",
+    role: "Sole developer, DEBC (in collaboration with TSC, MEF)",
+    visibility: "limited",
+    links: [
+      { kind: "app", url: "https://francotech-interaction-screen.vercel.app/" },
+    ],
+    caseStudy: {
+      problem:
+        "Presenting Cambodia's national digital economy strategy at FrancoTech during the 20th Francophonie Summit required an interactive display that delegates and visiting leaders could explore directly on a large booth screen without waiting for a static slide presentation.",
+      constraints: [
+        "Built and delivered solo under DEBC in collaboration with Techo Startup Center (TSC), MEF",
+        "Must run smoothly on large wall-mounted pavilion touchscreens and podium laptops",
+        "Live Khmer and French language switching for Francophonie delegations, with a trilingual welcome prompt",
+        "Public-facing overview only, clear enough to follow during rapid VIP walkthroughs",
+      ],
+      decisions: [
+        {
+          title: "Hub-and-spoke layout built for touch walkthroughs",
+          body: "Organized the screen around a central isometric hub leading into a 4-step Digital Economy journey, flanked by five dedicated ecosystem pillars — Support Digital Platforms, Policies & Strategies, Monitoring & Evaluation, Digital Business Promotion, and Infrastructure — plus a quick video player and QR code modal.",
+        },
+        {
+          title:
+            "Flutter Web (CanvasKit) for consistent large-screen rendering",
+          body: "Used Flutter Web with the CanvasKit renderer, bundled Khmer and Latin fonts (Kantumruy Pro, Moul, and Outfit), and a looping background video layer so animations, spacing, and Khmer script render identically across booth displays and browser kiosks.",
+          tradeoff:
+            "CanvasKit carries a heavier initial bundle than plain HTML/CSS, which is an acceptable trade-off for a dedicated exhibition kiosk that stays loaded on screen all day.",
+        },
+        {
+          title: "Instant Khmer & French switching without reload",
+          body: "Structured kiosk copy in bundled localized JSON assets wired to header flag toggles, allowing presenters and delegates to switch between Khmer and French mid-demonstration without losing their place.",
+        },
+      ],
+      outcome:
+        "Deployed live at the Cambodia Digital Economy Pavilion for FrancoTech during the 20th Francophonie Summit in Phnom Penh (November 2026), where it was showcased on the pavilion touchscreen and demo podiums during visits by high-level leaders and delegations from Cambodia, France, and Vietnam.",
+      metrics: [
+        { value: "5", label: "ecosystem pillars" },
+        { value: "KH · FR", label: "live language toggle" },
+        { value: "20th Summit", label: "Francophonie, Phnom Penh" },
+        { value: "Sole dev", label: "DEBC × TSC (MEF)" },
+      ],
+      gallery: [],
+    },
+    previewType: "landing",
+    image: "/previews/francotech-interaction-screen-landing-79e0e1cbf2dc.webp",
+    logo: "/project-logos/francotech-interaction-screen.webp",
   },
   {
     slug: "debc-website",
