@@ -96,7 +96,7 @@ export const en = {
     eyebrow: "Recognition",
     heading: "Recognized for impact",
     blurb:
-      "Formal recognition for public-sector work that reached people at national scale.",
+      "Formal recognition and international public-sector showcases for work built at national scale.",
     certificateLabel: "Certificate",
     openImage: "Open full-size image",
   },
@@ -159,7 +159,7 @@ export const en = {
     filterDomain: "Topic",
     heading: "Things I've built",
     featuredBlurb:
-      "Three builds across hiring, native macOS tools, and video production. Explore the problem, the engineering decisions, and what each delivers.",
+      "Three builds across a WebGPU survival horror game, semantic hiring, and native macOS tools. Explore the problem, the engineering decisions, and what each delivers.",
     viewAllProjects: "View all projects",
     projectProfiles: "project profiles",
     allProjectsHeading: "All projects",

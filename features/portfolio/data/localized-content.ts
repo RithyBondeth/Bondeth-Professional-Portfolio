@@ -72,7 +72,7 @@ export function getRecognitions(lang: Locale): Recognition[] {
       label: item.link.labelKm ?? item.link.label,
     },
     cover: localizeImage(item.cover),
-    certificate: localizeImage(item.certificate),
+    certificate: item.certificate ? localizeImage(item.certificate) : undefined,
     photos: item.photos.map(localizeImage),
   }));
 }

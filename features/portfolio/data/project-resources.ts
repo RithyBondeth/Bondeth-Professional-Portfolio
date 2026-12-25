@@ -1,6 +1,7 @@
 import type { Project, ProjectLink } from "@/features/portfolio/domain";
 
 type RepositorySource = {
+  owner?: string;
   repo: string;
   docs?: string;
   readmeSection?: string;
@@ -13,7 +14,10 @@ const sources: Readonly<Partial<Record<string, RepositorySource>>> = {
     repo: "Bondeth-Content-Studio",
     readmeSection: "getting-started",
   },
-  "the-unbroken-debt": { repo: "The-Unbroken-Debt" },
+  "the-ghost-debt": {
+    owner: "The-Ghost-Debt-Studio",
+    repo: "The-Ghost-Debt-Game",
+  },
   "angkor-architect": {
     repo: "Angkor-Architecture",
     readmeSection: "run-locally",
@@ -25,6 +29,7 @@ const sources: Readonly<Partial<Record<string, RepositorySource>>> = {
     docs: "Visioncare Platform/README.md",
   },
   "bondex-notch": { repo: "Bondex-Notch", docs: "bondex-notch-app/README.md" },
+  "bondex-buddy": { repo: "Bondex-Buddy" },
   "apsara-talent": { repo: "ApsaraTalent-Web" },
   "apsara-assistant": { repo: "Apsara-Assistant-Web" },
   "apsara-agentic": { repo: "Apsara-Agentic-Cli" },
@@ -46,7 +51,7 @@ const sources: Readonly<Partial<Record<string, RepositorySource>>> = {
 export function getProjectResources(project: Project): ProjectLink[] {
   const source = sources[project.slug];
   if (project.visibility !== "public" || !source) return project.links;
-  const url = `https://github.com/RithyBondeth/${source.repo}`;
+  const url = `https://github.com/${source.owner ?? "RithyBondeth"}/${source.repo}`;
   return [
     ...project.links.filter((link) => link.kind !== "repo"),
     { kind: "repo", url },

@@ -14,10 +14,18 @@
     "height": 1350,
     "thumbnail": "/project-thumbnails/bondeth-studio-58dd30b14ba2.webp"
   },
-  "/previews/the-unbroken-debt-landing-e81fc7565182.webp": {
-    "width": 2160,
-    "height": 1350,
-    "thumbnail": "/project-thumbnails/the-unbroken-debt-2c1b50ce157f.webp"
+  "/previews/the-ghost-debt-landing-3f3c81ee2a75.webp": {
+    "width": 1600,
+    "height": 900,
+    "thumbnail": "/project-thumbnails/the-ghost-debt-8a9b581f011b.webp"
+  },
+  "/projects/the-ghost-debt/ep1-funeral.webp": {
+    "width": 1600,
+    "height": 900
+  },
+  "/projects/the-ghost-debt/ep1-lamp.webp": {
+    "width": 1440,
+    "height": 810
   },
   "/previews/angkor-architect-landing-301421d5962d.webp": {
     "width": 2160,
@@ -43,6 +51,11 @@
     "width": 2520,
     "height": 1616,
     "thumbnail": "/project-thumbnails/bondex-notch-5daf4b3ea8c7.webp"
+  },
+  "/previews/bondex-buddy-landing-edbc58e43656.webp": {
+    "width": 1024,
+    "height": 640,
+    "thumbnail": "/project-thumbnails/bondex-buddy-e7d720bc3fe2.webp"
   },
   "/project-preview/apsara-talent.png": {
     "width": 2572,
@@ -108,6 +121,11 @@
     "width": 1600,
     "height": 845,
     "thumbnail": "/project-thumbnails/bondeth-world-841b33758bca.webp"
+  },
+  "/previews/francotech-interaction-screen-landing-79e0e1cbf2dc.webp": {
+    "width": 1024,
+    "height": 640,
+    "thumbnail": "/project-thumbnails/francotech-interaction-screen-9c2f1a476f60.webp"
   },
   "/previews/debc-website.webp": {
     "width": 1280,

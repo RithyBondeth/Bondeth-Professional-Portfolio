@@ -41,9 +41,18 @@ export default function LandingRecognition(props: { lang: Locale }) {
         {/* Recognition Cards */}
         <div className="mt-10 space-y-8">
           {items.map((item) => {
-            // The certificate leads the thumbnail strip so it's never more
-            // than one tap away, even though the ceremony photo is the cover.
-            const thumbnails = [item.certificate, ...item.photos];
+            // When a certificate scan is present, it leads the thumbnail strip
+            // so it's never more than one tap away from the ceremony photo.
+            const thumbnails = [
+              ...(item.certificate ? [item.certificate] : []),
+              ...item.photos,
+            ];
+            const gridCols =
+              thumbnails.length === 2
+                ? "grid-cols-2"
+                : thumbnails.length === 3
+                  ? "grid-cols-3"
+                  : "grid-cols-4";
 
             return (
               <article
@@ -72,36 +81,42 @@ export default function LandingRecognition(props: { lang: Locale }) {
                       </a>
                     </AnimateIn>
 
-                    <StaggerIn
-                      className="mt-3 grid grid-cols-4 gap-2 sm:gap-3"
-                      from="up"
-                      distance={20}
-                      stagger={0.08}
-                    >
-                      {thumbnails.map((image, index) => (
-                        <a
-                          key={image.src}
-                          href={image.src}
-                          target="_blank"
-                          rel="noopener"
-                          className="group relative block aspect-[3/4] overflow-hidden rounded-md border border-border/50 bg-muted"
-                        >
-                          <Image
-                            src={image.src}
-                            alt={image.alt}
-                            fill
-                            sizes="(min-width: 1024px) 150px, 25vw"
-                            className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
-                          />
-                          {index === 0 && (
-                            <span className="absolute inset-x-1 bottom-1 truncate rounded bg-background/85 px-1.5 py-0.5 text-center font-mono text-[10px] text-foreground backdrop-blur-sm">
-                              {copy.certificateLabel}
-                            </span>
-                          )}
-                          <span className="sr-only">{copy.openImage}</span>
-                        </a>
-                      ))}
-                    </StaggerIn>
+                    {thumbnails.length > 0 && (
+                      <StaggerIn
+                        className={`mt-3 grid gap-2 sm:gap-3 ${gridCols}`}
+                        from="up"
+                        distance={20}
+                        stagger={0.08}
+                      >
+                        {thumbnails.map((image, index) => (
+                          <a
+                            key={image.src}
+                            href={image.src}
+                            target="_blank"
+                            rel="noopener"
+                            className="group relative block aspect-[3/4] overflow-hidden rounded-md border border-border/50 bg-muted"
+                          >
+                            <Image
+                              src={image.src}
+                              alt={image.alt}
+                              fill
+                              sizes={
+                                thumbnails.length === 2
+                                  ? "(min-width: 1024px) 310px, 50vw"
+                                  : "(min-width: 1024px) 150px, 25vw"
+                              }
+                              className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                            />
+                            {Boolean(item.certificate) && index === 0 && (
+                              <span className="absolute inset-x-1 bottom-1 truncate rounded bg-background/85 px-1.5 py-0.5 text-center font-mono text-[10px] text-foreground backdrop-blur-sm">
+                                {copy.certificateLabel}
+                              </span>
+                            )}
+                            <span className="sr-only">{copy.openImage}</span>
+                          </a>
+                        ))}
+                      </StaggerIn>
+                    )}
                   </div>
 
                   {/* Details */}

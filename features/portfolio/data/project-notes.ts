@@ -45,16 +45,16 @@ export const projectNotes: Readonly<
       "ប្រព័ន្ធរក្សាទុកផែនការ ឈុត និងការកំណត់ក្នុងឯកសារមានរចនាសម្ព័ន្ធ។ អ្នកបង្កើតអាចកែស្គ្រីប ឬឈុត មុនបង្កើតសំឡេង និងវីដេអូបញ្ឈរ ឬផ្ដេកដោយ Remotion។",
     ),
   },
-  "the-unbroken-debt": {
+  "the-ghost-debt": {
     en: note(
       "A browser horror game needs to preserve immersion while making inventory, navigation, and performance manageable.",
       "Put the interface inside the story",
-      "The character’s satchel and sketchbook hold inventory, maps, and notes. The Babylon.js renderer adjusts resolution to respond to frame-time pressure without adding a permanent overlay.",
+      "Sora’s satchel and notebook hold 3D items, maps, and notes. The Babylon.js WebGPU renderer adapts resolution under frame-time pressure without adding a permanent overlay.",
     ),
     km: note(
       "ហ្គេមភ័យរន្ធត់ក្នុងកម្មវិធីរុករកត្រូវរក្សាអារម្មណ៍ក្នុងសាច់រឿង ខណៈអ្នកលេងត្រូវគ្រប់គ្រងសម្ភារៈ និងរកផ្លូវ។",
       "បញ្ចូលផ្ទាំងបញ្ជាទៅក្នុងសាច់រឿង",
-      "កាបូប និងសៀវភៅគំនូររបស់តួអង្គផ្ទុកសម្ភារៈ ផែនទី និងកំណត់ចំណាំ។ Babylon.js សម្រួលកម្រិតបង្ហាញតាមរយៈពេលគូររូប។",
+      "កាបូប និងសៀវភៅកំណត់ត្រារបស់សូរ៉ាផ្ទុកសម្ភារៈ 3D ផែនទី និងកំណត់ចំណាំ។ Babylon.js WebGPU សម្រួលកម្រិតបង្ហាញតាមរយៈពេលគូររូប។",
     ),
   },
   "angkor-architect": {
