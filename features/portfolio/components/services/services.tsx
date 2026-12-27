@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   Bot,
-  Code2,
+  Monitor,
   PanelsTopLeft,
   Smartphone,
 } from "lucide-react";
@@ -11,7 +11,9 @@ import { SectionHeading } from "@/features/portfolio/components/section-heading"
 import { Magnetic } from "@/shared/components/motion/magnetic";
 import { getDictionary, type Locale } from "@/shared/i18n";
 
-const SERVICE_ICONS = [PanelsTopLeft, Smartphone, Bot, Code2];
+import { InquiryLink } from "../contact/inquiry-link";
+import { offerings } from "../../lib/inquiry";
+const SERVICE_ICONS = [PanelsTopLeft, Smartphone, Bot, Monitor];
 
 export default function LandingServices(props: { lang: Locale }) {
   const { lang } = props;
@@ -67,7 +69,8 @@ export default function LandingServices(props: { lang: Locale }) {
           staggerFrom="center"
         >
           {services.items.map((service, index) => {
-            const Icon = SERVICE_ICONS[index] ?? Code2;
+            const Icon = SERVICE_ICONS[index] ?? Monitor;
+            const offer = offerings[index];
 
             return (
               <article
@@ -91,17 +94,22 @@ export default function LandingServices(props: { lang: Locale }) {
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
                   {service.body}
                 </p>
-                <Link
-                  href={`/${lang}/#contact`}
-                  className="mt-5 inline-flex min-h-11 items-center gap-2 font-mono text-xs text-primary hover:underline hover:underline-offset-4"
-                >
-                  {services.discussSolution}
-                  <ArrowRight
-                    aria-hidden
-                    data-card-arrow
-                    className="size-3.5"
-                  />
-                </Link>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4">
+                  <Link
+                    href={`/${lang}/projects/${offer.slug}`}
+                    className="inline-flex min-h-11 items-center text-sm font-medium underline decoration-primary/50 underline-offset-4 hover:text-primary"
+                  >
+                    {offer.example}
+                  </Link>
+                  <InquiryLink
+                    lang={lang}
+                    service={offer.id}
+                    className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
+                  >
+                    {services.discussSolution}
+                    <ArrowRight aria-hidden data-card-arrow size={15} />
+                  </InquiryLink>
+                </div>
               </article>
             );
           })}

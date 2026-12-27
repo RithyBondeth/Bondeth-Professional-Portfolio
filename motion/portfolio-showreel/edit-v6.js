@@ -362,7 +362,7 @@ const composition = async ({ project, frame, text, rect, media, path }) => {
     ["react", "React", 152, 375],
     ["nextdotjs", "Next.js", 490, 375],
     ["typescript", "TypeScript", 828, 375],
-    ["nestjs", "NestJS", 1166, 375],
+    ["nestjs", "Nest.js", 1166, 375],
     ["postgresql", "PostgreSQL", 1504, 375],
     ["python", "Python", 152, 660],
     ["fastapi", "FastAPI", 490, 660],

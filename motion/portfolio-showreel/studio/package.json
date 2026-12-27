@@ -1,0 +1,15 @@
+{
+  "name": "bondeth-showreel",
+  "private": true,
+  "version": "11.0.0",
+  "scripts": {
+    "render": "bash render.sh",
+    "preview": "node film.mjs stills",
+    "verify": "python3 verify.py"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "6.0.0",
+    "@fontsource/ubuntu": "6.0.0",
+    "@napi-rs/canvas": "0.1.88"
+  }
+}

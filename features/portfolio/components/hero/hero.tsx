@@ -1,60 +1,18 @@
 "use client";
 
-import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
-import { useEffect, useState, type CSSProperties } from "react";
+import { GlyphMoundText } from "@/shared/components/ui/glyph-mound-text";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, FileText, Mail } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Download } from "lucide-react";
 import { skillGroups } from "@/features/portfolio/data/portfolio";
 import { skillIconId } from "@/features/portfolio/components/skills/skill-icon-id";
+import { trackCvDownload } from "../../lib/track-cv-download";
 import { Magnetic } from "@/shared/components/motion/magnetic";
 import { scrollToSection } from "@/shared/components/motion/smooth-scroll";
 import { TiltCard } from "@/shared/components/motion/tilt-card";
 import { getDictionary, type Locale } from "@/shared/i18n";
 import { getSiteConfig } from "@/features/portfolio/data/localized-content";
-
-function useRoleTypewriter(firstRole: string, secondRole: string) {
-  const reducedMotion = useReducedMotion();
-  const [text, setText] = useState("");
-  const [roleIndex, setRoleIndex] = useState(0);
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    if (reducedMotion) return;
-    const roles = [firstRole, secondRole];
-    const currentRole = roles[roleIndex];
-    const delay = reducedMotion
-      ? 0
-      : deleting
-        ? 42
-        : text === currentRole
-          ? 2400
-          : text.length === 0
-            ? 480
-            : 78;
-
-    const timeout = window.setTimeout(() => {
-      if (!deleting && text === currentRole) {
-        setDeleting(true);
-        return;
-      }
-      if (deleting && text.length === 0) {
-        setDeleting(false);
-        setRoleIndex((index) => (index + 1) % roles.length);
-        return;
-      }
-      setText(
-        deleting
-          ? currentRole.slice(0, Math.max(0, text.length - 1))
-          : currentRole.slice(0, text.length + 1),
-      );
-    }, delay);
-
-    return () => window.clearTimeout(timeout);
-  }, [deleting, firstRole, roleIndex, secondRole, text, reducedMotion]);
-
-  return reducedMotion ? firstRole : text;
-}
 
 const PORTRAIT_TECHNOLOGY_ROWS = [
   { category: "Full Stack", sources: ["Mobile", "Frontend", "Backend"] },
@@ -107,7 +65,7 @@ function PortraitTechnologies() {
                       } as CSSProperties
                     }
                   >
-                    {/* The skills section supplies the shared SVG symbols. */}
+                    {/* The projects section supplies the shared SVG symbols. */}
                     <svg aria-hidden="true" focusable="false">
                       <use href={`#${skillIconId(skill.icon)}`} />
                     </svg>
@@ -125,7 +83,6 @@ function PortraitTechnologies() {
 export default function LandingHero({ lang }: { lang: Locale }) {
   const dict = getDictionary(lang);
   const localized = getSiteConfig(lang);
-  const typedRole = useRoleTypewriter(dict.hero.titles[0], dict.hero.titles[1]);
 
   return (
     <section className="relative isolate flex items-center overflow-hidden px-6 pt-28 pb-8 text-foreground lg:min-h-screen lg:py-28">
@@ -133,8 +90,8 @@ export default function LandingHero({ lang }: { lang: Locale }) {
         <div className="text-center lg:text-left">
           <p className="hero-kicker mb-6 hidden text-xs font-semibold uppercase tracking-[0.2em] text-primary lg:block">
             {lang === "km"
-              ? "ផលិតផល · បទពិសោធន៍ · បច្ចេកវិទ្យា"
-              : "Products · Experiences · Technology"}
+              ? "ទទួលគម្រោងឯករាជ្យ · ភ្នំពេញ"
+              : "Freelance developer · Phnom Penh"}
           </p>
           {/* The name and rotating roles remain English in both locales. Mark
               that explicitly so Khmer-only heading metrics do not expand this
@@ -143,78 +100,100 @@ export default function LandingHero({ lang }: { lang: Locale }) {
             lang="en"
             className="mb-4 text-4xl font-semibold leading-[.95] tracking-[-.055em] sm:text-5xl lg:mb-7 lg:text-7xl xl:text-8xl"
           >
-            <span className="block overflow-hidden pb-[.04em]">
-              <span className="hero-title-line block">{localized.name}</span>
+            <GlyphMoundText
+              variant="name"
+              text={localized.name}
+              className="mx-auto grid w-fit max-w-full pb-[.04em] lg:mx-0"
+            />
+            <span lang={lang} className="lg:hidden">
+              <GlyphMoundText
+                lang={lang}
+                text={localized.title}
+                className="mt-2 grid text-lg leading-snug tracking-normal text-primary sm:text-xl"
+              />
             </span>
-            <span
+            <GlyphMoundText
               lang={lang}
-              className="mt-2 block text-lg leading-snug tracking-normal text-primary sm:text-xl lg:hidden"
-            >
-              {localized.title}
-            </span>
-            <span className="sr-only hidden lg:block">
-              {dict.hero.titles[0]} · {dict.hero.titles[1]}
-            </span>
-            <span
-              aria-hidden
-              className="hidden min-h-[1.9em] overflow-hidden pb-2 lg:block"
-            >
-              <span
-                className="hero-title-line block font-semibold not-italic text-primary"
-                style={{ "--hero-delay": "120ms" } as CSSProperties}
-              >
-                {typedRole}
-                <span className="ml-[.08em] inline-block h-[.78em] w-[.055em] bg-primary align-baseline motion-safe:animate-[blink_1s_step-end_infinite]" />
-              </span>
-            </span>
+              text={dict.hero.titles[0]}
+              alternate={dict.hero.titles[1]}
+              className="hidden pb-2 text-primary lg:grid"
+            />
           </h1>
           <p className="hero-copy mx-auto max-w-xl text-sm leading-relaxed text-field-muted-foreground sm:text-base lg:mx-0 lg:text-lg">
-            {localized.tagline}
+            {lang === "km"
+              ? "ខ្ញុំជួយក្រុមការងារបង្កើតកម្មវិធីវេប ទូរស័ព្ទ កុំព្យូទ័រ និងឧបករណ៍ AI ចាប់ពីគំរូដំបូងរហូតដល់ដាក់ឱ្យប្រើប្រាស់។"
+              : "I help teams turn an idea into a working product, from the first prototype to launch. I build web, mobile and desktop apps and AI tools."}
           </p>
-          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 lg:mt-9 lg:justify-start">
-            <Magnetic strength={0.25} className="hero-action">
-              <a
-                href="#projects"
-                onClick={(event) => {
-                  event.preventDefault();
-                  scrollToSection("projects");
-                }}
-                className="btn-fx btn-fx-primary flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary-fill px-4 text-sm font-semibold text-primary-foreground lg:min-h-12 lg:px-6"
-              >
-                {dict.hero.viewWork}
-                <ArrowDown size={16} />
-              </a>
-            </Magnetic>
-            <Magnetic strength={0.25} className="hero-action">
-              <Link
-                href={`/${lang}/resume`}
-                className="btn-fx flex min-h-11 items-center justify-center gap-1.5 rounded-full px-2 text-sm font-semibold text-foreground underline decoration-primary/50 underline-offset-4 hover:text-primary lg:min-h-12 lg:gap-2 lg:border lg:border-border/70 lg:px-6 lg:no-underline lg:hover:border-primary/50"
-              >
-                <FileText size={16} />
-                {dict.hero.resume}
-              </Link>
-            </Magnetic>
-            <Magnetic strength={0.25} className="hero-action hidden lg:block">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 max-[380px]:gap-x-1 lg:mt-9 lg:justify-start">
+            <Magnetic strength={0.22} className="hero-action">
               <a
                 href="#contact"
                 onClick={(event) => {
                   event.preventDefault();
                   scrollToSection("contact");
                 }}
-                className="btn-fx flex min-h-12 items-center justify-center gap-2 px-3 text-sm font-semibold text-field-muted-foreground hover:text-primary"
+                className="btn-fx btn-fx-primary inline-flex min-h-12 items-center gap-2 rounded-full bg-primary-fill px-5 text-sm font-semibold text-primary-foreground"
               >
-                <Mail size={16} />
-                {dict.hero.getInTouch}
-                <ArrowUpRight size={14} />
+                {lang === "km" ? "ចាប់ផ្ដើមគម្រោង" : "Start a project"}{" "}
+                <ArrowUpRight size={16} aria-hidden />
               </a>
             </Magnetic>
+            <Magnetic className="hero-action">
+              <a
+                href="#projects"
+                onClick={(event) => {
+                  event.preventDefault();
+                  scrollToSection("projects");
+                }}
+                className="btn-fx inline-flex min-h-12 items-center gap-1.5 rounded-full border border-border px-3 text-sm font-semibold hover:border-primary/50 hover:text-primary"
+              >
+                {dict.hero.viewWork} <ArrowDown size={15} aria-hidden />
+              </a>
+            </Magnetic>
+            <a
+              href={localized.resume}
+              download
+              onClick={() => trackCvDownload("hero")}
+              className="inline-flex min-h-11 items-center gap-2 px-2 text-sm font-medium text-field-muted-foreground hover:text-primary"
+            >
+              <Download size={15} aria-hidden />
+              {lang === "km" ? "ទាញយកប្រវត្តិរូប" : "Download résumé"}
+            </a>
+            <div className="contents lg:flex lg:w-full lg:flex-wrap lg:items-center lg:gap-x-4">
+              <Link
+                className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-semibold text-primary hover:underline lg:px-0"
+                href={`/${lang}/profile`}
+              >
+                {dict.hero.profile} <ArrowUpRight aria-hidden size={14} />
+              </Link>
+              <div className="flex w-full flex-wrap items-center justify-center gap-x-3 text-xs font-medium text-field-muted-foreground lg:w-auto lg:justify-start">
+                <a
+                  href="#experience"
+                  className="inline-flex min-h-11 items-center hover:text-primary hover:underline"
+                >
+                  {lang === "km" ? "បទពិសោធន៍នៅ DEBC" : "Engineering at DEBC"}
+                </a>
+                <a
+                  href="#recognition"
+                  className="inline-flex min-h-11 items-center gap-2 hover:text-primary hover:underline"
+                >
+                  <span
+                    aria-hidden
+                    className="size-1.5 rounded-full bg-primary"
+                  />
+                  {lang === "km"
+                    ? "ស្តង់កម្ពុជា · FrancoTech ២០២៦"
+                    : "FrancoTech 2026"}
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 
         <TiltCard
           maxTilt={4.5}
           hoverScale={1.008}
-          className="hero-portrait group relative mx-auto aspect-[1.2] w-full max-w-[15rem] rounded-2xl lg:mx-0 lg:ml-auto lg:aspect-[.84] lg:max-w-[29rem]"
+          className="hero-portrait group relative mx-auto aspect-[1.08] w-full max-w-[16rem] rounded-2xl lg:mx-0 lg:ml-auto lg:aspect-[.84] lg:max-w-[29rem]"
         >
           <div
             aria-hidden
@@ -228,8 +207,8 @@ export default function LandingHero({ lang }: { lang: Locale }) {
               src="/bondeth.webp"
               alt={lang === "km" ? "ហែម ឫទ្ធីបណ្ឌិត" : "Rithy Bondeth"}
               fill
-              priority
-              sizes="(max-width: 1023px) 240px, (max-width: 1279px) 40vw, 465px"
+              preload
+              sizes="(max-width: 1023px) 226px, (max-width: 1279px) 40vw, 465px"
               className="portrait-image z-10 object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
             <span aria-hidden className="portrait-scan z-30" />

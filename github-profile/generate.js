@@ -33,7 +33,7 @@ const tech = [
   ["Next.js", "#FFFFFF"],
   ["Vue.js", "#4FC08D"],
   ["Python", "#3776AB"],
-  ["NestJS", "#E0234E"],
+  ["Nest.js", "#E0234E"],
   ["FastAPI", "#009688"],
   ["GraphQL", "#E10098"],
   ["PostgreSQL", "#4169E1"],

@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
 import {
   SectionMascot,
   type MascotSection,
@@ -11,7 +11,7 @@ export function SectionHeading({
   className,
   id,
 }: {
-  children: ReactNode;
+  children: string;
   section: MascotSection;
   className?: string;
   id?: string;
@@ -22,7 +22,7 @@ export function SectionHeading({
       className={`reveal-heading ${styles.sectionHeading} ${className ?? ""}`}
     >
       <SectionMascot section={section} />
-      <span className="min-w-0">{children}</span>
+      <GlyphHeading>{children}</GlyphHeading>
     </h2>
   );
 }

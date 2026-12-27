@@ -1,9 +1,9 @@
+import Process from "@/features/portfolio/components/process/process";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import LandingHero from "@/features/portfolio/components/hero/hero";
 import LandingShowreel from "@/features/portfolio/components/showreel/showreel";
 import LandingAbout from "@/features/portfolio/components/about/about";
-import LandingCurrentFocus from "@/features/portfolio/components/current-focus/current-focus";
 import LandingSkills from "@/features/portfolio/components/skills/skills";
 import LandingExperience from "@/features/portfolio/components/experience/experience";
 import LandingEducation from "@/features/portfolio/components/education/education";
@@ -16,7 +16,8 @@ import LandingMedia from "@/features/portfolio/components/media/media";
 import LandingRecommendations from "@/features/portfolio/components/recommendations/recommendations";
 import LandingContact from "@/features/portfolio/components/contact/contact";
 import { recognitions, siteConfig } from "@/features/portfolio/data/portfolio";
-import { hasLocale } from "@/shared/i18n";
+import { offerings, inquiryHref } from "@/features/portfolio/lib/inquiry";
+import { hasLocale, getDictionary } from "@/shared/i18n";
 import { getSiteConfig } from "@/features/portfolio/data/localized-content";
 
 interface HomePageProps {
@@ -50,10 +51,12 @@ export default async function IndexPage({ params }: HomePageProps) {
   if (!hasLocale(lang)) notFound();
   const localized = getSiteConfig(lang);
 
+  const { services } = getDictionary(lang);
   const personJsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: localized.name,
+    name: "Rithy Bondeth",
+    alternateName: localized.name,
     jobTitle: localized.title,
     url: `${siteConfig.url}/${lang}`,
     email: `mailto:${siteConfig.email}`,
@@ -68,6 +71,19 @@ export default async function IndexPage({ params }: HomePageProps) {
       "@type": "PostalAddress",
       addressLocality: "Phnom Penh",
       addressCountry: "KH",
+    },
+    hasOfferCatalog: {
+      "@type": "OfferCatalog",
+      name: services.heading,
+      itemListElement: offerings.map(({ id }, index) => ({
+        "@type": "Offer",
+        url: siteConfig.url + inquiryHref(lang, id),
+        itemOffered: {
+          "@type": "Service",
+          name: services.items[index].title,
+          description: services.items[index].body,
+        },
+      })),
     },
     award: recognitions.map(
       (item) => `${item.title}, ${item.issuer} (${item.date.slice(0, 4)})`,
@@ -89,17 +105,17 @@ export default async function IndexPage({ params }: HomePageProps) {
       <LandingHero lang={lang} />
       <LandingProjects lang={lang} />
       <LandingShowreel lang={lang} />
+      <LandingServices lang={lang} />
+      <Process lang={lang} />
       <LandingAbout lang={lang} />
-      <LandingCurrentFocus lang={lang} />
-      <LandingSkills lang={lang} />
       <LandingExperience lang={lang} />
       <LandingEducation lang={lang} />
       <LandingRecognition lang={lang} />
-      <LandingServices lang={lang} />
-      <LandingGithub lang={lang} />
-      <LandingWriting lang={lang} />
-      <LandingMedia lang={lang} />
       <LandingRecommendations lang={lang} />
+      <LandingSkills lang={lang} />
+      <LandingWriting lang={lang} />
+      <LandingGithub lang={lang} />
+      <LandingMedia lang={lang} />
       <LandingContact lang={lang} />
     </main>
   );

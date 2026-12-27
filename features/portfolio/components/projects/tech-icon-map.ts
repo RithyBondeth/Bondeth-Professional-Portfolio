@@ -22,7 +22,7 @@ export const TECH_ICONS: Record<
   "Tailwind CSS": { icon: "SiTailwindcss", color: "#06B6D4" },
   Python: { icon: "SiPython", color: "#3776AB" },
   "Node.js": { icon: "SiNodedotjs", color: "#339933" },
-  NestJS: { icon: "SiNestjs", color: "#E0234E" },
+  "Nest.js": { icon: "SiNestjs", color: "#E0234E" },
   FastAPI: { icon: "SiFastapi", color: "#009688" },
   GraphQL: { icon: "SiGraphql", color: "#E10098" },
   PostgreSQL: { icon: "SiPostgresql", color: "#4169E1" },

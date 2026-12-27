@@ -31,7 +31,7 @@ pipelines. Currently a Software Engineer at the **Digital Economy and Business C
 ### 🧰 Tech Stack
 
 <p align="center">
-  <img width="100%" src="./tech-stack.svg" alt="TypeScript, React, Next.js, Vue, Nuxt, Tailwind, C++, Python, Node.js, NestJS, FastAPI, GraphQL, PostgreSQL, MongoDB, Redis, Firebase, Supabase, OpenAI, Anthropic, Gemini, LangChain, LangGraph, Ollama, Hugging Face, TensorFlow, Flutter, Swift, Kotlin, Docker, Kubernetes, Nginx, Jenkins, Terraform, GitHub Actions, GCP, Vercel, Netlify, Git, Linux" />
+  <img width="100%" src="./tech-stack.svg" alt="TypeScript, React, Next.js, Vue, Nuxt, Tailwind, C++, Python, Node.js, Nest.js, FastAPI, GraphQL, PostgreSQL, MongoDB, Redis, Firebase, Supabase, OpenAI, Anthropic, Gemini, LangChain, LangGraph, Ollama, Hugging Face, TensorFlow, Flutter, Swift, Kotlin, Docker, Kubernetes, Nginx, Jenkins, Terraform, GitHub Actions, GCP, Vercel, Netlify, Git, Linux" />
 </p>
 
 ### 📊 GitHub

@@ -15,6 +15,8 @@ export const CHAT_SECTIONS = [
   "experience",
   "education",
   "services",
+  "process",
+  "recognition",
   "projects",
   "writing",
   "media",

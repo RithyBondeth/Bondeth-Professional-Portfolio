@@ -1,0 +1,130 @@
+html:has(.recognition-viewer) {
+  overflow: hidden;
+}
+.recognition-viewer.pswp {
+  --pswp-bg: #100e0d;
+  --pswp-icon-stroke-width: 0;
+  --accent: #ec9b76;
+  color: #fff9f4;
+}
+.recognition-viewer .pswp__bg {
+  background: radial-gradient(ellipse at 50% 38%, #342721, #0d0c0c 75%);
+}
+.recognition-viewer .pswp__top-bar {
+  align-items: center;
+  padding: 0 clamp(8px, 2vw, 32px);
+  background: linear-gradient(#0d0c0cd9, transparent);
+}
+.recognition-viewer .pswp__counter {
+  margin: 0;
+  flex: none;
+  color: var(--accent);
+  font: 500 13px/30px var(--font-mono, monospace);
+  letter-spacing: 0.08em;
+  opacity: 1;
+}
+.recognition-viewer .pswp__event-title {
+  flex: 1;
+  margin-inline: 16px 0;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid #ffffff38;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 500;
+}
+.recognition-viewer .pswp__button {
+  flex: none;
+  color: white;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+}
+.recognition-viewer .pswp__button:hover {
+  background: #ffffff14;
+}
+.recognition-viewer .pswp__button--arrow {
+  width: 56px;
+  height: 56px;
+  margin: -28px 12px 0;
+  background: #16131399;
+  border: 1px solid #ffffff26;
+}
+.recognition-viewer .pswp__button--arrow .pswp__icn {
+  width: 44px;
+  height: 44px;
+  inset: 5px;
+  margin: 0;
+}
+.recognition-viewer .pswp__filmstrip {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  background: #100e0dc9;
+  backdrop-filter: blur(14px);
+}
+.recognition-viewer:not(.pswp--ui-visible) .pswp__filmstrip {
+  pointer-events: none;
+}
+.pswp__filmstrip button {
+  width: clamp(44px, 12vw, 66px);
+  height: 46px;
+  border-radius: 9px;
+  overflow: hidden;
+  opacity: 0.6;
+  cursor: pointer;
+  transition:
+    opacity 0.25s,
+    transform 0.35s;
+}
+.pswp__filmstrip button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
+.pswp__filmstrip button:hover,
+.pswp__filmstrip button[aria-current="true"] {
+  opacity: 1;
+}
+.pswp__filmstrip button[aria-current="true"] {
+  outline: 2px solid var(--accent);
+  transform: translateY(-2px);
+}
+.recognition-viewer button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+@media (max-height: 479px) {
+  .recognition-viewer .pswp__filmstrip {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recognition-viewer button {
+    transition: none;
+  }
+}
+@media (max-width: 640px) {
+  .recognition-viewer .pswp__event-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    font-size: 12px;
+    line-height: 1.5;
+    margin-inline-start: 10px;
+    padding-inline-start: 10px;
+  }
+  .recognition-viewer .pswp__preloader {
+    position: absolute;
+    top: 60px;
+    left: calc(50% - 25px);
+  }
+}

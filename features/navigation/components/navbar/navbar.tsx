@@ -242,10 +242,15 @@ export default function Navbar(props: { lang: Locale }) {
       if (activePage) {
         current = navKeyFromHref(activePage.href);
       } else {
+        let closest = -Infinity;
         for (const id of sectionIds) {
           const el = document.getElementById(id);
           if (!el) continue;
-          if (el.getBoundingClientRect().top <= threshold) current = id;
+          const top = el.getBoundingClientRect().top;
+          if (top <= threshold && top > closest) {
+            closest = top;
+            current = id;
+          }
         }
       }
       setActiveSection(current);
@@ -287,7 +292,7 @@ export default function Navbar(props: { lang: Locale }) {
       }
       const reduce = isMotionReduced();
       indicator.style.transitionDuration =
-        animate && !reduce ? `${MOTION.feedback}ms` : "0ms";
+        animate && !reduce ? `${MOTION.entrance}ms` : "0ms";
       indicator.style.transform = `translateX(${active.offsetLeft + 10}px)`;
       indicator.style.width = `${Math.max(0, active.offsetWidth - 20)}px`;
       indicator.style.opacity = "1";
@@ -308,7 +313,10 @@ export default function Navbar(props: { lang: Locale }) {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") {
+        setMenuOpen(false);
+        menuToggleRef.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
@@ -319,6 +327,10 @@ export default function Navbar(props: { lang: Locale }) {
 
   return (
     <nav
+      onFocusCapture={() => {
+        hiddenRef.current = false;
+        setNavHidden(false);
+      }}
       className={`fixed top-3 left-3 right-3 z-50 py-1 mx-auto max-w-6xl overflow-hidden rounded-2xl border backdrop-blur-xl transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out lg:overflow-visible ${
         navHidden ? "-translate-y-[calc(100%+1rem)]" : "translate-y-0"
       } ${
@@ -347,7 +359,7 @@ export default function Navbar(props: { lang: Locale }) {
           <span
             ref={indicatorRef}
             aria-hidden
-            className="pointer-events-none absolute bottom-0 left-0 h-px w-0 rounded-full bg-primary/70 opacity-0 transition-[transform,width,opacity] ease-out"
+            className="pointer-events-none absolute bottom-0 left-0 h-px w-0 rounded-full bg-primary/70 opacity-0 transition-[transform,width,opacity] ease-[cubic-bezier(.22,.85,.29,1.13)]"
           />
           {/* Explore dropdown — groups the homepage's own scroll-sections
               (About, Skills, Experience, Education, Services) so the bar
@@ -483,12 +495,12 @@ export default function Navbar(props: { lang: Locale }) {
             <SearchIcon data-btn-glyph className="w-3.5 h-3.5" />
           </button>
           <LanguageSwitcher lang={lang} label={dict.nav.toggleLanguage} />
-          <ThemeToggle label={dict.nav.toggleTheme} />
           <button
             ref={menuToggleRef}
             className="btn-fx btn-fx-icon flex size-11 items-center justify-center rounded-lg text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
             onClick={() => setMenuOpen((o) => !o)}
             aria-label={dict.nav.toggleMenu}
+            aria-controls="mobile-navigation"
             aria-expanded={menuOpen}
           >
             {menuOpen ? (
@@ -502,6 +514,7 @@ export default function Navbar(props: { lang: Locale }) {
 
       {/* Mobile Menu Section */}
       <div
+        id="mobile-navigation"
         inert={!menuOpen}
         className={`lg:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
           menuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
@@ -509,6 +522,25 @@ export default function Navbar(props: { lang: Locale }) {
       >
         <div className="max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain">
           <ul className="flex flex-col gap-1 border-t border-border px-6 py-4">
+            <li className="flex justify-between gap-2">
+              {(["projects", "experience", "contact"] as const).map((id) => (
+                <Link
+                  key={id}
+                  href={localizeHref("/#" + id, lang)}
+                  onClick={(e) => {
+                    handleNavClick(e, "/#" + id);
+                    setMenuOpen(false);
+                  }}
+                  className="inline-flex min-h-11 items-center text-sm font-semibold text-primary"
+                >
+                  {dict.nav[id]}
+                </Link>
+              ))}
+            </li>
+            <li className="flex items-center justify-between text-sm">
+              {dict.nav.toggleTheme}
+              <ThemeToggle label={dict.nav.toggleTheme} />
+            </li>
             <li className="mb-2 md:hidden">
               <button
                 type="button"
@@ -526,29 +558,34 @@ export default function Navbar(props: { lang: Locale }) {
                 {dict.nav.askByte}
               </button>
             </li>
-            {navLinks.map(({ href }) => {
-              const id = href.replace("/#", "").replace("/", "");
-              const isActive = activeSection === id;
-              return (
-                <li key={href}>
-                  <Link
-                    href={localizeHref(href, lang)}
-                    aria-current={isActive ? "location" : undefined}
-                    onClick={(e) => {
-                      handleNavClick(e, href);
-                      setMenuOpen(false);
-                    }}
-                    className={`flex min-h-11 items-center gap-2 rounded-lg border-l px-3 text-xs font-mono transition-all ${
-                      isActive
-                        ? "text-primary bg-primary/5 border-primary"
-                        : "text-muted-foreground border-transparent hover:text-foreground hover:border-border"
-                    }`}
-                  >
-                    {dict.nav[navKeyFromHref(href)]}
-                  </Link>
-                </li>
-              );
-            })}
+            {navLinks
+              .filter(
+                ({ href }) =>
+                  !["/#projects", "/#experience", "/#contact"].includes(href),
+              )
+              .map(({ href }) => {
+                const id = href.replace("/#", "").replace("/", "");
+                const isActive = activeSection === id;
+                return (
+                  <li key={href}>
+                    <Link
+                      href={localizeHref(href, lang)}
+                      aria-current={isActive ? "location" : undefined}
+                      onClick={(e) => {
+                        handleNavClick(e, href);
+                        setMenuOpen(false);
+                      }}
+                      className={`flex min-h-11 items-center gap-2 rounded-lg border-l px-3 text-xs font-mono transition-all ${
+                        isActive
+                          ? "text-primary bg-primary/5 border-primary"
+                          : "text-muted-foreground border-transparent hover:text-foreground hover:border-border"
+                      }`}
+                    >
+                      {dict.nav[navKeyFromHref(href)]}
+                    </Link>
+                  </li>
+                );
+              })}
             <li>
               <a
                 href={siteConfig.world3d}

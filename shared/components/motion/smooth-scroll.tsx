@@ -12,6 +12,12 @@ import { usePathname } from "next/navigation";
 export function scrollToSection(id: string, animate = true) {
   const el = document.getElementById(id);
   if (!el) return false;
+  const panel = el.closest("details");
+  if (panel) panel.open = true;
+  if (animate && el.matches("section")) {
+    el.tabIndex = -1;
+    el.focus({preventScroll:true});
+  }
   el.scrollIntoView({ behavior: animate && !isMotionReduced() ? "smooth" : "auto", block: "start" });
   return true;
 }
