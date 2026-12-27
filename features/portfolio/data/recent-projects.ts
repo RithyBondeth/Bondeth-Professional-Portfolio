@@ -5,6 +5,8 @@ export const recentProjects: Project[] = [
     slug: "askdb",
     group: "ai-data",
     title: "AskDB",
+    featuredResult:
+      "Built a repeatable evaluation using 35 questions against the Chinook database.",
     description:
       "An AI agent that answers plain-language questions about your data with validated, read-only SQL, tables, and charts.",
     overview:

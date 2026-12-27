@@ -14,6 +14,7 @@ import { trackCvDownload } from "@/features/portfolio/lib/track-cv-download";
 export function ResumeActions(props: {
   downloadLabel: string;
   printLabel: string;
+  source?: "resume-page" | "quick-profile";
 }) {
   const { downloadLabel, printLabel } = props;
 
@@ -21,9 +22,10 @@ export function ResumeActions(props: {
     <div data-print-hide className="flex flex-wrap gap-3">
       <a
         href={siteConfig.resume}
+        download
         target="_blank"
         rel="noopener noreferrer"
-        onClick={() => trackCvDownload("resume-page")}
+        onClick={() => trackCvDownload(props.source ?? "resume-page")}
         className="btn-fx btn-fx-primary inline-flex items-center gap-2 rounded-lg bg-primary-fill px-5 py-2.5 font-mono text-sm text-primary-foreground"
       >
         <Download aria-hidden className="size-4" />

@@ -30,10 +30,12 @@ const SECTION_LABELS: Record<Locale, Record<ChatSection, string>> = {
     experience: "Experience",
     education: "Education",
     services: "Services",
+    process: "How we’ll work together",
+    recognition: "Recognition",
     projects: "Projects",
     writing: "Labs & writing",
     media: "Videos",
-    recommendations: "Recommendations",
+    recommendations: "Professional references",
     contact: "Contact",
   },
   km: {
@@ -43,6 +45,8 @@ const SECTION_LABELS: Record<Locale, Record<ChatSection, string>> = {
     experience: "បទពិសោធន៍",
     education: "ការសិក្សា",
     services: "សេវាកម្ម",
+    process: "របៀបធ្វើការ",
+    recognition: "ការទទួលស្គាល់",
     projects: "គម្រោង",
     writing: "ពិសោធន៍ និងអត្ថបទ",
     media: "វីដេអូ",
@@ -161,8 +165,8 @@ export function describeCatalogForPrompt(catalog: Catalog) {
       .join("\n");
 
   return `Tools:
-- show_work: when the visitor wants to see work, examples, projects, articles, or demos — or when one would clearly answer better than prose — call it with the 1–3 most relevant items, then add 1–3 sentences on why they are relevant. The cards appear above your reply and already carry titles and links, so do not repeat URLs or list the items again.
-- open_section: when the visitor wants to go somewhere on this site (contact Bondeth, see his services, skills, experience, videos), call it.
+- show_work: when the visitor wants to see work, examples, projects, articles, or labs — or when one would clearly answer better than prose — call it with the 1–3 most relevant items, then add 1–3 sentences on why they are relevant. The cards appear above your reply and already carry titles and links, so do not repeat URLs or list the items again.
+- open_section: when the visitor wants to go somewhere on this site (contact Bondeth, see his services, skills, experience, videos), call it. Use process for delivery stages and recognition for public awards. For a project brief, direct visitors to the project planner button at the top of this chat. Do not claim to send a contact request.
 - Only use slugs from the catalog below. If nothing fits, answer without a tool.
 
 Projects:

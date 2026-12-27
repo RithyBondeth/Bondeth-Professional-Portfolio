@@ -36,7 +36,7 @@ const composition = async ({ project, frame, text, rect, media }) => {
     ["nuxt", "Nuxt"],
     ["tailwindcss", "Tailwind"],
     ["nodedotjs", "Node.js"],
-    ["nestjs", "NestJS"],
+    ["nestjs", "Nest.js"],
     ["postgresql", "PostgreSQL"],
     ["python", "Python"],
     ["fastapi", "FastAPI"],

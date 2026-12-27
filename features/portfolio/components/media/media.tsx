@@ -55,7 +55,9 @@ export default function LandingMedia(props: { lang: Locale }) {
         <div className="max-w-2xl">
           <AnimateIn from="left" distance={40}>
             <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
-              {lang === "km" ? "វីដេអូ និងការពន្យល់" : "Stories and explainers"}
+              {lang === "km"
+                ? "វីដេអូ និងប្រព័ន្ធផ្សព្វផ្សាយ"
+                : "Videos and media"}
             </p>
           </AnimateIn>
           <SectionHeading

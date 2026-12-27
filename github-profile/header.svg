@@ -150,7 +150,7 @@
     <g transform="translate(577.0,0)">
       <rect width="95" height="30" rx="15" fill="#141414" stroke="#262626"/>
       <circle cx="19" cy="15" r="3" fill="#E0234E"/>
-      <text x="30" y="19.9" font-family="'Ubuntu Mono',ui-monospace,monospace" font-size="14" fill="#c9c9c9">NestJS</text>
+      <text x="30" y="19.9" font-family="'Ubuntu Mono',ui-monospace,monospace" font-size="14" fill="#c9c9c9">Nest.js</text>
     </g>
     <g transform="translate(686.0,0)">
       <rect width="103" height="30" rx="15" fill="#141414" stroke="#262626"/>
@@ -241,7 +241,7 @@
     <g transform="translate(577.0,0)">
       <rect width="95" height="30" rx="15" fill="#141414" stroke="#262626"/>
       <circle cx="19" cy="15" r="3" fill="#E0234E"/>
-      <text x="30" y="19.9" font-family="'Ubuntu Mono',ui-monospace,monospace" font-size="14" fill="#c9c9c9">NestJS</text>
+      <text x="30" y="19.9" font-family="'Ubuntu Mono',ui-monospace,monospace" font-size="14" fill="#c9c9c9">Nest.js</text>
     </g>
     <g transform="translate(686.0,0)">
       <rect width="103" height="30" rx="15" fill="#141414" stroke="#262626"/>

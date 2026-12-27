@@ -50,7 +50,15 @@ const SKILL_ICON_KEYS = [
   "SiGithubactions",
   "SiLinux",
   "FaAws",
-  // Used by project tech badges rather than the skills marquee.
+  "SiVite",
+  "SiThreedotjs",
+  "SiGo",
+  "FaJava",
+  "SiRust",
+  "SiPytorch",
+  "SiModelcontextprotocol",
+  "SiElevenlabs",
+
   "SiKubernetes",
   "SiSupabase",
   "SiFirebase",

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ProjectLink } from "./project-transition";
 import {
   ProjectLogo,
   ProjectMedia,
@@ -76,12 +76,12 @@ export function ProjectCard(props: {
                 {project.visibility === "confidential" ? (
                   project.title
                 ) : (
-                  <Link
+                  <ProjectLink
                     href={detailHref}
                     className="rounded-sm hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                   >
                     {project.title}
-                  </Link>
+                  </ProjectLink>
                 )}
               </h3>
             </div>
@@ -113,7 +113,7 @@ export function ProjectCard(props: {
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/40 pt-3">
             {project.visibility !== "confidential" && (
-              <Link
+              <ProjectLink
                 href={
                   project.caseStudy && !featuredResult
                     ? `${detailHref}#project-case-study`
@@ -132,7 +132,7 @@ export function ProjectCard(props: {
                 <span aria-hidden data-card-arrow>
                   →
                 </span>
-              </Link>
+              </ProjectLink>
             )}
 
             {primary ? (

@@ -12,6 +12,12 @@ import { usePathname } from "next/navigation";
 export function scrollToSection(id: string, animate = true) {
   const el = document.getElementById(id);
   if (!el) return false;
+  const panel = el.closest("details");
+  if (panel) panel.open = true;
+  if (animate && el.matches("section")) {
+    el.tabIndex = -1;
+    el.focus({preventScroll:true});
+  }
   el.scrollIntoView({ behavior: animate && !isMotionReduced() ? "smooth" : "auto", block: "start" });
   return true;
 }
@@ -33,6 +39,9 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     let frame = 0;
     let attempts = 0;
     const findTarget = () => {
+      // A visitor may already have followed another in-page link during hydration.
+      const focused = document.activeElement;
+      if (focused?.matches("section[tabindex='-1']") && focused.id !== hash) return;
       if (scrollToSection(hash, false) || attempts >= 4) return;
       attempts += 1;
       frame = requestAnimationFrame(findTarget);

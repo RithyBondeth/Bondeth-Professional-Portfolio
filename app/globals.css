@@ -168,10 +168,10 @@
   --secondary-foreground: #141413;
   --muted: #f0eee6;
   /* Surface-secondary copy gets a genuine hierarchy step from body ink while
-     retaining 5.7:1 against the page neutral. Text that sits directly on the
+     maintaining contrast against the page neutral. Text that sits directly on the
      saturated ribbon field uses --field-muted-foreground instead; one token
      cannot be both quiet on white and AA-safe on the darkest ribbon. */
-  --muted-foreground: #7a786f;
+  --muted-foreground: #67655e;
   --field-muted-foreground: #52514e;
   /* The hover/active partner of --primary, and in the same sky family — the
      two reading as different families was the old bug, not the ratio. One step
@@ -611,17 +611,6 @@ html[lang="km"] .rag-lab h4 {
   content: none;
 }
 
-/* ── Cursor blink (typewriter in Hero, RB logo) ── */
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-}
-
 /* ── Scroll-driven reveals (AnimateIn, StaggerIn, SplitReveal) ───────────────
    Motion is scrubbed by the scroll position itself via CSS view timelines, so
    it is perfectly smooth, reverses when scrolling back up, and costs no
@@ -939,8 +928,19 @@ main > section:not(:first-of-type, #projects) {
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .magnetic-lite:hover {
-    transform: translateY(-2px);
+  .magnetic-lite > a {
+    translate: var(--magnet-x, 0) var(--magnet-y, 0);
+    transition:
+      translate 260ms cubic-bezier(0.2, 0.85, 0.35, 1.25),
+      background-color 200ms,
+      border-color 200ms,
+      color 200ms;
+  }
+  .tech-badge-icon {
+    transition: transform 360ms cubic-bezier(0.2, 0.9, 0.24, 1.55);
+  }
+  .tech-badge:hover .tech-badge-icon {
+    transform: rotate(-10deg) scale(1.18);
   }
 
   .tilt-card-lite:hover {
@@ -1310,7 +1310,7 @@ main > section:not(:first-of-type, #projects) {
 }
 
 /* ── Hero entrance ───────────────────────────────────────────────────────────
-   One choreographed pass on load: kicker, name rising out of its mask, role,
+   One choreographed pass on load: kicker, name forming from glyphs, role,
    copy, actions, proof points, then the portrait settling while its type rows
    slide in from alternating sides. Individual transform properties throughout,
    because the elements underneath already own `transform` (Magnetic, the tilt
@@ -1319,11 +1319,6 @@ main > section:not(:first-of-type, #projects) {
 @media (prefers-reduced-motion: no-preference) {
   .hero-kicker {
     animation: hero-fade-down var(--motion-entrance) var(--motion-ease) 0s both;
-  }
-
-  .hero-title-line {
-    animation: hero-rise var(--motion-entrance) var(--motion-ease)
-      var(--hero-delay, 60ms) both;
   }
 
   .hero-copy {
@@ -1389,13 +1384,6 @@ main > section:not(:first-of-type, #projects) {
   }
   to {
     filter: none;
-  }
-}
-
-@keyframes hero-rise {
-  from {
-    translate: 0 108%;
-    rotate: 3deg;
   }
 }
 
@@ -2011,51 +1999,7 @@ main > section:not(:first-of-type, #projects) {
   }
 }
 
-/* ── Skill badge: the marquee pill ──────────────────────────────────────────
-   Written as CSS rather than utility classes for one reason — volume. The
-   marquee repeats every skill until the row is wider than the viewport, so a
-   few hundred of these land in the prerendered HTML. Each utility class string
-   is ~290 bytes, and the `--card-glow` value (identical on every badge, only
-   the colour it mixes changes) is another ~230, so as Tailwind they cost
-   roughly half a megabyte of markup that says the same thing over and over.
-   Here it is stated once and the badge carries only what actually differs:
-   its two brand colours.
-
-   `--brand` is the one variable everything downstream reads — icon tint, the
-   proficiency dots, the hover glow. It resolves per theme from the inline
-   `--brand-light` / `--brand-dark`. ── */
-.skill-badge {
-  --brand: var(--brand-light);
-  position: relative;
-  isolation: isolate;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 3.75rem;
-  padding: 0.625rem 1.1rem 0.625rem 0.625rem;
-  border-radius: 1rem;
-  border: 1px solid color-mix(in oklab, var(--border) 42%, transparent);
-  background: color-mix(in oklab, var(--card) 88%, transparent);
-  box-shadow: 0 6px 22px rgb(0 0 0 / 0.045);
-  white-space: nowrap;
-  user-select: none;
-  transition:
-    transform var(--motion-feedback) cubic-bezier(0.2, 0.8, 0.2, 1),
-    border-color var(--motion-feedback),
-    background-color var(--motion-feedback),
-    box-shadow var(--motion-feedback);
-}
-
-[data-theme="dark"] .skill-badge {
-  --brand: var(--brand-dark);
-}
-
-/* Project tech badges reuse the same two-colour contract as .skill-badge.
-   The tint lands on the icon alone, not the chip: colouring the label too
-   would put a dozen competing brand colours into a paragraph-sized block of
-   text and cost the row its readability. The logo carries the colour, the
-   label stays quiet. */
+/* Project badges tint only the icon with the technology’s brand color. */
 .tech-badge {
   --brand: var(--brand-light);
   transition:
@@ -2075,67 +2019,6 @@ main > section:not(:first-of-type, #projects) {
   .tech-badge:hover {
     transform: translateY(-2px);
     border-color: color-mix(in oklab, var(--brand) 45%, transparent);
-  }
-}
-
-.skill-badge-icon-shell {
-  display: grid;
-  width: 2.45rem;
-  height: 2.45rem;
-  place-items: center;
-  flex-shrink: 0;
-  border-radius: 0.72rem;
-  color: var(--brand);
-  background: color-mix(in oklab, var(--brand) 10%, var(--card));
-  transition:
-    transform var(--motion-feedback) cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color var(--motion-feedback);
-}
-
-.skill-badge-icon {
-  width: 1.3rem;
-  height: 1.3rem;
-}
-
-.skill-badge-name {
-  font-size: 0.82rem;
-  line-height: 1.25rem;
-  font-family: var(--font-ui);
-  color: var(--foreground);
-  transition: color var(--motion-feedback);
-}
-
-/* Mobile marquee: preserve the original icon size while removing the label
-   width that makes each track feel cramped on a narrow viewport. The complete
-   skill list remains available to assistive technology through the section's
-   sr-only list. */
-@media (max-width: 639px) {
-  .skill-badge {
-    width: 3.75rem;
-    min-height: 3.75rem;
-    justify-content: center;
-    gap: 0;
-    padding: 0.625rem;
-  }
-
-  .skill-badge-name {
-    display: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .skill-badge:hover {
-    z-index: 2;
-    transform: translateY(-3px);
-    border-color: color-mix(in oklab, var(--brand) 42%, transparent);
-    background: color-mix(in oklab, var(--brand) 5%, var(--card));
-    box-shadow: 0 14px 30px -14px
-      color-mix(in oklab, var(--brand) 40%, transparent);
-  }
-
-  .skill-badge:hover .skill-badge-icon-shell {
-    transform: rotate(-6deg) scale(1.08);
-    background: color-mix(in oklab, var(--brand) 16%, var(--card));
   }
 }
 
@@ -2445,7 +2328,6 @@ html[data-motion="quiet"]
 html[data-motion="quiet"]
   :is(
     .hero-kicker,
-    .hero-title-line,
     .hero-copy,
     .hero-action,
     .hero-portrait,
@@ -2493,7 +2375,6 @@ html[data-motion="quiet"] svg[data-mood] * {
   html
     :is(
       .hero-kicker,
-      .hero-title-line,
       .hero-copy,
       .hero-action,
       .hero-portrait,
@@ -2521,4 +2402,41 @@ html[data-motion="quiet"] svg[data-mood] * {
     rotate: none !important;
     transform: none !important;
   }
+}
+
+/* Keep jump targets below the floating navigation. */
+main[data-scroll-story] :is(section[id], #current-focus) {
+  scroll-margin-top: 5.5rem;
+}
+:where(main, nav) :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  [data-scroll-story]
+    :is(.reveal-on-view, .reveal-heading, .stagger-on-view > *) {
+    animation: none !important;
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}
+
+/* Compact the reading sections without disturbing the hero or film stage. */
+main[data-scroll-story]
+  > :is(
+    #about,
+    #experience,
+    #education,
+    #skills,
+    #writing,
+    #github,
+    #media,
+    #recommendations,
+    #services,
+    #recognition,
+    #contact
+  ) {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  contain-intrinsic-block-size: auto 34rem;
 }

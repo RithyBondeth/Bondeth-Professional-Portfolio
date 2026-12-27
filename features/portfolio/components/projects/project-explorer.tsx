@@ -1,5 +1,6 @@
 "use client";
 
+import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
 import { useRef, useState } from "react";
 import { RotateCcw, Search, X } from "lucide-react";
 import { Select } from "@/shared/components/ui/select";
@@ -237,7 +238,7 @@ export function ProjectExplorer({
                     id={`collection-${item}`}
                     className="text-xl font-semibold tracking-tight"
                   >
-                    {dict.projects.groups[item]}
+                    <GlyphHeading>{dict.projects.groups[item]}</GlyphHeading>
                   </h2>
                   {item === "public-sector" && (
                     <p className="mt-2 max-w-2xl text-sm text-muted-foreground">

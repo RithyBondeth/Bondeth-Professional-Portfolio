@@ -1,3 +1,8 @@
+import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
+import { ProjectHeroMedia } from "@/features/portfolio/components/projects/project-transition";
+import { InquiryLink } from "@/features/portfolio/components/contact/inquiry-link";
+import { Workflow } from "@/features/portfolio/components/projects/workflow";
+import { ProjectVisit } from "@/features/portfolio/components/projects/project-visit";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -51,6 +56,7 @@ export async function generateMetadata({
   if (!project) return {};
 
   return {
+    metadataBase: new URL(siteConfig.url),
     title: project.title,
     description: project.description,
     alternates: {
@@ -61,7 +67,14 @@ export async function generateMetadata({
         "x-default": `/en/projects/${slug}`,
       },
     },
+    twitter: {
+      card: "summary_large_image",
+      title: project.title,
+      description: project.description,
+      ...(project.image ? { images: [project.image] } : {}),
+    },
     openGraph: {
+      locale: lang === "km" ? "km_KH" : "en_US",
       type: "website",
       url: `/${lang}/projects/${slug}`,
       title: project.title,
@@ -123,6 +136,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const projectJsonLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
+    inLanguage: lang,
+    author: {
+      "@type": "Person",
+      name: "Rithy Bondeth",
+      url: siteConfig.url + "/" + lang,
+    },
+    keywords: project.tags,
+    ...(project.image
+      ? { image: new URL(project.image, siteConfig.url).href }
+      : {}),
     name: project.title,
     description: project.description,
     url: `${siteConfig.url}/${lang}/projects/${project.slug}`,
@@ -134,6 +157,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       tabIndex={-1}
       className="flex-1 bg-background px-6 pb-16 sm:pb-24 pt-32 font-sans"
     >
+      <ProjectVisit slug={project.slug} lang={lang} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -206,17 +230,15 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </AnimateIn>
           </div>
 
-          <AnimateIn from="right" distance={40} delay={0.08}>
-            <div className="relative overflow-hidden rounded-xl border border-border/60 bg-card shadow-2xl shadow-black/10">
-              <ProjectMedia
-                project={project}
-                fallback={dict.projects.previewUnavailable}
-                openLabel={dict.projects.openPreview}
-                closeLabel={dict.projects.closePreview}
-                detail
-              />
-            </div>
-          </AnimateIn>
+          <ProjectHeroMedia>
+            <ProjectMedia
+              project={project}
+              fallback={dict.projects.previewUnavailable}
+              openLabel={dict.projects.openPreview}
+              closeLabel={dict.projects.closePreview}
+              detail
+            />
+          </ProjectHeroMedia>
         </div>
 
         {project.visibility === "limited" && (
@@ -237,13 +259,14 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             {project.overview && (
               <section className="mt-12 max-w-3xl border-l-2 border-primary/30 pl-5">
                 <h2 className="mb-2 text-sm font-semibold text-foreground">
-                  {dict.projects.overview}
+                  <GlyphHeading>{dict.projects.overview}</GlyphHeading>
                 </h2>
                 <p className="text-sm leading-7 text-muted-foreground">
                   {project.overview}
                 </p>
               </section>
             )}
+
             <CaseStudy
               caseStudy={caseStudy}
               lang={lang}
@@ -253,6 +276,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </>
         )}
 
+        <Workflow slug={project.slug} lang={lang} />
         <ProjectArtwork project={project} dict={dict} />
 
         <div
@@ -265,7 +289,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   {sectionLabel(0)} / {dict.projects.overview}
                 </p>
                 <h2 className="mt-4 text-xl font-semibold text-foreground">
-                  {dict.projects.overview}
+                  <GlyphHeading>{dict.projects.overview}</GlyphHeading>
                 </h2>
                 {/* `overview`, not `description` — the hero above already shows
                   the description, and this card used to repeat it verbatim. */}
@@ -282,7 +306,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 {sectionLabel(caseStudy ? 0 : 1)} / {dict.projects.technologies}
               </p>
               <h2 className="mt-4 text-xl font-semibold text-foreground">
-                {dict.projects.technologies}
+                <GlyphHeading>{dict.projects.technologies}</GlyphHeading>
               </h2>
               <TechBadges tags={project.tags} size="md" className="mt-5" />
 
@@ -309,7 +333,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 {sectionLabel(caseStudy ? 1 : 2)} / {dict.projects.outcome}
               </p>
               <h2 className="mt-4 text-xl font-semibold text-foreground">
-                {dict.projects.outcome}
+                <GlyphHeading>{dict.projects.outcome}</GlyphHeading>
               </h2>
               <ul className="mt-5 flex flex-col gap-3">
                 {project.outcomes.map((item) => (
@@ -339,7 +363,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                 / {dict.projects.publicResources}
               </p>
               <h2 className="mt-4 text-xl font-semibold text-foreground">
-                {dict.projects.publicResources}
+                <GlyphHeading>{dict.projects.publicResources}</GlyphHeading>
               </h2>
               <div className="mt-5 flex flex-wrap gap-3">
                 {project.links.map((link, index) => (
@@ -365,6 +389,36 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </AnimateIn>
         )}
 
+        {project.visibility === "public" && (
+          <aside className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-6">
+            <h2 className="text-xl font-semibold">
+              <GlyphHeading>
+                {lang === "km"
+                  ? "តើអ្នកមានគម្រោងស្រដៀងគ្នាដែរទេ?"
+                  : "Have a similar project in mind?"}
+              </GlyphHeading>
+            </h2>
+            <InquiryLink
+              lang={lang}
+              service={
+                project.category === "macOS"
+                  ? "desktop"
+                  : project.category === "Mobile"
+                    ? "mobile"
+                    : project.group === "ai-data" ||
+                        project.slug === "apsara-assistant"
+                      ? "ai"
+                      : "web"
+              }
+              className="btn-fx btn-fx-primary inline-flex min-h-12 items-center gap-2 rounded-full bg-primary-fill px-5 text-sm font-semibold text-primary-foreground"
+            >
+              {lang === "km"
+                ? "បង្កើតគម្រោងស្រដៀងគ្នា"
+                : "Build something similar"}{" "}
+              <span aria-hidden>↗</span>
+            </InquiryLink>
+          </aside>
+        )}
         {/* Writing and labs covering the same ground, when this project has any. */}
         <TopicCluster
           lang={lang}
@@ -377,7 +431,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         {related.length > 0 && (
           <AnimateIn from="up" className="mt-16">
             <h2 className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-              {dict.projects.relatedProjects}
+              <GlyphHeading>{dict.projects.relatedProjects}</GlyphHeading>
             </h2>
             <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {related.map((item) => (

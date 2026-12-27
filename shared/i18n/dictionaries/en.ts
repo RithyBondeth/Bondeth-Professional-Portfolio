@@ -1,5 +1,6 @@
 export const en = {
   nav: {
+    process: "Process",
     explore: "Explore",
     about: "About",
     skills: "Skills",
@@ -22,6 +23,7 @@ export const en = {
     skipToContent: "Skip to content",
   },
   hero: {
+    profile: "Quick profile",
     titles: ["Full Stack Developer", "AI Engineer", "Mobile App Developer"],
     viewWork: "View selected work",
     resume: "View resume",
@@ -98,6 +100,13 @@ export const en = {
     blurb:
       "Formal recognition and international public-sector showcases for work built at national scale.",
     certificateLabel: "Certificate",
+    gallery: {
+      closeTitle: "Close gallery",
+      zoomTitle: "Toggle zoom",
+      arrowPrevTitle: "Previous photo",
+      arrowNextTitle: "Next photo",
+      errorMsg: "Unable to load this image.",
+    },
     openImage: "Open full-size image",
   },
   projects: {
@@ -159,7 +168,7 @@ export const en = {
     filterDomain: "Topic",
     heading: "Things I've built",
     featuredBlurb:
-      "Three builds across a WebGPU survival horror game, semantic hiring, and native macOS tools. Explore the problem, the engineering decisions, and what each delivers.",
+      "Explore how I built a hiring platform, a data assistant, a macOS utility and a browser game.",
     viewAllProjects: "View all projects",
     projectProfiles: "project profiles",
     allProjectsHeading: "All projects",
@@ -573,33 +582,19 @@ export const en = {
     allPosts: "Read the blog",
   },
   recommendations: {
-    heading: "Recommendations & professional references",
+    heading: "Professional references",
     blurb:
-      "My work spans product teams, private companies, and public-sector organizations. Verified professional references can be shared when they are relevant to an opportunity.",
-    privacyTitle: "Trust without exposing confidential work",
+      "If you’re considering working with me, tell me what you’re building. I can share a relevant professional reference with permission.",
+    privacyTitle: "What I can share",
     privacyBody:
-      "Some collaborations involve internal or government systems. I protect that confidentiality while providing appropriate references and verifiable context when permitted.",
-    items: [
-      {
-        title: "Reliable delivery",
-        body: "References can speak to ownership, practical problem-solving, and delivering production software under real constraints.",
-      },
-      {
-        title: "Cross-functional collaboration",
-        body: "Experience working with technical teams, operational stakeholders, and decision-makers across different organizations.",
-      },
-      {
-        title: "Responsible engineering",
-        body: "A security-conscious and maintainable approach to web, mobile, data, and AI systems.",
-      },
-    ],
+      "Some public-sector and internal projects are confidential. I can talk through my role and the engineering decisions while keeping private details out of the conversation.",
     requestReference: "Request a reference",
     viewLinkedIn: "View LinkedIn profile",
   },
   services: {
-    heading: "Software solutions built for real needs",
+    heading: "What can I build for you?",
     blurb:
-      "I design and build reliable software solutions for organizations, teams, and growing products—from the first technical plan to production delivery.",
+      "Choose a service to see a project or tell me what you have in mind.",
     items: [
       {
         title: "Web development",
@@ -607,19 +602,19 @@ export const en = {
       },
       {
         title: "Mobile app development",
-        body: "Cross-platform mobile applications designed for practical workflows and dependable use.",
+        body: "iOS and Android apps with shared code, offline workflows and interfaces in Khmer and English.",
       },
       {
         title: "AI solutions & integration",
-        body: "RAG systems, AI assistants, workflow automation, structured outputs, and evaluation pipelines.",
+        body: "Assistants that answer customer questions, look up trusted data and turn conversations into orders.",
       },
       {
-        title: "Custom software systems",
-        body: "Secure internal tools and tailored digital systems for business or public-sector operations.",
+        title: "Desktop applications",
+        body: "Native macOS utilities and cross-platform tools for Windows and Mac, from menu bar widgets to focus timers.",
       },
     ],
     discussProject: "Discuss your project",
-    discussSolution: "Discuss this solution",
+    discussSolution: "Discuss this service",
   },
   contact: {
     heading: "Tell me about your project",
@@ -640,6 +635,7 @@ export const en = {
         "Web development",
         "Mobile app development",
         "AI solution or integration",
+        "Desktop application",
         "Custom software system",
         "Other",
       ],

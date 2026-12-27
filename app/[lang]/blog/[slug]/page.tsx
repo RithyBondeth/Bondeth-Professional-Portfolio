@@ -62,6 +62,7 @@ export async function generateMetadata({
   if (!post) return {};
 
   return {
+    metadataBase: new URL(siteConfig.url),
     title: post.title,
     description: post.excerpt,
     alternates: {

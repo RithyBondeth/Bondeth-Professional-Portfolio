@@ -46,7 +46,7 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
-  if (!hasLocale(lang)) return {};
+  if (!hasLocale(lang)) return { metadataBase: new URL(siteConfig.url) };
   const localized = getSiteConfig(lang);
   const title = `${localized.name} — ${localized.title}`;
 

@@ -5,6 +5,7 @@ export default defineConfig({
   outputDir: "./tmp/playwright",
   use: {
     baseURL: "http://127.0.0.1:18992",
+    channel: process.env.PLAYWRIGHT_CHANNEL,
     timezoneId: "America/Los_Angeles",
   },
   webServer: {

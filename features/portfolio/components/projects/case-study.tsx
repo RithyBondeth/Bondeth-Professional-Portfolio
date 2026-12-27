@@ -1,3 +1,4 @@
+import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
 import { ProjectScreenshot } from "@/features/portfolio/components/projects/project-media";
 import { ProjectPreviewViewer } from "@/features/portfolio/components/projects/project-preview-viewer";
 import type { ProjectCaseStudy } from "@/features/portfolio/domain";
@@ -82,7 +83,7 @@ export function CaseStudy({
           id="project-case-study"
           className="scroll-mt-32 text-3xl font-semibold tracking-tight text-foreground"
         >
-          {labels.badge}
+          <GlyphHeading>{labels.badge}</GlyphHeading>
         </h2>
         {language && language !== lang && (
           <p className="mt-2 text-sm text-muted-foreground">

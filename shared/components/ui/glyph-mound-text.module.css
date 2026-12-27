@@ -1,0 +1,76 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+}
+.phrase {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.phrase + .phrase {
+  visibility: hidden;
+}
+.stage[data-rotate="true"] .phrase > span:last-child {
+  display: block;
+}
+.word {
+  display: inline-block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.control {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--background);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.stage:hover .control,
+.control:focus-visible,
+.control[data-paused="true"] {
+  opacity: 1;
+}
+@media (hover: none) {
+  .control {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-waiting] .phrase {
+    opacity: 0;
+  }
+  /* Keep the first frame clear during hydration. If JS stalls the title reveals itself. */
+  :global(html[data-motion="full"]) .stage:not([data-ready]) .phrase {
+    animation: fallback 1.8s step-end;
+  }
+}
+@keyframes fallback {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Include descenders beyond the tight display line when masking the ink. */
+.phrase {
+  mask-size: 100% calc(100% + 32px);
+  mask-position: 0 -16px;
+  mask-clip: no-clip;
+  mask-repeat: no-repeat;
+}

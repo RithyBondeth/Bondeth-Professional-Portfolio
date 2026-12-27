@@ -169,12 +169,12 @@ export const projectNotes: Readonly<
     en: note(
       "Freelance project work, courses, articles, and conversations need a shared place where visitors can find them.",
       "Separate the React site from the API",
-      "The React frontend uses Vite. A separate NestJS API provides account access and endpoints for content, comments, and messaging.",
+      "The React frontend uses Vite. A separate Nest.js API provides account access and endpoints for content, comments, and messaging.",
     ),
     km: note(
       "ស្នាដៃឯករាជ្យ វគ្គសិក្សា អត្ថបទ និងការសន្ទនាត្រូវការកន្លែងរួមសម្រាប់អ្នកទស្សនាស្វែងរក។",
       "បំបែកគេហទំព័រ React ពី API",
-      "ផ្នែកខាងមុខប្រើ React និង Vite។ NestJS API ដាច់ដោយឡែកផ្តល់ការចូលគណនី និងចំណុចតភ្ជាប់សម្រាប់មាតិកា មតិយោបល់ និងសារ។",
+      "ផ្នែកខាងមុខប្រើ React និង Vite។ Nest.js API ដាច់ដោយឡែកផ្តល់ការចូលគណនី និងចំណុចតភ្ជាប់សម្រាប់មាតិកា មតិយោបល់ និងសារ។",
     ),
   },
   "apple-clone": {

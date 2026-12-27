@@ -1,0 +1,34 @@
+{
+  "bpm": 120,
+  "bars": 44,
+  "cuts": [
+    { "bar": 3, "to": "freelance", "motion": "orbit", "direction": -1 },
+    { "bar": 6, "to": "career", "motion": "ribbon", "direction": 1 },
+    { "bar": 10, "to": "pavilion", "motion": "facade", "direction": -1 },
+    { "bar": 13, "to": "recognition", "motion": "film", "direction": 1 },
+    { "bar": 16, "to": "toolkit", "motion": "ribbon", "direction": -1 },
+    { "bar": 18, "to": "tunnel", "motion": "pixel", "direction": 1 },
+    { "bar": 23, "to": "notch", "motion": "browser", "direction": -1 },
+    { "bar": 26, "to": "buddy", "motion": "pixel", "direction": 1 },
+    { "bar": 29, "to": "voice", "motion": "wave", "direction": -1 },
+    { "bar": 32, "to": "mobile", "motion": "panels", "direction": 1 },
+    { "bar": 35, "to": "assistant", "motion": "ribbon", "direction": -1 },
+    { "bar": 38, "to": "stack", "motion": "circuit", "direction": 1 },
+    { "bar": 41, "to": "end", "motion": "chip", "direction": -1 }
+  ],
+  "accents": { "mascot": 76.5, "monogram": 82, "work": 88 },
+  "actions": {
+    "freelance": [4],
+    "career": [4, 8],
+    "pavilion": [4, 6],
+    "recognition": [4, 6],
+    "toolkit": [2, 5],
+    "notch": [4, 6],
+    "buddy": [4, 8],
+    "voice": [2, 4],
+    "mobile": [3, 4, 6],
+    "assistant": [1, 2, 3, 4, 8],
+    "stack": [1, 2, 3],
+    "end": [4]
+  }
+}

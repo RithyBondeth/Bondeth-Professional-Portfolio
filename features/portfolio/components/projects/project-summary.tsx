@@ -31,7 +31,7 @@ export function ProjectSummary({
         <dt className="font-medium text-field-muted-foreground">
           {labels.outcome}
         </dt>
-        <dd className="font-semibold text-foreground">{result}</dd>
+        <dd className="font-semibold text-primary">{result}</dd>
       </div>
     </dl>
   );
