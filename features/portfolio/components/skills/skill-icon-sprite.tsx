@@ -34,13 +34,20 @@ import {
   SiNginx,
   SiGithubactions,
   SiLinux,
+  SiVite,
+  SiThreedotjs,
+  SiGo,
+  SiRust,
+  SiPytorch,
+  SiModelcontextprotocol,
+  SiElevenlabs,
   SiKubernetes,
   SiSupabase,
   SiFirebase,
   SiDart,
   SiApple,
 } from "react-icons/si";
-import { FaAws } from "react-icons/fa";
+import { FaAws, FaJava } from "react-icons/fa";
 import type { IconType } from "react-icons";
 import {
   hasSkillIcon,
@@ -98,6 +105,14 @@ const ICON_MAP: Record<SkillIconKey, IconType> = {
   SiGithubactions,
   SiLinux,
   FaAws,
+  FaJava,
+  SiVite,
+  SiThreedotjs,
+  SiGo,
+  SiRust,
+  SiPytorch,
+  SiModelcontextprotocol,
+  SiElevenlabs,
   SiKubernetes,
   SiSupabase,
   SiFirebase,

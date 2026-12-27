@@ -18,10 +18,10 @@ export const siteConfig: SiteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://bondeth.dev",
   title: "Full Stack Developer & AI Engineer",
   tagline:
-    "I build elegant web applications and intelligent AI systems — from pixel-perfect UIs to production-ready ML pipelines.",
+    "I build full-stack products and AI systems, from a bilingual hiring platform to native macOS tools and interactive 3D experiences.",
   bio: [
     "I'm Rithy Bondeth, a full stack developer and AI engineer based in Phnom Penh, Cambodia. I'm passionate about building high-quality digital experiences across web and mobile platforms.",
-    "I specialize in modern Typescript ecosystems (React, Next.js, Vue, Nuxt.js, Nest.js) and Python-based AI/ML workflows, with experience shipping products from internship to freelance to full-time at Digital Economy Business Committee under Ministry of Economy and Finance of Cambodia.",
+    "I specialize in modern TypeScript ecosystems (React, Next.js, Vue, Nuxt.js, Nest.js) and Python-based AI/ML workflows, with experience shipping products from internship to freelance to full-time at Digital Economy Business Committee under Ministry of Economy and Finance of Cambodia.",
     "I believe the best technology is invisible — it just works, and works beautifully.",
   ],
   email: "rithybondeth999@gmail.com",
@@ -55,6 +55,7 @@ export const videos: Video[] = [
 ];
 
 export const navLinks: NavLink[] = [
+  { href: "/#process", label: "Process" },
   { href: "/#about", label: "About" },
   { href: "/#skills", label: "Skills" },
   { href: "/#experience", label: "Experience" },
@@ -81,6 +82,7 @@ export const primaryNavLinks = navLinks.filter(
  * problem.
  */
 const EXPLORE_HREFS = [
+  "/#process",
   "/#about",
   "/#skills",
   "/#experience",
@@ -116,6 +118,13 @@ export const skillGroups: SkillGroup[] = [
         color: "#06B6D4",
         level: 3,
       },
+      {
+        name: "Three.js",
+        icon: "SiThreedotjs",
+        color: "#FFFFFF",
+        colorLight: "#141413",
+      },
+      { name: "Vite", icon: "SiVite", color: "#646CFF" },
     ],
   },
   {
@@ -123,9 +132,13 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: "Python", icon: "SiPython", color: "#3776AB", level: 3 },
       { name: "Node.js", icon: "SiNodedotjs", color: "#339933", level: 3 },
-      { name: "NestJS", icon: "SiNestjs", color: "#E0234E", level: 3 },
+      { name: "Nest.js", icon: "SiNestjs", color: "#E0234E", level: 3 },
       { name: "FastAPI", icon: "SiFastapi", color: "#009688", level: 2 },
       { name: "GraphQL", icon: "SiGraphql", color: "#E10098", level: 2 },
+      { name: "RabbitMQ", icon: "SiRabbitmq", color: "#FF6600" },
+      { name: "Rust", icon: "SiRust", color: "#FFFFFF", colorLight: "#141413" },
+      { name: "Java", icon: "FaJava", color: "#E76F00" },
+      { name: "Go", icon: "SiGo", color: "#00ADD8" },
     ],
   },
   {
@@ -163,6 +176,19 @@ export const skillGroups: SkillGroup[] = [
         color: "#FFD21E",
         level: 2,
       },
+      {
+        name: "ElevenLabs",
+        icon: "SiElevenlabs",
+        color: "#FFFFFF",
+        colorLight: "#141413",
+      },
+      {
+        name: "MCP",
+        icon: "SiModelcontextprotocol",
+        color: "#FFFFFF",
+        colorLight: "#141413",
+      },
+      { name: "PyTorch", icon: "SiPytorch", color: "#EE4C2C" },
     ],
   },
   {
@@ -171,6 +197,7 @@ export const skillGroups: SkillGroup[] = [
       { name: "Flutter", icon: "SiFlutter", color: "#54C5F8", level: 3 },
       { name: "Swift", icon: "SiSwift", color: "#F05138", level: 1 },
       { name: "Kotlin", icon: "SiKotlin", color: "#7F52FF", level: 1 },
+      { name: "Dart", icon: "SiDart", color: "#0175C2" },
     ],
   },
   {
@@ -193,6 +220,7 @@ export const skillGroups: SkillGroup[] = [
       { name: "AWS", icon: "FaAws", color: "#FF9900", level: 2 },
       { name: "GCP", icon: "SiGooglecloud", color: "#4285F4", level: 2 },
       { name: "Cloudflare", icon: "SiCloudflare", color: "#F38020", level: 2 },
+      { name: "Firebase", icon: "SiFirebase", color: "#FF9100" },
     ],
   },
   {
@@ -215,6 +243,7 @@ export const skillGroups: SkillGroup[] = [
         level: 3,
       },
       { name: "Linux", icon: "SiLinux", color: "#FCC624", level: 2 },
+      { name: "Kubernetes", icon: "SiKubernetes", color: "#326CE5" },
     ],
   },
 ];
@@ -226,7 +255,7 @@ export const experiences: Experience[] = [
     period: "2025 – Present",
     description:
       "Working as a Software Engineer, specializing in web and mobile app development. Building and maintaining production applications.",
-    tags: ["Next.js", "NestJS", "PostgreSQL", "Flutter", "FastAPI", "Docker"],
+    tags: ["Next.js", "Nest.js", "PostgreSQL", "Flutter", "FastAPI", "Docker"],
   },
   {
     role: "Full Stack Developer",
@@ -234,7 +263,7 @@ export const experiences: Experience[] = [
     period: "2024 – 2025",
     description:
       "Working as a junior Full Stack Developer, specializing in web and mobile app development. Building and maintaining production applications across the full stack.",
-    tags: ["React", "Next.js", "NestJS", "PostgreSQL", "Flutter"],
+    tags: ["React", "Next.js", "Nest.js", "PostgreSQL", "Flutter"],
   },
   {
     role: "Developer (Freelance Team Collaboration)",
@@ -242,7 +271,7 @@ export const experiences: Experience[] = [
     period: "2023 – 2024",
     description:
       "Collaborated with a freelancing team on web and mobile app development projects. Delivered multiple client projects including e-commerce and service platforms.",
-    tags: ["Vue", "NestJS", "PostgreSQL", "Flutter"],
+    tags: ["Vue", "Nest.js", "PostgreSQL", "Flutter"],
   },
   {
     role: "Web Developer Internship",
@@ -334,6 +363,14 @@ export const recognitions: Recognition[] = [
           "ឫទ្ធីបណ្ឌិតឈរនៅមុខអេក្រង់អន្តរកម្ម DEBC ដែលកំពុងដំណើរការផ្ទាល់ នៅស្តង់កម្ពុជា",
       },
       {
+        src: "/recognition/francotech-team.jpg",
+        width: 2048,
+        height: 1365,
+        alt: "Eight team members in front of the interactive display at the Cambodia pavilion at FrancoTech 2026",
+        altKm:
+          "សមាជិកក្រុមប្រាំបីនាក់ថតរូបនៅមុខអេក្រង់អន្តរកម្មនៅស្តង់កម្ពុជាក្នុងព្រឹត្តិការណ៍ FrancoTech 2026",
+      },
+      {
         src: "/recognition/francotech-booth.webp",
         width: 1200,
         height: 1600,
@@ -372,16 +409,16 @@ export const recognitions: Recognition[] = [
     },
     cover: {
       src: "/recognition/award-ceremony.webp",
-      width: 1800,
-      height: 1459,
+      width: 2560,
+      height: 2075,
       alt: "Bondeth receiving the certificate of appreciation on stage from the Minister at the award ceremony",
       altKm:
         "ឫទ្ធីបណ្ឌិតទទួលបណ្ណសរសើរពីឯកឧត្តមរដ្ឋមន្ត្រី នៅលើឆាកក្នុងពិធីប្រគល់បណ្ណសរសើរ",
     },
     certificate: {
       src: "/recognition/certificate.webp",
-      width: 1240,
-      height: 1754,
+      width: 1810,
+      height: 2560,
       alt: "Scan of the certificate of appreciation from the Ministry of Industry, Science, Technology & Innovation",
       altKm:
         "បណ្ណសរសើរពីក្រសួងឧស្សាហកម្ម វិទ្យាសាស្ត្រ បច្ចេកវិទ្យា និងនវានុវត្តន៍",
@@ -389,22 +426,15 @@ export const recognitions: Recognition[] = [
     photos: [
       {
         src: "/recognition/portrait-close.webp",
-        width: 1050,
-        height: 1400,
+        width: 1920,
+        height: 2560,
         alt: "Bondeth holding the framed certificate in front of the ceremony screen",
         altKm: "ឫទ្ធីបណ្ឌិតកាន់បណ្ណសរសើរនៅមុខអេក្រង់ពិធី",
       },
       {
-        src: "/recognition/portrait-hall.webp",
-        width: 1014,
-        height: 1400,
-        alt: "Bondeth with the certificate beside the stage after the ceremony",
-        altKm: "ឫទ្ធីបណ្ឌិតជាមួយបណ្ណសរសើរ ក្បែរឆាកក្រោយពិធី",
-      },
-      {
         src: "/recognition/portrait-stage.webp",
-        width: 988,
-        height: 1400,
+        width: 1806,
+        height: 2560,
         alt: "Bondeth standing in the ceremony hall holding the certificate",
         altKm: "ឫទ្ធីបណ្ឌិតឈរក្នុងសាលពិធី កាន់បណ្ណសរសើរ",
       },
@@ -571,13 +601,13 @@ export const projects: Project[] = [
     group: "products",
     title: "Apsara Talent",
     description:
-      "A recruitment platform for Cambodia — semantic matching between candidates and companies, a full hiring pipeline, chat, interviews, and an AI resume builder — on seven NestJS services.",
+      "A recruitment platform for Cambodia — semantic matching between candidates and companies, a full hiring pipeline, chat, interviews, and an AI resume builder — on seven Nest.js services.",
     overview:
-      "Two loops share one product: profiles and mutual interest that lead to a match, and a job pipeline from application to hire. A NestJS gateway fronts six internal services over TCP on one PostgreSQL schema with pgvector, Redis, and Socket.IO, serving a Next.js web app and a Flutter mobile client. It runs on Railway, Neon, Cloudflare R2, and Vercel, with Prometheus and Grafana watching it and recovery times measured rather than assumed.",
+      "Two loops share one product: profiles and mutual interest that lead to a match, and a job pipeline from application to hire. A Nest.js gateway fronts six internal services over TCP on one PostgreSQL schema with pgvector, Redis, and Socket.IO, serving a Next.js web app and a Flutter mobile client. It runs on Railway, Neon, Cloudflare R2, and Vercel, with Prometheus and Grafana watching it and recovery times measured rather than assumed.",
     tags: [
       "TypeScript",
       "Next.js",
-      "NestJS",
+      "Nest.js",
       "Microservices",
       "PostgreSQL",
       "pgvector",
@@ -612,7 +642,7 @@ export const projects: Project[] = [
         },
         {
           title: "Services that share a schema",
-          body: "A gateway and six internal services — auth, users, jobs, chat, resumes, and notifications — talk over NestJS TCP transport and share one PostgreSQL schema and one contracts library.",
+          body: "A gateway and six internal services — auth, users, jobs, chat, resumes, and notifications — talk over Nest.js TCP transport and share one PostgreSQL schema and one contracts library.",
           tradeoff:
             "The deployables are separate but the data is not: a change to a shared entity can touch several services at once, and the project map says so plainly rather than pretending otherwise.",
         },
@@ -817,11 +847,11 @@ export const projects: Project[] = [
     description:
       "A bilingual learning platform for Cambodian students from Grade 1 to university, with Apsara AI — a tutor that explains in Khmer, grounded in the lesson the student is on.",
     overview:
-      "Courses follow the national structure — grade and subject for Grades 1–12, faculty and major for university — down to modules, lessons, quizzes, interactive coding sandboxes (JavaScript, Tailwind CSS, React with a live component map, and an interactive Git simulator), and Judge0-graded challenges. Two NestJS gateways sit over six services on RabbitMQ with PostgreSQL and Drizzle, behind a Next.js BFF proxy, while the tutor routes through Claude, OpenAI, Gemini, or DeepSeek.",
+      "Courses follow the national structure — grade and subject for Grades 1–12, faculty and major for university — down to modules, lessons, quizzes, interactive coding sandboxes (JavaScript, Tailwind CSS, React with a live component map, and an interactive Git simulator), and Judge0-graded challenges. Two Nest.js gateways sit over six services on RabbitMQ with PostgreSQL and Drizzle, behind a Next.js BFF proxy, while the tutor routes through Claude, OpenAI, Gemini, or DeepSeek.",
     tags: [
       "TypeScript",
       "Next.js",
-      "NestJS",
+      "Nest.js",
       "RabbitMQ",
       "PostgreSQL",
       "LLM APIs",
@@ -888,11 +918,11 @@ export const projects: Project[] = [
     description:
       "A personal finance app for Cambodia — wallets in riel and dollars, receipt scanning on the phone, budgets, savings goals, and spending insights, in Khmer and English.",
     overview:
-      "Cambodia runs on two currencies at once, so the ledger stores every amount in riel and derives the dollar figure at the live exchange rate, rather than keeping two balances that can drift apart. Receipts are read on the phone by Apple Vision and ML Kit. A Flutter app for iOS and Android sits on a NestJS API with PostgreSQL and Drizzle, whose test suite enforces the ledger's rules and keeps every user's data walled off from every other's.",
+      "Cambodia runs on two currencies at once, so the ledger stores every amount in riel and derives the dollar figure at the live exchange rate, rather than keeping two balances that can drift apart. Receipts are read on the phone by Apple Vision and ML Kit. A Flutter app for iOS and Android sits on a Nest.js API with PostgreSQL and Drizzle, whose test suite enforces the ledger's rules and keeps every user's data walled off from every other's.",
     tags: [
       "Flutter",
       "Dart",
-      "NestJS",
+      "Nest.js",
       "PostgreSQL",
       "Drizzle ORM",
       "Riverpod",
@@ -1251,8 +1281,8 @@ export const projects: Project[] = [
     description:
       "A developer community platform from my freelance years, with Google, Facebook, and GitHub SSO for discovering and sharing projects.",
     overview:
-      "Three SSO providers was the actual build: each returns a different shape of profile, and reconciling them into one account without duplicating a user who signs in a second way through a different provider is most of the work in a social login flow. React on the front, NestJS API, PostgreSQL for accounts and projects, Firebase alongside for auth plumbing, containerised with Docker.",
-    tags: ["React", "Vite", "TypeScript", "NestJS", "PostgreSQL", "Firebase"],
+      "Three SSO providers was the actual build: each returns a different shape of profile, and reconciling them into one account without duplicating a user who signs in a second way through a different provider is most of the work in a social login flow. React on the front, Nest.js API, PostgreSQL for accounts and projects, Firebase alongside for auth plumbing, containerised with Docker.",
+    tags: ["React", "Vite", "TypeScript", "Nest.js", "PostgreSQL", "Firebase"],
     category: "Web",
     domains: ["Community"],
     tier: "production",

@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { RobotArt } from "@/shared/components/mascot/robot-art";
+import { takeInquiry } from "../inquiry-link";
+import { offerings } from "../../../lib/inquiry";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { track } from "@vercel/analytics";
 import { getDictionary, type Locale } from "@/shared/i18n";
@@ -18,12 +21,37 @@ export default function ContactForm(props: { lang: Locale }) {
   const [message, setMessage] = useState("");
   const [projectType, setProjectType] = useState("");
 
+  useEffect(() => {
+    function accept(initial = false) {
+      const request = takeInquiry();
+      const id =
+        request?.service ??
+        (initial ? new URLSearchParams(location.search).get("service") : null);
+      const index = offerings.findIndex((offer) => offer.id === id);
+      if (index >= 0) setProjectType(t.projectTypes[index]);
+      if (request?.brief) {
+        const brief = request.brief;
+        setMessage((current) =>
+          current.endsWith(brief)
+            ? current
+            : [current, brief].filter(Boolean).join("\n\n"),
+        );
+      }
+      if (request)
+        setStatus((current) => (current === "success" ? "idle" : current));
+    }
+    const receive = () => accept();
+    accept(true);
+    window.addEventListener("bondeth:inquiry", receive);
+    return () => window.removeEventListener("bondeth:inquiry", receive);
+  }, [t]);
   // The localized label already ends in "..." — the animated span owns the
   // dots while loading, so trim them off the static text.
   const sendingLabel = t.sending.replace(/[.…]+$/, "");
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (message.length > 5000) return;
     setStatus("loading");
     setErrorMessage(null);
 
@@ -58,7 +86,11 @@ export default function ContactForm(props: { lang: Locale }) {
 
   if (status === "success") {
     return (
-      <div className="contact-success-pop rounded-lg border border-status-success/25 bg-status-success/5 p-8 text-center">
+      <div
+        role="status"
+        className="contact-success-pop rounded-lg border border-status-success/25 bg-status-success/5 p-8 text-center"
+      >
+        <RobotArt mood="happy" className="mx-auto mb-4 size-16" />
         <h3 className="text-status-success font-bold mb-2">{t.successTitle}</h3>
         <p className="text-muted-foreground text-sm">{t.successBody}</p>
         <button
@@ -160,6 +192,13 @@ export default function ContactForm(props: { lang: Locale }) {
           placeholder={t.messagePlaceholder}
           className="resize-none rounded-lg border border-border/60 bg-background px-4 py-2.5 text-sm transition-colors focus:border-primary/50 focus:outline-hidden"
         />
+        {message.length > 5000 && (
+          <p role="alert" className="text-sm text-destructive">
+            {lang === "km"
+              ? "សូមកាត់បន្ថយសារឱ្យនៅត្រឹម ៥០០០ តួអក្សរ។"
+              : "Your draft and brief are over 5,000 characters. Shorten the message before sending."}
+          </p>
+        )}
         <p className="text-right font-mono text-[10px] text-muted-foreground">
           {message.length.toLocaleString()}/5,000 {t.characterCount}
         </p>

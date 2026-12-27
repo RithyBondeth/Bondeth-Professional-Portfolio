@@ -24,7 +24,8 @@ This is the source of [bondeth.dev](https://bondeth.dev), the personal portfolio
 ## Features
 
 - **Landing page:** hero, about, skills, experience, education, services, projects, recommendations, media, a showreel, and contact.
-- **Projects** with filterable cards and detailed case studies.
+- **Projects** with filterable cards, detailed case studies, and interactive walkthroughs for the four featured projects.
+- **Quick profile** at `/en/profile` and `/km/profile` with a printable overview, PDF download, and contact links. The first three public projects in `features/portfolio/data/featured.ts` appear here.
 - **Bilingual MDX blog** with tags, reading progress, a table of contents, syntax highlighting, sharing, related posts, and an RSS feed.
 - **AI labs:** interactive demos of LLM evals, RAG retrieval, and structured output.
 - **AI chatbot** powered by Groq, with a pixel-art robot mascot.
@@ -51,14 +52,14 @@ This is the source of [bondeth.dev](https://bondeth.dev), the personal portfolio
 
 ### Prerequisites
 
-- Node.js 20.9 or later and npm
+- Node.js 22 and npm. Use `npm ci` with the committed `package-lock.json`. The standalone [motion renderer](motion/portfolio-showreel/README.md) has its own npm lockfile.
 
 ### Installation
 
 ```bash
 git clone https://github.com/RithyBondeth/Bondeth-Professional-Portfolio.git
 cd Bondeth-Professional-Portfolio
-npm install
+npm ci
 cp .env.example .env.local
 npm run dev
 ```
@@ -87,11 +88,18 @@ Open [http://localhost:8888](http://localhost:8888).
 | `npm run format`           | Format maintained source and configuration               |
 | `npm run format:check`     | Verify formatting                                        |
 | `npm run check:unused`     | Detect unused files, exports, and dependencies           |
-| `npm test`                 | Run all regression tests                                 |
+| `npm test`                 | Run unit and regression tests                            |
+| `npm run test:blog-browser` | Run blog and portfolio browser tests after building       |
 | `npm run test:rag`         | Test the RAG retrieval lab                               |
 | `npm run test:motion`      | Test the reduced-motion preferences                      |
 | `npm run generate:globe`   | Regenerate the globe land-dot lattice                    |
 | `npm run generate:profile` | Regenerate GitHub profile SVG artwork                    |
+
+For browser tests, run `npx playwright install --only-shell chromium` once or use `PLAYWRIGHT_CHANNEL=chrome npm run test:blog-browser` with an installed Chrome browser. The contact test intercepts the request locally.
+
+## Portfolio analytics
+
+Vercel Analytics records `project_viewed` with the project slug and language, `cv_downloaded` with the link source, and `contact_form_submitted` after a successful API response. The PDF event measures a link click. Form contents stay out of analytics. Check Speed Insights for field performance after deployment.
 
 ## Project Structure
 

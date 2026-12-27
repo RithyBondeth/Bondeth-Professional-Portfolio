@@ -70,7 +70,7 @@ const CORPUS = [
     id: "technology",
     title: "Technology stack",
     content:
-      "His regular technology stack includes Next.js, React, TypeScript, NestJS, FastAPI, Python, PostgreSQL, Redis, Docker, and Flutter.",
+      "His regular technology stack includes Next.js, React, TypeScript, Nest.js, FastAPI, Python, PostgreSQL, Redis, Docker, and Flutter.",
   },
   {
     id: "education",

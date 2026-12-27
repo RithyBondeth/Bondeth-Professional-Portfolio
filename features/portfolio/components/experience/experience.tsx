@@ -5,7 +5,10 @@ import { AnimateIn, StaggerIn } from "@/shared/components/motion/animate-in";
 import { EarlierRoles } from "@/features/portfolio/components/experience/earlier-roles";
 import { SectionHeading } from "@/features/portfolio/components/section-heading";
 import { DrawLine } from "@/shared/components/motion/draw-line";
-import { MarqueeTrack } from "@/shared/components/motion/marquee-track";
+import {
+  MarqueeRegion,
+  MarqueeTrack,
+} from "@/shared/components/motion/marquee-track";
 import { getDictionary, type Locale } from "@/shared/i18n";
 import { getExperiences } from "@/features/portfolio/data/localized-content";
 
@@ -120,15 +123,17 @@ export default function LandingExperience(props: { lang: Locale }) {
             </p>
           </div>
 
-          <MarqueeTrack
-            direction="rtl"
-            duration={48}
-            className="py-2 [mask-image:linear-gradient(to_right,transparent,black_2.5rem,black_calc(100%_-_2.5rem),transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_6rem,black_calc(100%_-_6rem),transparent)]"
-          >
-            {organizationTrack.map((org, index) => (
-              <OrgBadge key={`${org.name}-${index}`} org={org} />
-            ))}
-          </MarqueeTrack>
+          <MarqueeRegion>
+            <MarqueeTrack
+              direction="rtl"
+              duration={48}
+              className="py-2 [mask-image:linear-gradient(to_right,transparent,black_2.5rem,black_calc(100%_-_2.5rem),transparent)] sm:[mask-image:linear-gradient(to_right,transparent,black_6rem,black_calc(100%_-_6rem),transparent)]"
+            >
+              {organizationTrack.map((org, index) => (
+                <OrgBadge key={`${org.name}-${index}`} org={org} />
+              ))}
+            </MarqueeTrack>
+          </MarqueeRegion>
 
           <p className="mt-5 text-center text-[10px] uppercase tracking-[.15em] text-muted-foreground">
             {lang === "km" ? "ដាក់កណ្ដុរលើដើម្បីផ្អាក" : "Hover to pause"}

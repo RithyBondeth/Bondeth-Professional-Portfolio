@@ -1,4 +1,5 @@
 "use client";
+import { ProjectPlanner } from "./project-planner";
 
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 import { isMotionReduced } from "@/shared/lib/motion-preference";
@@ -77,9 +78,9 @@ const copy = {
     greeting:
       "Hey! I’m Byte. Ask me about Bondeth, technology, or how software and AI can support a business.",
     suggestions: [
-      "What does Bondeth build?",
-      "How can AI help my business?",
-      "What technology should my project use?",
+      "Which AI projects can I try?",
+      "Show me Bondeth’s desktop apps.",
+      "How would you build a bilingual shop?",
     ],
     placeholder: "Ask a question...",
     send: "Send message",
@@ -110,9 +111,9 @@ const copy = {
     greeting:
       "សួស្តី! ខ្ញុំឈ្មោះ Byte។ សួរខ្ញុំអំពី ហែម ឫទ្ធីបណ្ឌិត បច្ចេកវិទ្យា ឬរបៀបដែល Software និង AI អាចជួយអាជីវកម្ម។",
     suggestions: [
-      "ហែម ឫទ្ធីបណ្ឌិត បង្កើតអ្វីខ្លះ?",
-      "តើ AI អាចជួយអាជីវកម្មខ្ញុំដូចម្តេច?",
-      "តើគម្រោងខ្ញុំគួរប្រើបច្ចេកវិទ្យាអ្វី?",
+      "តើខ្ញុំអាចសាកល្បងគម្រោង AI អ្វីខ្លះ?",
+      "បង្ហាញកម្មវិធីកុំព្យូទ័ររបស់បណ្ឌិត។",
+      "តើត្រូវបង្កើតហាងពីរភាសាយ៉ាងដូចម្តេច?",
     ],
     placeholder: "សួរសំណួរ...",
     send: "ផ្ញើសារ",
@@ -230,6 +231,7 @@ export default function PixelChatbot({
   ]);
   const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState("");
+  const [planning, setPlanning] = useState(false);
   const [choosingTour, setChoosingTour] = useState(false);
   const [activeTour, setActiveTour] = useState<{
     tour: ChatTour;
@@ -319,7 +321,7 @@ export default function PixelChatbot({
         messageList.getBoundingClientRect().top +
         messageList.scrollTop
       : messageList.scrollHeight;
-  }, [activeTour, choosingTour, error, isOpen, isSending, messages]);
+  }, [activeTour, choosingTour, error, isOpen, isSending, messages, planning]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -639,6 +641,8 @@ export default function PixelChatbot({
 
     if (fromClick && panelCoversPage) onOpenChange(false);
     const reduceMotion = isMotionReduced();
+    const panel = target.closest("details");
+    if (panel) panel.open = true;
     target.scrollIntoView({
       behavior: reduceMotion ? "auto" : "smooth",
       block: "start",
@@ -755,271 +759,305 @@ export default function PixelChatbot({
         </header>
 
         <div className={styles.tourToolbar}>
-          <button type="button" onClick={openTourPicker} disabled={isSending}>
-            <Compass aria-hidden="true" />
-            {text.tour}
-            <ArrowRight aria-hidden="true" />
+          <button
+            type="button"
+            aria-pressed={planning}
+            disabled={isSending}
+            onClick={() => setPlanning(!planning)}
+          >
+            <Hammer aria-hidden="true" />
+            {planning
+              ? locale === "km"
+                ? "ត្រឡប់ទៅជជែក"
+                : "Back to chat"
+              : locale === "km"
+                ? "រៀបគម្រោង"
+                : "Plan a project"}
           </button>
+          {!planning && (
+            <button type="button" onClick={openTourPicker} disabled={isSending}>
+              <Compass aria-hidden="true" />
+              {text.tour}
+              <ArrowRight aria-hidden="true" />
+            </button>
+          )}
         </div>
-
-        <div
-          ref={messagesRef}
-          className={styles.messages}
-          aria-live="polite"
-          aria-busy={isStreaming}
-        >
-          {messages.map((message) => (
+        {planning ? (
+          <ProjectPlanner
+            lang={locale}
+            close={() => {
+              setPlanning(false);
+              onOpenChange(false, false);
+            }}
+          />
+        ) : (
+          <>
             <div
-              key={message.id}
-              ref={
-                message.tourTitle && message.id === messages.at(-1)?.id
-                  ? tourStopRef
-                  : undefined
-              }
-              className={`${styles.messageRow} ${
-                message.role === "user" ? styles.messageRowUser : ""
-              }`}
+              ref={messagesRef}
+              className={styles.messages}
+              aria-live="polite"
+              aria-busy={isStreaming}
             >
-              {message.role === "assistant" && (
-                <span className={styles.botAvatar}>
-                  <RobotArt variant="head" className={styles.headIcon} />
-                </span>
-              )}
-              {message.role === "assistant" ? (
-                <div className={styles.botStack}>
-                  {message.tourTitle && (
-                    <strong className={styles.tourStopTitle}>
-                      {message.tourTitle}
-                    </strong>
+              {messages.map((message) => (
+                <div
+                  key={message.id}
+                  ref={
+                    message.tourTitle && message.id === messages.at(-1)?.id
+                      ? tourStopRef
+                      : undefined
+                  }
+                  className={`${styles.messageRow} ${
+                    message.role === "user" ? styles.messageRowUser : ""
+                  }`}
+                >
+                  {message.role === "assistant" && (
+                    <span className={styles.botAvatar}>
+                      <RobotArt variant="head" className={styles.headIcon} />
+                    </span>
                   )}
-                  {/* Arrival order: tool results land before the reply that
+                  {message.role === "assistant" ? (
+                    <div className={styles.botStack}>
+                      {message.tourTitle && (
+                        <strong className={styles.tourStopTitle}>
+                          {message.tourTitle}
+                        </strong>
+                      )}
+                      {/* Arrival order: tool results land before the reply that
                       introduces them, so they render first too. */}
-                  {message.cards && message.cards.length > 0 && (
-                    <ul className={styles.cards}>
-                      {message.cards.map((card) => (
-                        <li key={card.href}>
-                          <Link
-                            href={card.href}
-                            className={styles.card}
-                            onClick={closePanelOnMobile}
-                          >
-                            <span className={styles.cardKind}>
-                              {text.cardKinds[card.kind]}
-                              {card.meta && <span> · {card.meta}</span>}
-                            </span>
-                            <strong className={styles.cardTitle}>
-                              {card.title}
-                            </strong>
-                            {card.description && (
-                              <span className={styles.cardDescription}>
-                                {card.description}
-                              </span>
-                            )}
-                            <ArrowRight
-                              aria-hidden="true"
-                              className={styles.cardArrow}
-                            />
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  {message.section && (
-                    <Link
-                      href={message.section.href}
-                      className={styles.sectionJump}
-                      onClick={(event) => {
-                        if (jumpToSection(message.section!.section, true)) {
-                          event.preventDefault();
-                        } else closePanelOnMobile();
-                      }}
-                    >
-                      {text.goTo} {message.section.label}
-                      <ArrowRight aria-hidden="true" />
-                    </Link>
-                  )}
-
-                  {message.content && (
-                    <div className={styles.botMessage}>
-                      <ReactMarkdown
-                        remarkPlugins={[remarkGfm]}
-                        components={{
-                          a: ({ href, children }) =>
-                            isInternalHref(href) ? (
-                              <Link href={href} onClick={closePanelOnMobile}>
-                                {children}
-                              </Link>
-                            ) : (
-                              <a
-                                href={href}
-                                target="_blank"
-                                rel="noopener noreferrer"
+                      {message.cards && message.cards.length > 0 && (
+                        <ul className={styles.cards}>
+                          {message.cards.map((card) => (
+                            <li key={card.href}>
+                              <Link
+                                href={card.href}
+                                className={styles.card}
+                                onClick={closePanelOnMobile}
                               >
-                                {children}
-                              </a>
-                            ),
-                        }}
-                      >
-                        {message.content}
-                      </ReactMarkdown>
+                                <span className={styles.cardKind}>
+                                  {text.cardKinds[card.kind]}
+                                  {card.meta && <span> · {card.meta}</span>}
+                                </span>
+                                <strong className={styles.cardTitle}>
+                                  {card.title}
+                                </strong>
+                                {card.description && (
+                                  <span className={styles.cardDescription}>
+                                    {card.description}
+                                  </span>
+                                )}
+                                <ArrowRight
+                                  aria-hidden="true"
+                                  className={styles.cardArrow}
+                                />
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+
+                      {message.section && (
+                        <Link
+                          href={message.section.href}
+                          className={styles.sectionJump}
+                          onClick={(event) => {
+                            if (jumpToSection(message.section!.section, true)) {
+                              event.preventDefault();
+                            } else closePanelOnMobile();
+                          }}
+                        >
+                          {text.goTo} {message.section.label}
+                          <ArrowRight aria-hidden="true" />
+                        </Link>
+                      )}
+
+                      {message.content && (
+                        <div className={styles.botMessage}>
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              a: ({ href, children }) =>
+                                isInternalHref(href) ? (
+                                  <Link
+                                    href={href}
+                                    onClick={closePanelOnMobile}
+                                  >
+                                    {children}
+                                  </Link>
+                                ) : (
+                                  <a
+                                    href={href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                  >
+                                    {children}
+                                  </a>
+                                ),
+                            }}
+                          >
+                            {message.content}
+                          </ReactMarkdown>
+                        </div>
+                      )}
                     </div>
+                  ) : (
+                    <p className={styles.userMessage}>{message.content}</p>
                   )}
                 </div>
-              ) : (
-                <p className={styles.userMessage}>{message.content}</p>
-              )}
-            </div>
-          ))}
-
-          {messages.length === 1 && !choosingTour && (
-            <div className={styles.suggestions}>
-              {text.suggestions.map((suggestion) => (
-                <button
-                  key={suggestion}
-                  type="button"
-                  disabled={isSending}
-                  onClick={() => void sendMessage(suggestion)}
-                >
-                  <RobotArt variant="head" className={styles.headIconSmall} />
-                  {suggestion}
-                </button>
               ))}
-            </div>
-          )}
 
-          {choosingTour && (
-            <section
-              ref={tourPickerRef}
-              className={styles.tourPicker}
-              aria-labelledby="byte-tour-heading"
-            >
-              <h2 id="byte-tour-heading">{text.choosePath}</h2>
-              <p>{text.tourIntro}</p>
-              <div className={styles.tourChoices}>
-                {tours.map((tour, index) => {
-                  const Icon =
-                    tour.id === "hiring"
-                      ? BriefcaseBusiness
-                      : tour.id === "product"
-                        ? Hammer
-                        : FlaskConical;
-                  return (
+              {messages.length === 1 && !choosingTour && (
+                <div className={styles.suggestions}>
+                  {text.suggestions.map((suggestion) => (
                     <button
-                      key={tour.id}
-                      ref={index === 0 ? tourChoiceRef : undefined}
+                      key={suggestion}
                       type="button"
                       disabled={isSending}
-                      onClick={() => showTourStep(tour, 0)}
+                      onClick={() => void sendMessage(suggestion)}
                     >
-                      <Icon aria-hidden="true" />
-                      <span>
-                        <strong>{tour.label}</strong>
-                        <span>{tour.description}</span>
-                      </span>
-                      <ArrowRight aria-hidden="true" />
+                      <RobotArt
+                        variant="head"
+                        className={styles.headIconSmall}
+                      />
+                      {suggestion}
                     </button>
-                  );
-                })}
-              </div>
-              <button
-                type="button"
-                className={styles.tourTextButton}
-                onClick={endTour}
-              >
-                {text.stopTour}
-              </button>
-            </section>
-          )}
+                  ))}
+                </div>
+              )}
 
-          {isSending && messages.at(-1)?.role === "user" && (
-            <div className={styles.messageRow} aria-label={text.thinking}>
-              <span className={styles.botAvatar}>
-                <RobotArt
-                  variant="head"
-                  mood="think"
-                  className={styles.headIcon}
-                />
-              </span>
-              <span className={styles.typingIndicator} aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-            </div>
-          )}
+              {choosingTour && (
+                <section
+                  ref={tourPickerRef}
+                  className={styles.tourPicker}
+                  aria-labelledby="byte-tour-heading"
+                >
+                  <h2 id="byte-tour-heading">{text.choosePath}</h2>
+                  <p>{text.tourIntro}</p>
+                  <div className={styles.tourChoices}>
+                    {tours.map((tour, index) => {
+                      const Icon =
+                        tour.id === "hiring"
+                          ? BriefcaseBusiness
+                          : tour.id === "product"
+                            ? Hammer
+                            : FlaskConical;
+                      return (
+                        <button
+                          key={tour.id}
+                          ref={index === 0 ? tourChoiceRef : undefined}
+                          type="button"
+                          disabled={isSending}
+                          onClick={() => showTourStep(tour, 0)}
+                        >
+                          <Icon aria-hidden="true" />
+                          <span>
+                            <strong>{tour.label}</strong>
+                            <span>{tour.description}</span>
+                          </span>
+                          <ArrowRight aria-hidden="true" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    className={styles.tourTextButton}
+                    onClick={endTour}
+                  >
+                    {text.stopTour}
+                  </button>
+                </section>
+              )}
 
-          {error && (
-            <p className={styles.chatError} role="alert">
-              {error}
-            </p>
-          )}
-        </div>
+              {isSending && messages.at(-1)?.role === "user" && (
+                <div className={styles.messageRow} aria-label={text.thinking}>
+                  <span className={styles.botAvatar}>
+                    <RobotArt
+                      variant="head"
+                      mood="think"
+                      className={styles.headIcon}
+                    />
+                  </span>
+                  <span className={styles.typingIndicator} aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </div>
+              )}
 
-        {activeTour && (
-          <nav className={styles.tourControls} aria-label={text.tour}>
-            <div className={styles.tourProgress}>
-              <span>
-                {activeTour.tour.label} · {text.step} {activeTour.step + 1}{" "}
-                {text.of} {activeTour.tour.steps.length}
-              </span>
-              <button
-                type="button"
-                onClick={endTour}
-                aria-label={text.stopTour}
-              >
-                <X aria-hidden="true" />
-              </button>
+              {error && (
+                <p className={styles.chatError} role="alert">
+                  {error}
+                </p>
+              )}
             </div>
-            <div className={styles.tourActions}>
+
+            {activeTour && (
+              <nav className={styles.tourControls} aria-label={text.tour}>
+                <div className={styles.tourProgress}>
+                  <span>
+                    {activeTour.tour.label} · {text.step} {activeTour.step + 1}{" "}
+                    {text.of} {activeTour.tour.steps.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={endTour}
+                    aria-label={text.stopTour}
+                  >
+                    <X aria-hidden="true" />
+                  </button>
+                </div>
+                <div className={styles.tourActions}>
+                  <button
+                    type="button"
+                    className={styles.tourTextButton}
+                    onClick={openTourPicker}
+                  >
+                    {text.changePath}
+                  </button>
+                  <button
+                    ref={tourNextRef}
+                    type="button"
+                    className={styles.tourNext}
+                    onClick={() =>
+                      activeTour.step + 1 < activeTour.tour.steps.length
+                        ? showTourStep(activeTour.tour, activeTour.step + 1)
+                        : endTour()
+                    }
+                  >
+                    {activeTour.step + 1 < activeTour.tour.steps.length
+                      ? `${text.next}: ${activeTour.tour.steps[activeTour.step + 1].title}`
+                      : text.finish}
+                    <ArrowRight aria-hidden="true" />
+                  </button>
+                </div>
+              </nav>
+            )}
+
+            <form className={styles.composer} onSubmit={handleSubmit}>
+              <label className="sr-only" htmlFor="pixel-chat-input">
+                {text.placeholder}
+              </label>
+              <input
+                ref={inputRef}
+                id="pixel-chat-input"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder={text.placeholder}
+                autoComplete="off"
+                maxLength={MAX_MESSAGE_LENGTH}
+                disabled={isSending}
+              />
               <button
-                type="button"
-                className={styles.tourTextButton}
-                onClick={openTourPicker}
+                type="submit"
+                aria-label={text.send}
+                disabled={!draft.trim() || isSending}
               >
-                {text.changePath}
+                <ArrowUp aria-hidden="true" />
               </button>
-              <button
-                ref={tourNextRef}
-                type="button"
-                className={styles.tourNext}
-                onClick={() =>
-                  activeTour.step + 1 < activeTour.tour.steps.length
-                    ? showTourStep(activeTour.tour, activeTour.step + 1)
-                    : endTour()
-                }
-              >
-                {activeTour.step + 1 < activeTour.tour.steps.length
-                  ? `${text.next}: ${activeTour.tour.steps[activeTour.step + 1].title}`
-                  : text.finish}
-                <ArrowRight aria-hidden="true" />
-              </button>
-            </div>
-          </nav>
+            </form>
+          </>
         )}
-
-        <form className={styles.composer} onSubmit={handleSubmit}>
-          <label className="sr-only" htmlFor="pixel-chat-input">
-            {text.placeholder}
-          </label>
-          <input
-            ref={inputRef}
-            id="pixel-chat-input"
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            placeholder={text.placeholder}
-            autoComplete="off"
-            maxLength={MAX_MESSAGE_LENGTH}
-            disabled={isSending}
-          />
-          <button
-            type="submit"
-            aria-label={text.send}
-            disabled={!draft.trim() || isSending}
-          >
-            <ArrowUp aria-hidden="true" />
-          </button>
-        </form>
         <p className={styles.previewNote}>
           {text.note} ·{" "}
           <Link href={`/${lang === "km" ? "km" : "en"}/privacy`}>

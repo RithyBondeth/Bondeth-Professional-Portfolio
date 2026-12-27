@@ -4,21 +4,18 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { SectionHeading } from "@/features/portfolio/components/section-heading";
 import Link from "next/link";
-import { ArrowUpRight, Play, X } from "lucide-react";
+import { ArrowUpRight, Pause, Play, X } from "lucide-react";
+import poster from "@/public/thumbnails/bondeth-studio.webp";
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 import type { Locale } from "@/shared/i18n";
 
 const caseStudies = [
-  { slug: "apsara-talent", name: "Apsara Talent" },
-  { slug: "apsara-assistant", name: "Apsara Assistant" },
-  { slug: "apsara-agentic", name: "Apsara Agentic" },
-  { slug: "apsara-elearning", name: "Apsara Elearning" },
-  { slug: "apsara-wallet", name: "Apsara Wallet" },
-  { slug: "romlerk", name: "Romlerk" },
   { slug: "bondex-notch", name: "Bondex Notch" },
+  { slug: "bondex-buddy", name: "Bondex Buddy" },
+  { slug: "bondeth-ai", name: "Bondeth AI" },
+  { slug: "apsara-wallet", name: "Apsara Wallet" },
+  { slug: "apsara-assistant", name: "Apsara Assistant" },
 ];
-
-const poster = "/thumbnails/portfolio-showreel-v7-poster.png";
 
 export default function LandingShowreel({ lang }: { lang: Locale }) {
   const khmer = lang === "km";
@@ -27,30 +24,21 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
   const teaserRef = useRef<HTMLVideoElement>(null);
   const filmRef = useRef<HTMLVideoElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [previewPaused, setPreviewPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [filmOpen, setFilmOpen] = useState(false);
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
-    let frame = 0;
-    const update = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        const { top, bottom, height } = stage.getBoundingClientRect();
-        const overlap = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
-        setVisible(overlap >= height * 0.25);
-      });
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.25);
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(stage);
+    return () => observer.disconnect();
   }, []);
 
   // The preview is decorative. Keep it muted and pause it when the page or film
@@ -60,7 +48,7 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
     const teaser = teaserRef.current;
     if (!teaser) return;
     const syncPlayback = () => {
-      if (document.hidden || filmOpen) {
+      if (document.hidden || filmOpen || previewPaused) {
         teaser.pause();
       } else {
         void teaser.play().catch(() => {
@@ -74,7 +62,7 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
       document.removeEventListener("visibilitychange", syncPlayback);
       teaser.pause();
     };
-  }, [previewEnabled, filmOpen]);
+  }, [previewEnabled, filmOpen, previewPaused]);
 
   const openFilm = () => {
     const dialog = dialogRef.current;
@@ -93,97 +81,112 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
     <section
       id="showreel"
       aria-labelledby="showreel-heading"
-      className="relative px-4 py-16 sm:px-6 sm:py-20"
+      className="relative px-6 py-10 lg:py-16"
     >
-      <div className="mx-auto max-w-[90rem]">
-        <div className="mb-7 flex flex-col gap-3 md:mb-9 md:flex-row md:items-end md:justify-between md:gap-10">
+      <div className="mx-auto max-w-6xl">
+        <div className="grid items-center gap-7 lg:grid-cols-[.74fr_1.26fr] lg:gap-12">
           <div>
-            <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
-              {khmer ? "វីដេអូស្នាដៃ" : "Portfolio film"}
+            <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-primary">
+              {khmer
+                ? "ស្ទូឌីយោ Bondeth · ១ នាទី ២៨ វិនាទី"
+                : "Bondeth studio · 01:28"}
             </p>
             <SectionHeading
               section="showreel"
               id="showreel-heading"
-              className="mt-3 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl"
+              className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl lg:text-5xl"
             >
-              {khmer ? "ពីគំនិត ទៅជាផលិតផល។" : "From ideas to products."}
+              {khmer ? "ដំណើររបស់ខ្ញុំ" : "My story in motion."}
             </SectionHeading>
+            <p className="mt-4 max-w-md text-base leading-7 text-field-muted-foreground">
+              {khmer
+                ? "ខ្ញុំ ហែម ឫទ្ធីបណ្ឌិត ជាអ្នកអភិវឌ្ឍកម្មវិធីនៅភ្នំពេញ។ នេះជាដំណើររបស់ខ្ញុំ ពីការបង្កើតហាងអនឡាញជាមួយក្រុមឯករាជ្យ រហូតដល់ការបង្កើតអេក្រង់អន្តរកម្មសម្រាប់ស្តង់កម្ពុជា។"
+                : "I’m Rithy Bondeth, a developer in Phnom Penh. Here’s how I went from building online shops with a freelance team to creating the interactive display for the Cambodia Pavilion."}
+            </p>
+            <a
+              href="#contact"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary hover:underline"
+            >
+              {khmer ? "ពិភាក្សាអំពីគម្រោងរបស់អ្នក" : "Discuss your project"}
+              <ArrowUpRight size={17} aria-hidden />
+            </a>
           </div>
-          <p className="max-w-md text-sm leading-7 text-field-muted-foreground md:text-right">
-            {khmer
-              ? "ស្គាល់ខ្ញុំ អ្វីដែលខ្ញុំបង្កើត បច្ចេកវិទ្យាដែលខ្ញុំប្រើ និងគម្រោងដែលបង្ហាញពីស្នាដៃរបស់ខ្ញុំ។"
-              : "Who I am, what I build, the technologies I use, and the projects that bring it all together."}
-          </p>
-        </div>
-
-        <div
-          ref={stageRef}
-          className="group relative aspect-video overflow-hidden rounded-xl border border-border/70 bg-card shadow-[0_24px_80px_rgb(0_0_0/.13)] sm:rounded-2xl"
-        >
-          <Image
-            src={poster}
-            alt=""
-            fill
-            sizes="(max-width: 1440px) 100vw, 1440px"
-            className="object-cover"
-          />
-          {previewEnabled && (
-            <video
-              ref={teaserRef}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="none"
-              poster={poster}
-              src="/videos/portfolio-showreel-teaser.mp4?v=1080p"
-              aria-hidden="true"
-              className="absolute inset-0 size-full object-cover"
-            />
-          )}
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-black/10"
-          />
-          <button
-            type="button"
-            onClick={openFilm}
-            aria-label={
-              khmer
-                ? "ចាក់វីដេអូណែនាំ ៣០ វិនាទី"
-                : "Play the 30-second showreel"
-            }
-            className="absolute inset-0 flex items-center justify-center focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-primary"
+            ref={stageRef}
+            className="group relative aspect-video overflow-hidden rounded-xl border border-border/70 bg-card shadow-[0_24px_80px_rgb(0_0_0/.13)] sm:rounded-2xl"
           >
-            <span className="flex items-center gap-3 rounded-full border border-white/45 bg-black/55 py-2.5 pr-5 pl-2.5 text-sm font-semibold text-white shadow-[0_18px_50px_rgb(0_0_0/.3)] backdrop-blur-md transition duration-300 group-hover:scale-105 group-hover:bg-black/70 motion-reduce:transition-none sm:gap-4 sm:py-3 sm:pr-6 sm:pl-3 sm:text-base">
-              <span className="flex size-9 items-center justify-center rounded-full bg-primary-fill text-primary-foreground sm:size-11">
-                <Play size={18} fill="currentColor" aria-hidden="true" />
+            <Image
+              src={poster}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 700px, 100vw"
+              className="object-cover"
+            />
+            {previewEnabled && (
+              <video
+                ref={teaserRef}
+                muted
+                loop
+                playsInline
+                preload="none"
+                poster={poster.src}
+                src="/videos/bondeth-studio-preview.mp4"
+                aria-hidden="true"
+                className="absolute inset-0 size-full object-cover"
+              />
+            )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-black/10"
+            />
+            <button
+              type="button"
+              onClick={openFilm}
+              aria-label={
+                khmer
+                  ? "ចាក់វីដេអូណែនាំ ១ នាទី ២៨ វិនាទី"
+                  : "Play the 1-minute 28-second showreel"
+              }
+              className="absolute inset-0 flex items-end justify-start p-3 sm:p-5 focus-visible:outline-4 focus-visible:outline-offset-[-4px] focus-visible:outline-primary"
+            >
+              <span className="flex items-center gap-2 rounded-full border border-white/35 bg-black/75 p-1.5 text-sm font-semibold text-white shadow-lg transition motion-safe:group-hover:scale-105 sm:pr-5">
+                <span className="flex size-8 items-center justify-center rounded-full bg-primary-fill text-primary-foreground sm:size-10">
+                  <Play size={17} fill="currentColor" aria-hidden="true" />
+                </span>
+                <span className="hidden sm:inline">
+                  {khmer ? "ទស្សនាវីដេអូ" : "Watch the film"}
+                </span>
               </span>
-              {khmer ? "ទស្សនាវីដេអូ" : "Watch the film"}
-              <span className="font-mono text-xs font-normal text-white/70">
-                00:30
-              </span>
-            </span>
-          </button>
-          <span className="pointer-events-none absolute bottom-4 left-4 rounded-full border border-white/25 bg-black/45 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[.16em] text-white/90 backdrop-blur-sm sm:bottom-6 sm:left-6">
-            {khmer ? "វីដេអូណែនាំ · ២០២៦" : "Showreel · 2026"}
-          </span>
-        </div>
-
-        <div className="mt-3 flex justify-end">
-          <Link
-            href={`/${lang}/#projects`}
-            className="inline-flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-primary hover:underline"
-          >
-            {khmer ? "ស្វែងយល់ពីគម្រោងរបស់ខ្ញុំ" : "Explore the projects"}
-            <ArrowUpRight aria-hidden size={16} />
-          </Link>
+            </button>
+            {previewEnabled && (
+              <button
+                type="button"
+                className="absolute bottom-3 right-3 grid size-11 place-items-center rounded-full border border-white/35 bg-black/70 text-white hover:bg-black sm:bottom-5 sm:right-5"
+                onClick={() => setPreviewPaused((value) => !value)}
+                aria-label={
+                  previewPaused
+                    ? khmer
+                      ? "បន្តវីដេអូខ្លី"
+                      : "Resume preview"
+                    : khmer
+                      ? "ផ្អាកវីដេអូខ្លី"
+                      : "Pause preview"
+                }
+              >
+                {previewPaused ? (
+                  <Play size={17} aria-hidden />
+                ) : (
+                  <Pause size={17} aria-hidden />
+                )}
+              </button>
+            )}
+          </div>
         </div>
         <nav
           aria-label={
             khmer ? "គម្រោងក្នុងវីដេអូ" : "Projects featured in the video"
           }
-          className="flex flex-wrap gap-x-5 gap-y-1 border-t border-border/60 pt-3"
+          className="mt-6 flex flex-wrap gap-x-5 gap-y-1 border-t border-border/60 pt-3"
         >
           {caseStudies.map(({ slug, name }) => (
             <Link
@@ -202,17 +205,15 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
           </summary>
           <p className="mt-2">
             {khmer
-              ? "វីដេអូមានបួនផ្នែក៖ ស្គាល់ Rithy Bondeth អ្នកអភិវឌ្ឍ Full Stack និងវិស្វករ AI នៅភ្នំពេញដែលមានបទពិសោធន៍ជាង ៣ ឆ្នាំ; អ្វីដែលខ្ញុំធ្វើលើគេហទំព័រ កម្មវិធីទូរស័ព្ទ និងប្រព័ន្ធ AI; បច្ចេកវិទ្យាដែលខ្ញុំប្រើ; និងស្នាដៃក្នុងគម្រោងចំនួន ៧។ គម្រោងដែលបង្ហាញមាន Apsara Talent, Apsara Assistant, Apsara Agentic, Apsara Elearning, Apsara Wallet, Romlerk និង Bondex Notch។ រូបភាពថ្មីនៃគម្រោងនីមួយៗបំពេញស៊ុម ហើយចលនាបន្ទាត់ និងរាងធរណីមាត្រភ្ជាប់ពីគម្រោងមួយទៅគម្រោងបន្ទាប់។ វីដេអូមានតន្ត្រីដើម ដោយគ្មានការនិយាយ។"
-              : "The video follows four chapters: who I am—Rithy Bondeth, a Full Stack Developer and AI Engineer in Phnom Penh with 3+ years of experience; what I do—build web platforms, mobile apps, and AI systems; technologies I use; and proof in seven projects. It features Apsara Talent, Apsara Assistant, Apsara Agentic, Apsara Elearning, Apsara Wallet, Romlerk, and Bondex Notch. New project previews fill their frames, while moving lines and shapes connect each project. The soundtrack is original and instrumental, without narration."}
+              ? "ខ្ញុំរៀបរាប់ពីការហាត់ការ ការងារឯករាជ្យ និងតួនាទីវិស្វករសូហ្វវែរនៅ DEBC។ រូបភាពបង្ហាញពីស្តង់កម្ពុជានៅ FrancoTech និងពិធីទទួលបណ្ណសរសើរ។ ប្លុក 3D ផ្គុំគ្នាជារ៉ូបូត ហើយប្ដូរទៅជាអក្សរ B។ Bondex Notch បង្ហាញស្ថានភាពប្រព័ន្ធ Mac។ Bondex Buddy ជាមិត្តភក្តិលើផ្ទៃអេក្រង់ដែលជួយកំណត់ម៉ោងផ្តោតអារម្មណ៍ និងរំលឹកកិច្ចការ។ ខ្ញុំកំពុងបង្កើត Bondeth AI ដើម្បីបម្លែងសំឡេងទៅជាអត្ថបទ និងអត្ថបទទៅជាសំឡេងជាភាសាខ្មែរ និងអង់គ្លេស។ Apsara Wallet តាមដានការចំណាយជារៀល និងដុល្លារ។ Apsara Assistant បង្ហាញការជជែកជាភាសាខ្មែរ និងការបញ្ជាក់ការបញ្ជាទិញ។ ស្រទាប់បីបង្ហាញពីការភ្ជាប់កម្មវិធី API និងទិន្នន័យ។ វីដេអូបញ្ចប់ដោយអាសយដ្ឋាន bondeth.dev និងមានតន្ត្រីដោយគ្មានសំឡេងនិយាយ។"
+              : "I introduce myself and trace my path from a web internship and freelance projects to software engineering at DEBC. Photos show the Cambodia Pavilion at FrancoTech and the certificate I received for helping workers register online. My tools orbit a pixel robot before a swarm of blocks forms the letter B. I check my Mac’s system activity in Bondex Notch and finish a task with Bondex Buddy. I’m building Bondeth AI for Khmer and English speech. Apsara Wallet tracks spending in two currencies, and Apsara Assistant turns Khmer chats into verified orders. I close with an invitation to work with me at bondeth.dev. Music accompanies the on-screen text."}
           </p>
         </details>
       </div>
 
       <dialog
         ref={dialogRef}
-        aria-label={
-          khmer ? "វីដេអូណែនាំរបស់ Bondeth" : "Bondeth's portfolio film"
-        }
+        aria-label={khmer ? "វីដេអូណែនាំរបស់ Bondeth" : "Bondeth studio film"}
         onClick={(event) => {
           if (event.target === event.currentTarget) closeFilm();
         }}
@@ -238,37 +239,37 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
           preload="none"
           width={1920}
           height={1080}
-          poster={poster}
+          poster={poster.src}
           aria-label={
             khmer
-              ? "វីដេអូណែនាំ Bondeth៖ បទពិសោធន៍ ជំនាញ និងគម្រោងចំនួន ៧"
-              : "Meet Bondeth: experience, technologies, and seven projects"
+              ? "វីដេអូស្នាដៃរបស់ស្ទូឌីយោ Bondeth"
+              : "Bondeth studio showreel"
           }
           aria-describedby="showreel-summary"
           className="aspect-video w-full rounded-xl bg-black sm:rounded-2xl"
         >
-          <source src="/videos/portfolio-showreel-v7.mp4" type="video/mp4" />
+          <source src="/videos/bondeth-studio.mp4" type="video/mp4" />
           <track
             kind="subtitles"
-            src="/videos/portfolio-showreel-v7.en.vtt"
+            src="/videos/bondeth-studio.en.vtt"
             srcLang="en"
             label="English"
           />
           <track
             kind="subtitles"
-            src="/videos/portfolio-showreel-v7.km.vtt"
+            src="/videos/bondeth-studio.km.vtt"
             srcLang="km"
             label="ខ្មែរ"
             default={khmer}
           />
-          <a href="/videos/portfolio-showreel-v7.mp4">
+          <a href="/videos/bondeth-studio.mp4">
             {khmer ? "ទាញយកវីដេអូ" : "Download the showreel"}
           </a>
         </video>
         <span id="showreel-summary" className="sr-only">
           {khmer
-            ? "វីដេអូអំពី Bondeth អ្វីដែលគាត់ធ្វើ បច្ចេកវិទ្យាដែលគាត់ប្រើ និងគម្រោងចំនួន ៧។"
-            : "A film about Bondeth, what he builds, the technologies he uses, and seven featured projects."}
+            ? "ដំណើរអាជីព និងស្នាដៃបង្កើតកម្មវិធីរបស់ ហែម ឫទ្ធីបណ្ឌិត នៅភ្នំពេញ។"
+            : "Rithy Bondeth’s career, public projects and software work in Phnom Penh."}
         </span>
       </dialog>
     </section>

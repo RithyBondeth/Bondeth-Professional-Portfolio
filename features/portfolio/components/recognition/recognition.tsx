@@ -1,3 +1,4 @@
+import { RecognitionGallery } from "./recognition-gallery";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { AnimateIn, StaggerIn } from "@/shared/components/motion/animate-in";
@@ -47,8 +48,12 @@ export default function LandingRecognition(props: { lang: Locale }) {
               ...(item.certificate ? [item.certificate] : []),
               ...item.photos,
             ];
-            const gridCols =
-              thumbnails.length === 2
+            const hasWideCenter =
+              thumbnails.length === 3 &&
+              thumbnails[1].width > thumbnails[1].height;
+            const gridCols = hasWideCenter
+              ? "grid-cols-[1fr_2fr_1fr]"
+              : thumbnails.length === 2
                 ? "grid-cols-2"
                 : thumbnails.length === 3
                   ? "grid-cols-3"
@@ -57,20 +62,22 @@ export default function LandingRecognition(props: { lang: Locale }) {
             return (
               <article
                 key={item.id}
-                className="overflow-hidden rounded-lg border border-border/60 bg-card"
+                className="overflow-clip rounded-lg border border-border/60 bg-card"
               >
                 <div className="grid lg:grid-cols-[1.35fr_1fr]">
                   {/* Photos */}
-                  <div className="border-border/50 p-3 sm:p-4 lg:border-r">
+                  <RecognitionGallery title={item.title} labels={copy.gallery}>
                     <AnimateIn from="rise" distance={40}>
                       <a
                         href={item.cover.src}
-                        target="_blank"
-                        rel="noopener"
-                        className="group block overflow-hidden rounded-md"
+                        data-pswp-width={item.cover.width}
+                        data-pswp-height={item.cover.height}
+                        aria-haspopup="dialog"
+                        className="group block cursor-zoom-in overflow-hidden rounded-md"
                       >
                         <Image
                           src={item.cover.src}
+                          quality={90}
                           width={item.cover.width}
                           height={item.cover.height}
                           alt={item.cover.alt}
@@ -92,18 +99,24 @@ export default function LandingRecognition(props: { lang: Locale }) {
                           <a
                             key={image.src}
                             href={image.src}
-                            target="_blank"
-                            rel="noopener"
-                            className="group relative block aspect-[3/4] overflow-hidden rounded-md border border-border/50 bg-muted"
+                            data-pswp-width={image.width}
+                            data-pswp-height={image.height}
+                            aria-haspopup="dialog"
+                            data-pswp-cropped="true"
+                            className={`group relative block cursor-zoom-in overflow-hidden rounded-md border border-border/50 bg-muted ${hasWideCenter && index === 1 ? "self-stretch" : "aspect-[3/4]"}`}
                           >
                             <Image
                               src={image.src}
+                              quality={90}
                               alt={image.alt}
                               fill
                               sizes={
-                                thumbnails.length === 2
+                                thumbnails.length === 2 ||
+                                (hasWideCenter && index === 1)
                                   ? "(min-width: 1024px) 310px, 50vw"
-                                  : "(min-width: 1024px) 150px, 25vw"
+                                  : gridCols === "grid-cols-3"
+                                    ? "(min-width: 1024px) 204px, 33vw"
+                                    : "(min-width: 1024px) 150px, 25vw"
                               }
                               className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                             />
@@ -117,7 +130,7 @@ export default function LandingRecognition(props: { lang: Locale }) {
                         ))}
                       </StaggerIn>
                     )}
-                  </div>
+                  </RecognitionGallery>
 
                   {/* Details */}
                   <StaggerIn

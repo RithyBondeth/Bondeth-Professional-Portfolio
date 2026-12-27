@@ -70,7 +70,8 @@ export function ProjectMedia({
             alt=""
             fill
             loading={eager ? "eager" : "lazy"}
-            unoptimized
+            unoptimized={!hasHero}
+            sizes="(min-width: 1200px) 560px, (min-width: 768px) 46vw, 90vw"
             className="object-cover"
             data-card-media=""
           />

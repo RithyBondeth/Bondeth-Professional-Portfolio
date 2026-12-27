@@ -3,13 +3,13 @@ import { track } from "@vercel/analytics";
 /**
  * Where the visitor was when they took the CV.
  *
- * Only the places that actually serve the FILE belong here. The hero CTA and
- * the desktop navbar icon both open /[lang]/resume instead, and a page view is
+ * Only the places that actually serve the FILE belong here. The desktop
+ * navbar icon opens /[lang]/resume instead, and a page view is
  * already a page view — counting them as downloads would inflate the number
  * that matters.
  */
 export type CvDownloadSource =
-  "navbar-mobile" | "command-palette" | "resume-page";
+  "hero" | "quick-profile" | "navbar-mobile" | "command-palette" | "resume-page";
 
 /**
  * One event name, one shape, for every route to the PDF.

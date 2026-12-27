@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { ArrowRight, BadgeCheck, ShieldCheck } from "lucide-react";
-import { AnimateIn, StaggerIn } from "@/shared/components/motion/animate-in";
+import { InquiryLink } from "../contact/inquiry-link";
+import { ArrowRight, ShieldCheck } from "lucide-react";
+import { AnimateIn } from "@/shared/components/motion/animate-in";
 import { SectionHeading } from "@/features/portfolio/components/section-heading";
 import { LinkedInIcon } from "@/shared/components/icons/icons";
 import { siteConfig } from "@/features/portfolio/data/portfolio";
@@ -20,7 +20,7 @@ export default function LandingRecommendations(props: { lang: Locale }) {
           <div>
             <AnimateIn from="left" distance={40}>
               <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
-                {lang === "km" ? "ការណែនាំ" : "Recommendations"}
+                {lang === "km" ? "អ្នកយោង" : "References"}
               </p>
             </AnimateIn>
             <SectionHeading
@@ -56,38 +56,20 @@ export default function LandingRecommendations(props: { lang: Locale }) {
           </AnimateIn>
         </div>
 
-        <StaggerIn
-          className="mt-10 grid gap-4 md:grid-cols-3"
-          from="up"
-          pattern="fan"
-          stagger={0.1}
-          depart
-        >
-          {recommendations.items.map((item) => (
-            <article
-              key={item.title}
-              className="card-interactive rounded-lg border border-border/60 bg-background/70 p-5"
-            >
-              <BadgeCheck aria-hidden className="size-5 text-primary" />
-              <h3 className="mt-5 text-base font-semibold text-foreground">
-                {item.title}
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                {item.body}
-              </p>
-            </article>
-          ))}
-        </StaggerIn>
-
         <AnimateIn from="up" delay={0.12}>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link
-              href={`/${lang}/#contact`}
+            <InquiryLink
+              lang={lang}
+              brief={
+                lang === "km"
+                  ? "ខ្ញុំចង់ស្នើសុំព័ត៌មានអ្នកយោងវិជ្ជាជីវៈសម្រាប់គម្រោងរបស់ខ្ញុំ។"
+                  : "Could you share a professional reference relevant to my project?"
+              }
               className="inline-flex min-h-11 items-center gap-2 btn-fx btn-fx-primary rounded-lg bg-primary-fill px-4 font-mono text-xs font-medium text-primary-foreground"
             >
               {recommendations.requestReference}
               <ArrowRight aria-hidden data-btn-arrow className="size-3.5" />
-            </Link>
+            </InquiryLink>
             <a
               href={siteConfig.linkedin}
               target="_blank"

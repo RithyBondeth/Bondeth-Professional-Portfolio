@@ -1,0 +1,125 @@
+.technology-frame {
+  position: relative;
+  margin-top: 2.75rem;
+  padding-block: 0.5rem;
+  background: linear-gradient(
+    90deg,
+    var(--secondary),
+    transparent 32% 68%,
+    var(--secondary)
+  );
+  border-inline: 1px solid var(--border);
+}
+.technology-frame::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  border-block: 1px solid var(--border);
+  pointer-events: none;
+}
+.technology-row {
+  padding-block: 1.5rem;
+}
+.technology-row + .technology-row {
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+.technology-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25rem 2rem;
+  padding-inline: 1rem;
+}
+.technology-row ul[aria-hidden],
+.technology-blur {
+  display: none;
+}
+.technology-row .marquee-track {
+  max-width: 100%;
+}
+.skill-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: clamp(0.92rem, 1.4vw, 1.125rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  white-space: nowrap;
+  user-select: none;
+}
+.skill-badge-icon {
+  width: 1.55em;
+  height: 1.55em;
+  flex: none;
+  color: var(--brand-light);
+}
+[data-theme="dark"] .skill-badge-icon {
+  color: var(--brand-dark);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .technology-frame:has([data-paused="true"]) .marquee-track {
+    animation: none !important;
+  }
+  .technology-frame:not(:has([data-paused="true"])) {
+    & .marquee-track {
+      max-width: none;
+    }
+    & .technology-row {
+      touch-action: pan-y pinch-zoom;
+      cursor: grab;
+      -webkit-user-select: none;
+    }
+    & [data-dragging] .technology-row {
+      cursor: grabbing;
+    }
+    & .skill-badge-icon {
+      pointer-events: none;
+    }
+    & .technology-row ul {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 52px;
+      padding-inline: 26px;
+    }
+    & .technology-blur {
+      display: block;
+      position: absolute;
+      inset-block: 1px;
+      width: min(14%, 10rem);
+      pointer-events: none;
+    }
+    & .technology-blur.left {
+      left: 0;
+      --edge: to left;
+    }
+    & .technology-blur.right {
+      right: 0;
+      --edge: to right;
+    }
+    & .technology-blur span {
+      position: absolute;
+      inset: 0;
+      mask-image: linear-gradient(
+        var(--edge),
+        transparent var(--start),
+        black calc(var(--start) + 30%)
+      );
+    }
+    & .technology-blur span:nth-child(1) {
+      --start: 0%;
+    }
+    & .technology-blur span:nth-child(2) {
+      --start: 25%;
+    }
+    & .technology-blur span:nth-child(3) {
+      --start: 50%;
+    }
+    & .technology-blur span:nth-child(4) {
+      --start: 70%;
+    }
+  }
+}

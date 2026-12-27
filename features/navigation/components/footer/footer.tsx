@@ -1,5 +1,6 @@
 "use client";
 
+import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
@@ -57,7 +58,7 @@ export default function Footer(props: { lang: Locale }) {
                 {dict.footer.ctaEyebrow}
               </p>
               <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                {dict.footer.ctaTitle}
+                <GlyphHeading>{dict.footer.ctaTitle}</GlyphHeading>
               </h2>
             </div>
             <Link

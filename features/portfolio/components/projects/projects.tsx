@@ -1,3 +1,4 @@
+import { selectFeatured } from "@/features/portfolio/data/featured";
 import Link from "next/link";
 import { ArrowUpRight, Box } from "lucide-react";
 import { SkillIconSprite } from "@/features/portfolio/components/skills/skill-icon-sprite";
@@ -6,20 +7,14 @@ import { AnimateIn } from "@/shared/components/motion/animate-in";
 import { SectionHeading } from "@/features/portfolio/components/section-heading";
 import { ProjectCard } from "@/features/portfolio/components/projects/project-card";
 import { getProjects } from "@/features/portfolio/data/localized-content";
-import { siteConfig } from "@/features/portfolio/data/portfolio";
+import { siteConfig, skillGroups } from "@/features/portfolio/data/portfolio";
 import { formatCount, getDictionary, type Locale } from "@/shared/i18n";
-
-/** Featured WebGPU horror game, hiring platform, and native macOS utility. */
-const FEATURED_SLUGS = ["the-ghost-debt", "apsara-talent", "bondex-notch"];
 
 export default function LandingProjects(props: { lang: Locale }) {
   const { lang } = props;
   const dict = getDictionary(lang);
   const projects = getProjects(lang);
-  const featured = FEATURED_SLUGS.map((slug) =>
-    projects.find((project) => project.slug === slug),
-  ).filter((project) => project !== undefined);
-
+  const featured = selectFeatured(projects);
   const profileCount = projects.filter(
     (project) => project.visibility !== "confidential",
   ).length;
@@ -29,9 +24,14 @@ export default function LandingProjects(props: { lang: Locale }) {
       id="projects"
       className="relative isolate px-6 py-10 sm:py-16 lg:py-24"
     >
-      {/* Icon geometry for the featured cards' tech badges. */}
+      {/* Shared symbols for the hero, projects and skills. */}
       <SkillIconSprite
-        icons={featured.flatMap((project) => techIconKeys(project.tags))}
+        icons={[
+          ...featured.flatMap((project) => techIconKeys(project.tags)),
+          ...skillGroups.flatMap((group) =>
+            group.skills.map((skill) => skill.icon),
+          ),
+        ]}
       />
       <div className="mx-auto max-w-6xl">
         <SectionHeading
@@ -45,7 +45,7 @@ export default function LandingProjects(props: { lang: Locale }) {
             {dict.projects.featuredBlurb}
           </p>
         </AnimateIn>
-        <div className="mt-6 grid gap-6 lg:mt-10 lg:grid-cols-3">
+        <div className="mt-6 grid gap-6 lg:mt-10 md:grid-cols-2">
           {featured.map((project, index) => (
             <AnimateIn
               key={project.slug}

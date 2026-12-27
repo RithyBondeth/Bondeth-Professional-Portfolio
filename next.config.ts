@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || ".next",
 
   images: {
+    qualities: [75, 90],
     // Default is ['image/webp'] alone. AVIF lands 20-30% under WebP at the
     // same quality, which is worth having when the project previews are
     // multi-megabyte screenshots. Order matters: the first format the

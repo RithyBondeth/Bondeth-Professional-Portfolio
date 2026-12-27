@@ -16,7 +16,7 @@ export interface Skill {
    * everything else reads fine on both grounds.
    */
   colorLight?: string;
-  level: SkillLevel;
+  level?: SkillLevel;
 }
 
 export interface SkillGroup {

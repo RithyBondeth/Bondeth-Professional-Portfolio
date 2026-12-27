@@ -44,6 +44,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     entries.push({
+      url: `${siteConfig.url}/${locale}/profile`,
+      changeFrequency: "monthly",
+      priority: 0.8,
+      alternates: { languages: languageAlternates("/profile") },
+    });
+    entries.push({
       url: `${siteConfig.url}/${locale}/resume`,
       lastModified: new Date(),
       changeFrequency: "monthly",

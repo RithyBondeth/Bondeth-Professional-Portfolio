@@ -1,3 +1,4 @@
+import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
 import Image from "next/image";
 import { ProjectPreviewViewer } from "@/features/portfolio/components/projects/project-preview-viewer";
 import artwork from "@/features/portfolio/data/project-artwork.json";
@@ -36,7 +37,7 @@ export function ProjectArtwork({
           id="project-artwork"
           className="scroll-mt-32 text-3xl font-semibold tracking-tight"
         >
-          {dict.projects.artwork.heading}
+          <GlyphHeading>{dict.projects.artwork.heading}</GlyphHeading>
         </h2>
         <p className="mt-2 max-w-prose text-sm leading-6 text-muted-foreground">
           {dict.projects.artwork.description}
