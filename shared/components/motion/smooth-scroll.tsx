@@ -39,6 +39,9 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     let frame = 0;
     let attempts = 0;
     const findTarget = () => {
+      // A visitor may already have followed another in-page link during hydration.
+      const focused = document.activeElement;
+      if (focused?.matches("section[tabindex='-1']") && focused.id !== hash) return;
       if (scrollToSection(hash, false) || attempts >= 4) return;
       attempts += 1;
       frame = requestAnimationFrame(findTarget);

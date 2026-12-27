@@ -264,10 +264,20 @@ test("cursor scatters the name and headings, restores them and respects reduced 
   const heading = page.locator('#services [data-glyph="heading"]');
   for (const target of [name, heading]) {
     if (target === heading) {
-      await target.scrollIntoViewIfNeeded();
-      await target.evaluate((el) =>
-        el.scrollIntoView({ block: "center", behavior: "instant" }),
-      );
+      // Layout can shift as content-visibility sections above the heading
+      // render. Keep the pointer off the text and center after layout settles.
+      await page.mouse.move(1, 1);
+      await expect(async () => {
+        await target.evaluate(async (el) => {
+          el.scrollIntoView({ block: "center", behavior: "instant" });
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+        });
+        await expect(target).toBeInViewport({ ratio: 1, timeout: 500 });
+        await expect(target.locator("canvas")).toHaveAttribute("width", "0", {
+          timeout: 1500,
+        });
+      }).toPass({ timeout: 8000 });
     }
     const ink = target.locator("[data-phrase]");
     const canvas = target.locator("canvas");

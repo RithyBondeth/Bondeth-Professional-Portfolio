@@ -73,7 +73,34 @@ export function RecognitionGallery({ title, children, labels }: GalleryProps) {
               preview.removeAttribute("style");
               preview.removeAttribute("class");
               button.append(preview);
-              button.onclick = () => viewer.goTo(index);
+              // A swipe can suppress the browser's next synthetic click.
+              // Handle a stationary touch directly, preserving keyboard clicks.
+              let touch: PointerEvent | undefined;
+              const select = () => {
+                if (viewer.currIndex !== index) viewer.goTo(index);
+              };
+              button.onpointerdown = (event) => {
+                touch =
+                  event.isPrimary && event.pointerType === "touch"
+                    ? event
+                    : undefined;
+              };
+              button.onpointerup = (event) => {
+                if (
+                  touch?.pointerId === event.pointerId &&
+                  Math.hypot(
+                    event.clientX - touch.clientX,
+                    event.clientY - touch.clientY,
+                  ) < 10
+                ) {
+                  select();
+                }
+                touch = undefined;
+              };
+              button.onpointercancel = () => {
+                touch = undefined;
+              };
+              button.onclick = select;
               strip.append(button);
               return button;
             },
