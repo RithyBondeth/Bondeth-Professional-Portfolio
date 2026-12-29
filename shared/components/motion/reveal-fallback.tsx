@@ -81,7 +81,12 @@ export function RevealFallback() {
     root.classList.add("reveal-js");
 
     let frame = 0;
-    const mutations = new MutationObserver(() => {
+    const mutations = new MutationObserver((records) => {
+      // Text updates (including reading progress) cannot add reveal targets.
+      const addedElements = records.some((record) =>
+        Array.from(record.addedNodes).some((node) => node instanceof Element),
+      );
+      if (!addedElements) return;
       if (!frame) {
         frame = requestAnimationFrame(() => {
           frame = 0;

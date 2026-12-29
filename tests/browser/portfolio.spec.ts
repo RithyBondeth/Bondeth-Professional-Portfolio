@@ -126,7 +126,7 @@ test("desktop project flow shows measured before and after values", async ({
   await expect(panel.locator("figure").nth(1)).toContainText("185 ms");
 });
 
-test("the glyph title settles on a single role when paused and resumed", async ({
+test("the glyph title rotates without a button or layout shift", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -141,12 +141,7 @@ test("the glyph title settles on a single role when paused and resumed", async (
     timeout: 15000,
   });
   await expect(words.last()).toHaveCSS("opacity", "1");
-  await title.getByRole("button", { name: "Pause title animation" }).click();
-  await expect(roles.first()).toHaveCSS("visibility", "hidden");
-  await expect(roles.nth(1)).toHaveCSS("visibility", "visible");
-  await title.getByRole("button", { name: "Resume title animation" }).click();
-  await expect(roles.first()).toHaveCSS("visibility", "hidden");
-  await expect(roles.nth(1)).toHaveCSS("visibility", "visible");
+  await expect(title.locator("button")).toHaveCount(0);
   await expect(roles.first()).toHaveCSS("visibility", "visible", {
     timeout: 10000,
   });
@@ -170,8 +165,11 @@ test("glyph headings replay entering from either edge and the name replays on re
   const name = page.locator('h1 [data-glyph="name"]');
   const heading = page.locator('#recognition h2 [data-glyph="heading"]');
   async function reveal(target: Locator) {
-    // Scroll in steps as the browser lays out content-visibility sections.
-    await target.evaluate(async (el) => {
+    // Scroll in steps to exercise the heading from both directions.
+    // The effect can finish during the scroll, before Playwright polls again.
+    const animatedDuringScroll = await target.evaluate(async (el) => {
+      const canvas = el.querySelector("canvas")!;
+      let animated = false;
       for (let i = 0; i < 60; i++) {
         const distance = el.getBoundingClientRect().top - innerHeight * 0.4;
         if (Math.abs(distance) < 8 || (distance < 0 && scrollY === 0)) break;
@@ -182,11 +180,16 @@ test("glyph headings replay entering from either edge and the name replays on re
           behavior: "instant",
         });
         await new Promise(requestAnimationFrame);
+        if (!el.hasAttribute("data-waiting") && canvas.width > 0)
+          animated = true;
       }
+      return animated;
     });
     await expect(target).toBeInViewport({ ratio: 0.2 });
     await expect(target).not.toHaveAttribute("data-waiting", "");
-    await expect(target.locator("canvas")).toHaveAttribute("width", /^[1-9]/);
+    if (!animatedDuringScroll) {
+      await expect(target.locator("canvas")).toHaveAttribute("width", /^[1-9]/);
+    }
     await expect(target.locator("canvas")).toHaveAttribute("width", "0");
     await expect(target.locator("[data-word]").first()).toHaveCSS(
       "opacity",
@@ -264,8 +267,7 @@ test("cursor scatters the name and headings, restores them and respects reduced 
   const heading = page.locator('#services [data-glyph="heading"]');
   for (const target of [name, heading]) {
     if (target === heading) {
-      // Layout can shift as content-visibility sections above the heading
-      // render. Keep the pointer off the text and center after layout settles.
+      // Keep the pointer off the text until the heading is centered.
       await page.mouse.move(1, 1);
       await expect(async () => {
         await target.evaluate(async (el) => {
@@ -416,20 +418,12 @@ test("technology rows pause together on hover and resume on leave", async ({
       .locator("svg"),
   ).toHaveCSS("color", "rgb(49, 120, 198)");
 
-  await frame
-    .getByRole("button", { name: "Pause and show all technologies" })
-    .click();
+  await expect(frame.locator("button")).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(track).toHaveCSS("animation-name", "none");
   await expect(frame.locator("li:visible")).toHaveCount(
     skillGroups.flatMap((group) => group.skills).length,
   );
-  await frame
-    .getByRole("button", { name: "Resume technology animation" })
-    .click();
-  await expect(track).toHaveCSS("animation-name", "marquee-ltr");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(track).toHaveCSS("animation-name", "none");
-  await expect(frame.locator("button")).toBeHidden();
 });
 
 test("technology drag follows the pointer, glides and resumes under the mouse", async ({
@@ -525,4 +519,47 @@ test.describe("touch technology marquee", () => {
       .poll(() => page.evaluate(() => scrollY))
       .toBeGreaterThan(top + 30);
   });
+});
+
+test("the showreel keeps playback controls inside the film dialog", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/en");
+  const reel = page.locator("#showreel");
+  const film = reel.locator("dialog video[controls]");
+  await expect(film).not.toHaveAttribute("poster");
+  const play = reel.getByRole("button", { name: /Play the .*showreel/ });
+  await play.scrollIntoViewIfNeeded();
+  await expect(reel.locator("video[loop]")).toBeVisible();
+  await expect(reel.getByRole("button")).toHaveCount(1);
+  await play.click();
+  await expect(film).toBeVisible();
+  await reel.getByRole("button", { name: "Close video" }).click();
+  await expect(film).toBeHidden();
+});
+
+test("fast scrolling keeps section positions stable and restores idle motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1360, height: 850 });
+  await page.goto("/en");
+  await expect(page.locator("html")).toHaveClass(/reveal-js/);
+  const result = await page.evaluate(async () => {
+    await document.fonts.ready;
+    const section = document.querySelector("#contact")!;
+    const top = () => section.getBoundingClientRect().top + scrollY;
+    const initial = top();
+    let fast = false;
+    for (let i = 1; i <= 24; i++) {
+      window.scrollTo({ top: (initial * i) / 24, behavior: "instant" });
+      await new Promise(requestAnimationFrame);
+      fast ||= document.documentElement.dataset.scrolling === "fast";
+    }
+    return { fast, drift: Math.abs(top() - initial) };
+  });
+  expect(result.fast).toBe(true);
+  expect(result.drift).toBeLessThan(10);
+  await expect(page.locator("html")).not.toHaveAttribute("data-scrolling");
 });

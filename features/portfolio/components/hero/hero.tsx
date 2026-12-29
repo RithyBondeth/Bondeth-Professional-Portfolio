@@ -107,13 +107,11 @@ export default function LandingHero({ lang }: { lang: Locale }) {
             />
             <span lang={lang} className="lg:hidden">
               <GlyphMoundText
-                lang={lang}
                 text={localized.title}
                 className="mt-2 grid text-lg leading-snug tracking-normal text-primary sm:text-xl"
               />
             </span>
             <GlyphMoundText
-              lang={lang}
               text={dict.hero.titles[0]}
               alternate={dict.hero.titles[1]}
               className="hidden pb-2 text-primary lg:grid"

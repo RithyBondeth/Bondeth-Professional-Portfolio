@@ -2,34 +2,21 @@ import { MascotLoader } from "@/shared/components/mascot/mascot-loader";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 
 /**
- * Loading UI for a single blog post. Mirrors blog/[slug]/page.tsx: back link,
- * cover, header meta, title, and the article/TOC two-column grid.
+ * Loading UI for a single blog post. Mirrors blog/[slug]/page.tsx: cover,
+ * back link, header meta, title, and the article/TOC two-column grid.
  */
 export default function BlogPostLoading() {
   return (
     <main
       aria-busy="true"
       aria-label="Loading post"
-      className="flex-1 pt-32 pb-16 sm:pb-24 px-6 bg-background font-sans"
+      className="flex-1 pb-16 sm:pb-24 bg-background font-sans"
     >
       <MascotLoader label="Loading post" />
-      <div className="mx-auto max-w-6xl">
-        {/* Back link */}
-        <Skeleton className="mb-8 h-3 w-24" />
-
-        {/* Cover */}
-        <Skeleton className="mb-8 aspect-2/1 w-full max-w-3xl rounded-lg sm:aspect-5/2" />
-
-        {/* Meta + title */}
-        <div className="max-w-3xl">
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <Skeleton className="h-6 w-20 rounded-full" />
-            <Skeleton className="h-3 w-28" />
-            <Skeleton className="h-3 w-20" />
-          </div>
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="mt-3 h-10 w-2/3" />
-        </div>
+      <Skeleton className="h-[clamp(25rem,36vw,33rem)] w-full rounded-none" />
+      <div className="mx-auto max-w-[75rem] px-6 pt-8 sm:pt-10">
+        <Skeleton className="h-5 w-full max-w-3xl" />
+        <Skeleton className="mt-3 h-5 w-2/3 max-w-xl" />
 
         {/* Article body + TOC */}
         <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,768px)_minmax(0,1fr)]">

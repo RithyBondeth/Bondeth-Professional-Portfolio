@@ -1,5 +1,8 @@
+import { DetailProgress } from "@/shared/components/reading/detail-progress";
+import { CoverHeader } from "@/shared/components/covers/cover-header";
+import { GlyphCover } from "@/shared/components/covers/glyph-cover";
 import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
-import { ProjectHeroMedia } from "@/features/portfolio/components/projects/project-transition";
+import { CoverHero } from "@/shared/components/covers/cover-transition";
 import { InquiryLink } from "@/features/portfolio/components/contact/inquiry-link";
 import { Workflow } from "@/features/portfolio/components/projects/workflow";
 import { ProjectVisit } from "@/features/portfolio/components/projects/project-visit";
@@ -71,7 +74,6 @@ export async function generateMetadata({
       card: "summary_large_image",
       title: project.title,
       description: project.description,
-      ...(project.image ? { images: [project.image] } : {}),
     },
     openGraph: {
       locale: lang === "km" ? "km_KH" : "en_US",
@@ -79,7 +81,6 @@ export async function generateMetadata({
       url: `/${lang}/projects/${slug}`,
       title: project.title,
       description: project.description,
-      ...(project.image ? { images: [{ url: project.image }] } : {}),
     },
   };
 }
@@ -155,8 +156,9 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex-1 bg-background px-6 pb-16 sm:pb-24 pt-32 font-sans"
+      className="flex-1 bg-background pb-16 sm:pb-24 font-sans"
     >
+      <DetailProgress lang={lang} slug={project.slug} />
       <ProjectVisit slug={project.slug} lang={lang} />
       <script
         type="application/ld+json"
@@ -170,51 +172,51 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         icons={[project, ...related].flatMap((item) => techIconKeys(item.tags))}
       />
 
-      <div className="mx-auto max-w-5xl">
-        <AnimateIn>
-          <Link
+      <CoverHero>
+        <GlyphCover kind="project" slug={project.slug}>
+          <CoverHeader
             href={`/${lang}/projects`}
-            className="mb-8 inline-flex items-center gap-2 font-mono text-xs text-muted-foreground transition-colors hover:text-primary"
+            backLabel={dict.projects.backToProjects}
+            title={project.title}
           >
-            <span aria-hidden>←</span>
-            {dict.projects.backToProjects}
-          </Link>
-        </AnimateIn>
-
-        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+            <p className="text-sm font-semibold text-primary">
+              {project.category}
+            </p>
+          </CoverHeader>
+        </GlyphCover>
+      </CoverHero>
+      <div data-tile-content="project" className="mx-auto max-w-[67rem] px-6">
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div>
             <AnimateIn from="left" distance={40}>
-              <div className="mb-5 flex flex-wrap items-center gap-3">
-                <span className="rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-primary">
-                  {visibilityLabel}
-                </span>
-                {project.status && (
-                  <span className="rounded-lg border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
-                    {dict.projects.status[project.status]}
-                  </span>
-                )}
-                <span className="font-mono text-xs text-muted-foreground">
-                  {dict.projects.groups[project.group]} · {project.category}
-                </span>
-                {project.domains?.map((domain) => (
-                  <span
-                    key={domain}
-                    className="font-mono text-xs text-muted-foreground"
-                  >
-                    · {domain}
-                  </span>
-                ))}
-                {project.year && (
-                  <span className="font-mono text-xs text-muted-foreground">
-                    · {project.year}
-                  </span>
-                )}
-              </div>
               <div className="flex items-center gap-4">
                 <ProjectLogo project={project} detail />
-                <h1 className="text-4xl font-bold leading-tight text-foreground sm:text-5xl lg:text-6xl">
-                  {project.title}
-                </h1>
+                <div className="flex min-w-0 flex-wrap items-center gap-3">
+                  <span className="rounded-lg border border-primary/20 bg-primary/5 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-primary">
+                    {visibilityLabel}
+                  </span>
+                  {project.status && (
+                    <span className="rounded-lg border border-border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {dict.projects.status[project.status]}
+                    </span>
+                  )}
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {dict.projects.groups[project.group]}
+                  </span>
+                  {project.domains?.map((domain) => (
+                    <span
+                      key={domain}
+                      className="font-mono text-xs text-muted-foreground"
+                    >
+                      · {domain}
+                    </span>
+                  ))}
+                  {project.year && (
+                    <span className="font-mono text-xs text-muted-foreground">
+                      · {project.year}
+                    </span>
+                  )}
+                </div>
               </div>
               <p className="mt-6 max-w-2xl text-sm leading-7 text-muted-foreground sm:text-base">
                 {project.description}
@@ -230,7 +232,10 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             </AnimateIn>
           </div>
 
-          <ProjectHeroMedia>
+          <div
+            className="relative overflow-hidden rounded-xl border border-border/60 bg-card shadow-2xl shadow-black/10"
+            data-project-preview=""
+          >
             <ProjectMedia
               project={project}
               fallback={dict.projects.previewUnavailable}
@@ -238,7 +243,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               closeLabel={dict.projects.closePreview}
               detail
             />
-          </ProjectHeroMedia>
+          </div>
         </div>
 
         {project.visibility === "limited" && (

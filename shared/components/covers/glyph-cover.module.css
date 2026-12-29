@@ -1,0 +1,23 @@
+.field {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #f4f2ec;
+  color: #2b2930;
+}
+:global([data-theme="dark"]) .field {
+  background: #07070b;
+  color: #e9e7e2;
+}
+.art,
+.field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse at center, black 38%, transparent 90%);
+}
+.field:has(canvas[data-active]) .art {
+  visibility: hidden;
+}

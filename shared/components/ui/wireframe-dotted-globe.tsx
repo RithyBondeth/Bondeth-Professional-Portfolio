@@ -298,7 +298,12 @@ export function WireframeDottedGlobe({
       const delta = Math.min(32, now - previousTime);
       previousTime = now;
 
-      if (dragging || reduceMotion || now < resumeAt) return;
+      if (
+        dragging ||
+        reduceMotion ||
+        now < resumeAt ||
+        document.documentElement.hasAttribute("data-scrolling")
+      ) return;
 
       const elapsed = now - startedAt;
       const drift = (elapsed / 18000) * Math.PI * 2;

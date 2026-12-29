@@ -46,7 +46,7 @@ function Pixels({
  * The mascot drawn as SVG. Stateless and hook-free, so it renders the same in
  * server components, client components and route loading states. Behaviour —
  * cursor tracking, scroll lean, mood changes — is layered on by callers that
- * set `mood` and the `--gaze-x` / `--gaze-y` / `--lean` custom properties.
+ * set `mood` and the `--gaze-x` / `--gaze-y` custom properties.
  *
  * Only the active mood's face is drawn: mood changes are rare (a few per
  * minute at most), so re-rendering a dozen rects beats shipping every face and

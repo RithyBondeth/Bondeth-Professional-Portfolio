@@ -1,3 +1,5 @@
+import { DetailProgress } from "@/shared/components/reading/detail-progress";
+import { CoverHeader } from "@/shared/components/covers/cover-header";
 import { getTableOfContents } from "@/features/blog/domain/get-table-of-contents";
 import { slugifyTag } from "@/features/blog/domain/slugify-tag";
 import type { Metadata } from "next";
@@ -11,13 +13,17 @@ import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import Link from "next/link";
 import { AnimateIn } from "@/shared/components/motion/animate-in";
+import {
+  CoverHero,
+  CoverLink,
+} from "@/shared/components/covers/cover-transition";
+import { GlyphCover } from "@/shared/components/covers/glyph-cover";
 import { BlogCover } from "@/features/blog/components/blog-cover";
 import { mdxComponents } from "@/features/blog/components/mdx-components";
 import { TableOfContents } from "@/features/blog/components/table-of-contents";
 import { BlogShare } from "@/features/blog/components/blog-share";
 import { TopicCluster } from "@/features/blog/components/topic-cluster";
 import { FacebookIcon, YouTubeIcon } from "@/shared/components/icons/icons";
-import { ReadingProgress } from "@/features/blog/components/reading-progress";
 import rehypePrettyCode, {
   type Options as PrettyCodeOptions,
 } from "rehype-pretty-code";
@@ -84,13 +90,11 @@ export async function generateMetadata({
       publishedTime: post.date,
       authors: [siteConfig.name],
       tags: post.tags,
-      ...(post.cover ? { images: [{ url: post.cover }] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description: post.excerpt,
-      ...(post.cover ? { images: [post.cover] } : {}),
     },
   };
 }
@@ -139,14 +143,45 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     },
   };
 
+  const coverHeader = (
+    <CoverHeader
+      href={`/${lang}/blog`}
+      backLabel={dict.blog.backToAll}
+      title={post.title}
+    >
+      <p className="text-sm font-semibold text-primary">{post.category}</p>
+      {/* Notes announce themselves here rather than in the nav — it's the
+                only place the shorter format needs to be called out. */}
+      {post.format === "note" && (
+        <span className="rounded-full border border-accent-note/40 bg-accent-note/10 px-2.5 py-1 text-[11px] font-medium text-accent-note">
+          {post.series ? `#${post.series}` : dict.blog.formatNote}
+        </span>
+      )}
+    </CoverHeader>
+  );
+
   return (
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex-1 pt-32 pb-16 sm:pb-24 px-6 bg-background font-sans"
+      className="flex-1 pb-16 sm:pb-24 bg-background font-sans"
     >
-      <ReadingProgress backToTopLabel={dict.blog.backToTop} />
-      <div className="mx-auto max-w-6xl">
+      <DetailProgress lang={lang} slug={post.slug} />
+      <CoverHero>
+        {post.cover ? (
+          <>
+            <BlogCover
+              post={post}
+              priority
+              className="absolute inset-0 rounded-none border-0"
+            />
+            {coverHeader}
+          </>
+        ) : (
+          <GlyphCover slug={post.slug}>{coverHeader}</GlyphCover>
+        )}
+      </CoverHero>
+      <div className="mx-auto max-w-[75rem] px-6">
         {/* Structured Data (JSON-LD) */}
         <script
           type="application/ld+json"
@@ -155,39 +190,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           }}
         />
 
-        {/* Back Link Section */}
-        <AnimateIn className="max-w-3xl">
-          <Link
-            href={`/${lang}/blog`}
-            className="group mb-8 flex min-h-10 w-fit items-center gap-2 rounded-full border border-border/60 bg-card px-4 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:text-primary"
-          >
-            <span className="group-hover:-translate-x-1 transition-transform">
-              ←
-            </span>
-            {dict.blog.backToAll}
-          </Link>
-        </AnimateIn>
-
-        {/* Post Header Section — editorial order: kicker → title → byline →
-            cover. The category leads as a plain uppercase kicker (the pill it
-            used to sit in fought the title for weight), the title is the hero,
-            and the meta reads as one quiet byline row underneath. */}
-        <AnimateIn delay={0.05} className="max-w-3xl">
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            <p className="text-sm font-semibold text-primary">
-              {post.category}
-            </p>
-            {/* Notes announce themselves here rather than in the nav — it's the
-                only place the shorter format needs to be called out. */}
-            {post.format === "note" && (
-              <span className="rounded-full border border-accent-note/40 bg-accent-note/10 px-2.5 py-1 text-[11px] font-medium text-accent-note">
-                {post.series ? `#${post.series}` : dict.blog.formatNote}
-              </span>
-            )}
-          </div>
-          <h1 className="mb-5 text-3xl font-bold leading-tight text-foreground sm:text-4xl lg:text-5xl">
-            {post.title}
-          </h1>
+        <AnimateIn delay={0.05} className="mb-10 max-w-3xl">
           <p className="text-base leading-relaxed text-muted-foreground">
             {post.excerpt}
           </p>
@@ -236,19 +239,13 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
         </AnimateIn>
 
-        {/* Cover Section — sits under the byline, framing the article rather
-            than shouting above the title. */}
-        <AnimateIn delay={0.1} className="mt-8 mb-10 max-w-3xl">
-          <BlogCover post={post} priority className="aspect-2/1" />
-        </AnimateIn>
-
         <TableOfContents
           items={tableOfContents}
           label={dict.blog.onThisPage}
           mobile
         />
 
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,768px)_minmax(0,1fr)]">
+        <div className="grid gap-12 max-w-3xl 2xl:max-w-none 2xl:grid-cols-[minmax(0,768px)_minmax(0,1fr)]">
           <div className="min-w-0">
             {/* Post Content Section */}
             <AnimateIn
@@ -344,7 +341,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     {relatedPosts.map((related) => (
                       <article key={related.slug} className="group">
-                        <Link
+                        <CoverLink
                           href={`/${lang}/blog/${related.slug}`}
                           className="block"
                         >
@@ -376,7 +373,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                           <h3 className="text-sm font-bold text-foreground group-hover:text-primary transition-colors leading-snug line-clamp-2">
                             {related.title}
                           </h3>
-                        </Link>
+                        </CoverLink>
                       </article>
                     ))}
                   </div>

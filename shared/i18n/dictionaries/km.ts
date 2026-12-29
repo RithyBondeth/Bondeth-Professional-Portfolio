@@ -185,7 +185,7 @@ export const km: Dictionary = {
     confidentialProject: "គម្រោងសម្ងាត់",
     confidentialCard:
       "ព័ត៌មានលម្អិតត្រូវបានលាក់ដោយចេតនា ដើម្បីគោរពការសម្ងាត់របស់គម្រោង។",
-    backToProjects: "ត្រឡប់ទៅគម្រោង",
+    backToProjects: "ត្រឡប់ទៅគម្រោងទាំងអស់",
     overview: "ទិដ្ឋភាពទូទៅ",
     technologies: "បច្ចេកវិទ្យា",
     publicResources: "ធនធានសាធារណៈ",
@@ -685,6 +685,12 @@ export const km: Dictionary = {
     comment: "មតិ",
     comments: "មតិ",
   },
+  readingProgress: {
+    readingPosition: "ទីតាំងអាន",
+    introduction: "សេចក្ដីផ្ដើម",
+    tileHint: "ចុចលើក្រឡាដើម្បីទៅកាន់ផ្នែកនោះ ឬអូសលើក្រឡាដើម្បីរំកិលទំព័រ។",
+    backToTop: "ត្រឡប់ទៅលើ",
+  },
   blog: {
     formatNote: "កំណត់ត្រា ៦០ វិនាទី",
     originallyOn: "ដើមឡើយនៅ",
@@ -711,7 +717,6 @@ export const km: Dictionary = {
     postSingular: "អត្ថបទ",
     postPlural: "អត្ថបទ",
     onThisPage: "ក្នុងអត្ថបទនេះ",
-    backToTop: "ត្រឡប់ទៅលើ",
     share: {
       heading: "ចែករំលែកអត្ថបទនេះ",
       native: "ចែករំលែក",
