@@ -24,11 +24,7 @@ export function createGlyphCursor(
     wake();
   }
   function move(event: PointerEvent) {
-    if (
-      event.pointerType !== "mouse" ||
-      event.buttons ||
-      (event.target instanceof Element && event.target.closest("button"))
-    ) {
+    if (event.pointerType !== "mouse" || event.buttons) {
       leave();
       return;
     }

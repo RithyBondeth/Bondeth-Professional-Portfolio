@@ -20,9 +20,6 @@ const SCRAMBLE_INDEX = Array.from(SCRAMBLE).map(
 const HOVER_RADIUS = 170;
 /** Per-frame retention of cursor heat, so the cursor leaves a fading wake. */
 const HEAT_DECAY = 0.9;
-/** The field drifts at a fraction of scroll speed, so it reads as depth. */
-const SCROLL_PARALLAX = 0.18;
-
 interface Grid {
   cols: number;
   rows: number;
@@ -89,13 +86,12 @@ function hash(value: number) {
  * dependency.
  *
  * Two folded ribbons carry fine contour bands, with coral catching the
- * crests and a quieter centre keeping text legible. The field drifts at parallax speed
- * with the scroll. Near the cursor, glyphs light up in the brand colour and
+ * crests and a quieter centre keeping text legible. Near the cursor, glyphs light up in the brand colour and
  * scramble into code characters, leaving a wake that fades behind it.
  *
  * Cost control: glyphs are blitted from a pre-rendered atlas, empty cells are
  * skipped, the loop is capped at 24fps (12 on touch devices), and requestAnimationFrame
- * pauses in background tabs. Reduced motion renders one still frame.
+ * stops when idle or hidden. Reduced motion renders one still frame.
  */
 export function GlyphField() {
   const reduceMotion = useReducedMotion();
@@ -118,6 +114,8 @@ export function GlyphField() {
     let frame = 0;
     let lastFrame = 0;
     let previousDraw = 0;
+    let time = 0;
+    let animateUntil = 0;
     let disposed = false;
     let ready = false;
     // Pointer target and its eased follower, in CSS px.
@@ -129,17 +127,16 @@ export function GlyphField() {
     const layout = () => {
       const width = window.innerWidth;
       const height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, finePointer ? 2 : 1.25);
+      dpr = Math.min(window.devicePixelRatio || 1, finePointer ? 1.5 : 1.25);
       canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const compact = width < 640;
       const cellW = compact ? 12 : 10;
       const cellH = compact ? 18 : 16;
       const cols = Math.ceil(width / cellW);
       const rows = Math.ceil(height / cellH);
-
+      canvas.height = Math.round(height * dpr);
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
       const columnWeight = new Float32Array(cols);
       for (let col = 0; col < cols; col++) {
         const fromCentre = Math.abs(col / (cols - 1) - 0.5) * 2;
@@ -163,13 +160,13 @@ export function GlyphField() {
       if (!grid || !atlas) return;
       const { cols, rows, cellW, cellH, columnWeight, heat, ridgeA, ridgeB } =
         grid;
-      const time = reduceMotion ? 0 : now / 1000;
       const elapsed = previousDraw
         ? Math.min(now - previousDraw, 100)
         : frameInterval;
+      // Advance only while active so resuming after a pause doesn't jump.
+      if (!reduceMotion) time += elapsed / 1000;
       previousDraw = now;
       const retention = Math.pow(HEAT_DECAY, elapsed / (1000 / 30));
-      const scrollRows = (window.scrollY * SCROLL_PARALLAX) / cellH;
       const baseAlpha = theme.dark ? 0.22 : 0.23;
       const srcW = cellW * dpr;
       const srcH = cellH * dpr;
@@ -191,7 +188,6 @@ export function GlyphField() {
       context.clearRect(0, 0, cols * cellW, rows * cellH);
 
       for (let row = 0; row < rows; row++) {
-        const y = row + scrollRows;
         const cy = row * cellH + cellH / 2;
         const dy = cy - pointerY;
 
@@ -226,11 +222,12 @@ export function GlyphField() {
             offsetY = (dy / distance) * warmth * 6;
             tone = 1;
           } else {
-            // Two folded ribbons repeat vertically, so scrolling reveals a
-            // continuous field. Narrow contour bands describe their surfaces.
-            const depth = y / rows;
+            // Narrow contour bands describe the two folded ribbons.
+            const depth = row / rows;
             const distanceA = Math.abs(Math.sin(depth * 6.2 + ridgeA[col]));
             const distanceB = Math.abs(Math.sin(depth * 5.4 + ridgeB[col]));
+            // Beyond this distance both ribbons fall below the opacity cutoff.
+            if (distanceA > 0.58 && distanceB > 0.58) continue;
             const surfaceA = Math.exp(-distanceA * distanceA * 10);
             const surfaceB = Math.exp(-distanceB * distanceB * 10) * 0.82;
             const ribbon = Math.max(surfaceA, surfaceB);
@@ -271,19 +268,36 @@ export function GlyphField() {
     };
 
     const loop = (now: number) => {
+      frame = 0;
+      // Keep the last bitmap throughout a gesture, even on a long fling.
+      if (
+        lastFrame &&
+        document.documentElement.hasAttribute("data-scrolling")
+      ) {
+        frame = requestAnimationFrame(loop);
+        return;
+      }
+      if (now - lastFrame >= frameInterval) {
+        lastFrame = now;
+        draw(now);
+        if (now >= animateUntil) return;
+      }
       frame = requestAnimationFrame(loop);
-      if (now - lastFrame < frameInterval) return;
-      lastFrame = now;
-      draw(now);
+    };
+
+    const wake = () => {
+      if (!ready || document.hidden || reduceMotion) return;
+      // Allow the cursor wake to fade before resting on the last frame.
+      animateUntil = performance.now() + 1400;
+      if (!frame) frame = requestAnimationFrame(loop);
     };
 
     const start = () => {
       if (disposed) return;
       layout();
       ready = true;
-      cancelAnimationFrame(frame);
       if (reduceMotion) draw(0);
-      else if (!document.hidden) frame = requestAnimationFrame(loop);
+      else wake();
     };
 
     // Measure glyphs in the real monospace face, not a fallback.
@@ -292,11 +306,14 @@ export function GlyphField() {
     fontReady.then(start, start);
 
     const onResize = () => {
+      lastFrame = 0;
       layout();
       if (reduceMotion) draw(0);
+      else wake();
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      wake();
       targetX = event.clientX;
       targetY = event.clientY;
       // Jump instead of easing in from off-screen on the first move.
@@ -307,6 +324,7 @@ export function GlyphField() {
     };
 
     const onPointerLeave = () => {
+      wake();
       targetX = targetY = pointerX = pointerY = -9999;
     };
 
@@ -315,6 +333,7 @@ export function GlyphField() {
       theme = readTheme();
       if (grid) atlas = buildAtlas(grid.cellW, grid.cellH, dpr, theme);
       if (reduceMotion) draw(0);
+      else wake();
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -325,8 +344,7 @@ export function GlyphField() {
       cancelAnimationFrame(frame);
       frame = 0;
       previousDraw = lastFrame = 0;
-      if (ready && !document.hidden && !reduceMotion && !disposed)
-        frame = requestAnimationFrame(loop);
+      wake();
     };
 
     document.addEventListener("visibilitychange", onVisibilityChange);

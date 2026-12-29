@@ -158,7 +158,6 @@ function OrgBadge(props: { org: Organization }) {
           src={org.logo}
           alt={org.name}
           fill
-          loading="eager"
           sizes="128px"
           className={`object-contain opacity-100 ${org.name === "Apsara Talent" ? "scale-80" : ""}`}
         />

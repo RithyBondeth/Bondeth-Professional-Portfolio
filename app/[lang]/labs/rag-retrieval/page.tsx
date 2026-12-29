@@ -1,7 +1,8 @@
+import { DetailProgress } from "@/shared/components/reading/detail-progress";
+import { LabCover } from "@/features/labs/components/lab-cover";
 import { ragExperienceCopy } from "@/features/labs/components/rag-experience-copy";
 import { retrievePortfolioContext } from "@/features/labs/domain/rag-retrieval";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnimateIn } from "@/shared/components/motion/animate-in";
 import { RagRetrievalLab } from "@/features/labs/components/rag-retrieval-lab";
@@ -46,31 +47,19 @@ export default async function RagRetrievalPage({
     <main
       id="main-content"
       tabIndex={-1}
-      className="flex-1 px-6 pb-16 sm:pb-24 pt-32 font-sans"
+      className="flex-1 bg-background pb-16 sm:pb-24 font-sans"
     >
-      <div className="mx-auto max-w-6xl">
+      <DetailProgress lang={lang} slug="rag-retrieval" />
+      <LabCover
+        lang={lang}
+        slug="rag-retrieval"
+        title={copy.heading}
+        label={labs.ragTitle}
+        mode={labs.rag.localMode}
+      />
+      <div data-tile-content="lab" className="mx-auto max-w-[75rem] px-6">
         <AnimateIn>
-          <Link
-            href={`/${lang}/labs`}
-            className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border/60 bg-card px-4 text-xs font-medium text-field-muted-foreground transition-colors hover:border-primary/30 hover:text-primary"
-          >
-            <span aria-hidden>←</span>
-            {labs.backToLabs}
-          </Link>
-
-          <div className="mt-5 flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
-              {labs.ragTitle}
-            </span>
-            <span className="rounded-full border border-status-success/25 bg-status-success/5 px-3 py-1 text-xs font-medium text-status-success">
-              {labs.rag.localMode}
-            </span>
-          </div>
-
-          <h1 className="mt-5 text-4xl font-bold text-foreground sm:text-5xl">
-            {copy.heading}
-          </h1>
-          <p className="mt-4 max-w-3xl text-sm leading-relaxed text-field-muted-foreground">
+          <p className="max-w-3xl text-sm leading-relaxed text-field-muted-foreground">
             {copy.intro}
           </p>
         </AnimateIn>

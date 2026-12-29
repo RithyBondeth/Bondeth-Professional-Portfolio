@@ -182,7 +182,7 @@ export const en = {
     confidentialProject: "Confidential project",
     confidentialCard:
       "Details are intentionally withheld to respect project confidentiality.",
-    backToProjects: "back to projects",
+    backToProjects: "Back to all projects",
     overview: "Overview",
     technologies: "Technologies",
     publicResources: "Public resources",
@@ -223,7 +223,7 @@ export const en = {
     evalDescription:
       "Compare two candidate responses with deterministic tests and reveal quality regressions before deployment.",
     openLab: "Open playground",
-    backToLabs: "back to all labs",
+    backToLabs: "Back to all labs",
     playground: {
       intro:
         "Enter a project inquiry in English or Khmer. A live model and a regex baseline both extract contact details, service, and urgency. A strict schema validator checks every reply, and output that fails is sent back to the model once with the exact issues to fix.",
@@ -689,6 +689,12 @@ export const en = {
     comment: "comment",
     comments: "comments",
   },
+  readingProgress: {
+    readingPosition: "Reading position",
+    introduction: "Introduction",
+    tileHint: "Click a tile to jump, or drag across the tiles to scroll.",
+    backToTop: "Back to top",
+  },
   blog: {
     formatNote: "60-second note",
     originallyOn: "Originally on",
@@ -715,7 +721,6 @@ export const en = {
     postSingular: "post",
     postPlural: "posts",
     onThisPage: "On this page",
-    backToTop: "Back to top",
     share: {
       heading: "Share this article",
       native: "Share",

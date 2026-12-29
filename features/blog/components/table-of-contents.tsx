@@ -133,7 +133,7 @@ export function TableOfContents({
 
   if (mobile) {
     return (
-      <details className="mb-10 rounded-lg border border-border/60 bg-card/40 px-4 py-3 lg:hidden">
+      <details className="mb-10 max-w-3xl rounded-lg border border-border/60 bg-card/40 px-4 py-3 2xl:hidden">
         <summary className="cursor-pointer select-none font-mono text-xs font-medium uppercase tracking-[0.16em] text-foreground">
           {label}
         </summary>
@@ -145,7 +145,7 @@ export function TableOfContents({
   }
 
   return (
-    <aside className="hidden lg:block">
+    <aside className="hidden 2xl:block 2xl:pr-10">
       <nav
         ref={navRef}
         aria-label={label}

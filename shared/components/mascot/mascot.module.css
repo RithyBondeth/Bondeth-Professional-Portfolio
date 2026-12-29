@@ -5,7 +5,7 @@
    behaviours compose instead of overwriting each other: the cursor gaze owns
    `.gaze`'s `transform`, the scroll glance owns its `translate`; the blink owns
    `.eyes`'s `scale`, the loading scan its `translate`; the scroll lean owns
-   `.lean`'s `rotate`, the mood hops `.bob`'s `translate`. */
+   `.projectRunner`'s `rotate`, the mood hops `.bob`'s `translate`. */
 
 .robot {
   display: block;
@@ -13,7 +13,11 @@
   image-rendering: pixelated;
 }
 
+/* Lean the whole layer instead of invalidating the SVG geometry per frame. */
 .projectRunner {
+  transform-origin: center bottom;
+  rotate: 0deg;
+  transition: rotate var(--motion-entrance) cubic-bezier(0.22, 1, 0.36, 1);
   display: block;
   pointer-events: none;
 }
@@ -341,12 +345,16 @@
   }
 }
 
-/* ── Scroll lean (set from JS as a unitless --lean, in degrees) ── */
+/* Hold small looping details during a scroll gesture. */
+.projectRunner
+  .robot[data-look]
+  :is(.antennaTip, .eyes, .armLeft, .armRight, .bob) {
+  animation-play-state: paused;
+}
+
 .lean {
   transform-box: view-box;
   transform-origin: 17px 38px;
-  rotate: calc(var(--lean, 0) * 1deg);
-  transition: rotate var(--motion-entrance) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bob {
@@ -402,7 +410,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .robot[data-float] .bob {
+  .robot[data-float] {
     animation: mascot-float 3.6s ease-in-out infinite;
   }
 
@@ -498,7 +506,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lean,
+  .projectRunner,
   .gaze {
     transition: none;
   }

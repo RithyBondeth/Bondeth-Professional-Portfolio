@@ -10,13 +10,11 @@ export default function ProjectLoading() {
     <main
       aria-busy="true"
       aria-label="Loading project"
-      className="flex-1 bg-background px-6 pb-16 sm:pb-24 pt-32 font-sans"
+      className="flex-1 bg-background pb-16 sm:pb-24 font-sans"
     >
       <MascotLoader label="Loading project" />
-      <div className="mx-auto max-w-5xl">
-        {/* Back link */}
-        <Skeleton className="mb-8 h-3 w-28" />
-
+      <Skeleton className="h-[clamp(25rem,36vw,33rem)] w-full rounded-none" />
+      <div className="mx-auto max-w-[67rem] px-6">
         {/* Header: text + preview image */}
         <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div>

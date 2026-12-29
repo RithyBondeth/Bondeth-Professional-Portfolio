@@ -1,0 +1,329 @@
+.tsb-root {
+  --tsb-bg: var(--background);
+  --tsb-fg: var(--foreground);
+  --tsb-tray: color-mix(in oklab, var(--tsb-fg) 9%, var(--tsb-bg));
+  --tsb-edge: color-mix(in oklab, var(--tsb-fg) 24%, var(--tsb-bg));
+  --tsb-tilt-x: 46deg;
+  --tsb-tilt-z: -12deg;
+  --tsb-rise: -22px;
+  position: fixed;
+  top: 50%;
+  right: 20px;
+  transform: translateY(-50%);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-ui);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tsb-root[hidden] {
+  display: none;
+}
+
+.tsb-stage {
+  display: grid;
+  place-items: center;
+  perspective: 1200px;
+  filter: blur(1.4px);
+  opacity: 0.72;
+  transition:
+    filter 0.4s ease,
+    opacity 0.4s ease;
+}
+.tsb-root[data-awake="true"] .tsb-stage {
+  filter: none;
+  opacity: 1;
+}
+
+.tsb-tray {
+  display: grid;
+  grid-template-columns: repeat(var(--tsb-cols, 3), var(--tsb-tile, 30px));
+  grid-auto-rows: var(--tsb-tile, 30px);
+  gap: var(--tsb-gap, 5px);
+  padding: var(--tsb-pad, 10px);
+  background: var(--tsb-tray);
+  border-radius: 10px;
+  transform: translateY(var(--tsb-rise)) rotateX(var(--tsb-tilt-x))
+    rotateZ(var(--tsb-tilt-z));
+  transform-style: preserve-3d;
+  box-shadow:
+    0 9px 0 var(--tsb-edge),
+    0 22px 30px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+.tsb-tray:focus-visible {
+  box-shadow:
+    0 9px 0 var(--tsb-edge),
+    0 0 0 3px var(--tsb-bg),
+    0 0 0 5px var(--tsb-fg);
+}
+.tsb-root[data-dragging="true"] .tsb-tray {
+  cursor: grabbing;
+}
+
+.tsb-tile {
+  --tsb-z: 7px;
+  --tsb-h: 4px;
+  --tsb-lift: 0px;
+  --tsb-t: color-mix(in oklab, var(--tsb-fg) 18%, var(--tsb-bg));
+  --tsb-s: color-mix(in oklab, var(--tsb-fg) 38%, var(--tsb-bg));
+  position: relative;
+  border-radius: 6px;
+  background: var(--tsb-t);
+  transform: translateZ(calc(var(--tsb-z) + var(--tsb-lift)));
+  box-shadow:
+    0 var(--tsb-h) 0 var(--tsb-s),
+    0 calc(var(--tsb-h) * 2 + 2px) 6px rgba(0, 0, 0, 0.2);
+  transition:
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.3s ease;
+}
+.tsb-tile[data-alt="true"] {
+  --tsb-t: color-mix(in oklab, var(--tsb-fg) 27%, var(--tsb-bg));
+  --tsb-s: color-mix(in oklab, var(--tsb-fg) 46%, var(--tsb-bg));
+}
+.tsb-tile[data-state="done"] {
+  --tsb-z: 2px;
+  --tsb-h: 1px;
+  --tsb-t: color-mix(in oklab, var(--tsb-fg) 68%, var(--tsb-bg));
+  --tsb-s: color-mix(in oklab, var(--tsb-fg) 82%, var(--tsb-bg));
+}
+.tsb-tile[data-state="done"][data-alt="true"] {
+  --tsb-t: color-mix(in oklab, var(--tsb-fg) 56%, var(--tsb-bg));
+  --tsb-s: color-mix(in oklab, var(--tsb-fg) 72%, var(--tsb-bg));
+}
+.tsb-tile[data-state="now"] {
+  --tsb-z: 16px;
+  --tsb-h: 8px;
+  --tsb-s: color-mix(in oklab, var(--primary) 76%, var(--foreground));
+  background: linear-gradient(
+    90deg,
+    var(--primary) var(--tsb-fill, 0%),
+    color-mix(in oklab, var(--primary) 72%, var(--tsb-bg)) var(--tsb-fill, 0%)
+  );
+}
+.tsb-tile[data-hot="true"] {
+  --tsb-lift: 10px;
+}
+
+.tsb-tile[data-start="true"]::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--tsb-fg) 52%, var(--tsb-bg));
+}
+.tsb-tile[data-state="done"][data-start="true"]::after {
+  background: color-mix(in oklab, var(--tsb-bg) 66%, var(--tsb-fg));
+}
+.tsb-tile[data-state="now"][data-start="true"]::after {
+  background: var(--tsb-bg);
+}
+
+.tsb-caption {
+  position: relative;
+  z-index: 1;
+  margin: 6px 0 0;
+  display: flex;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--tsb-fg) 58%, var(--tsb-bg));
+  opacity: 0.86;
+  transition: opacity 0.4s ease;
+}
+.tsb-root[data-awake="true"] .tsb-caption {
+  opacity: 1;
+}
+.tsb-caption-name {
+  color: var(--tsb-fg);
+}
+.tsb-caption-pct {
+  font-variant-numeric: tabular-nums;
+}
+
+.tsb-hint {
+  /* Absolute, not in flow: in flow it pushes the tray off the centre line, and
+     it only fades out, so the tray would sit high for the life of the page. */
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: 11rem;
+  margin: 0;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--tsb-fg) 7%, var(--tsb-bg));
+  color: var(--tsb-fg);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.4;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.1),
+    0 0 0 1px var(--tsb-edge);
+  transition: opacity 0.4s ease;
+}
+.tsb-hint[data-gone="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tsb-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 41;
+  display: flex;
+  gap: 0.5rem;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--foreground);
+  color: var(--background);
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.tsb-tip[data-on="true"] {
+  opacity: 1;
+}
+.tsb-tip-pct {
+  color: color-mix(in oklab, var(--background) 62%, var(--foreground));
+  font-variant-numeric: tabular-nums;
+}
+
+.tsb-root[data-compact="true"] {
+  --tsb-tilt-x: 48deg;
+  --tsb-tilt-z: -6deg;
+  --tsb-rise: -4px;
+  top: auto;
+  right: auto;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: calc(100vw - 24px);
+  padding: 8px 10px 4px;
+  gap: 0;
+  border-radius: 16px;
+  background: color-mix(in oklab, var(--tsb-bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+}
+.tsb-root[data-compact="true"] .tsb-tray {
+  border-radius: 8px;
+  box-shadow:
+    0 5px 0 var(--tsb-edge),
+    0 12px 18px rgba(0, 0, 0, 0.14);
+}
+.tsb-root[data-compact="true"] .tsb-tile {
+  border-radius: 4px;
+}
+.tsb-root[data-compact="true"] .tsb-tile[data-start="true"]::after {
+  top: 3px;
+  left: 3px;
+  width: 4px;
+  height: 4px;
+}
+[data-tsb-hide-scrollbar] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+[data-tsb-hide-scrollbar]::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tsb-stage,
+  .tsb-tile,
+  .tsb-caption,
+  .tsb-tip,
+  .tsb-hint {
+    transition: none;
+  }
+}
+
+.tsb-root:not([data-compact="true"]) {
+  width: 180px;
+}
+.tsb-root:not([data-ready]),
+.tsb-tip:not([data-on="true"]) {
+  visibility: hidden;
+}
+.tsb-caption {
+  max-width: 100%;
+}
+.tsb-caption-name,
+.tsb-tip > span:first-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tsb-caption-pct,
+.tsb-tip-pct {
+  flex: none;
+}
+.tsb-tip {
+  max-width: min(18rem, calc(100vw - 24px));
+}
+.tsb-root[data-compact="true"] .tsb-caption {
+  max-width: min(204px, calc(100vw - 140px));
+  margin-top: 2px;
+}
+.tsb-root[data-compact="true"] .tsb-hint {
+  display: none;
+}
+.tsb-root[data-compact="true"] .tsb-tray:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+/* Leave the final footer links reachable above the fixed dock. */
+@media (max-width: 1023px), (max-height: 620px) {
+  html[data-tsb-hide-scrollbar] body {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+  }
+  html[data-tsb-hide-scrollbar] {
+    scroll-padding-bottom: 8rem;
+  }
+}
+@media (max-height: 620px) {
+  .tsb-root[data-compact="true"] .tsb-caption {
+    display: none;
+  }
+}
+@media print {
+  .tsb-root,
+  .tsb-tip {
+    display: none;
+  }
+}
+
+/* Reserve the rail outside the work area. Keep wide layouts centered. */
+@media (min-width: 1024px) and (min-height: 621px) {
+  [data-tile-content="project"] {
+    margin-right: max(200px, 50% - 33.5rem);
+  }
+  [data-tile-content="lab"] {
+    margin-right: max(200px, 50% - 37.5rem);
+  }
+}
+@media (max-width: 1023px), (max-height: 620px) {
+  main:has([data-tile-content="lab"] :is(textarea, input, select):focus)
+    .tsb-root {
+    visibility: hidden;
+  }
+}

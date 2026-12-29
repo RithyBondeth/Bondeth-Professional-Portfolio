@@ -612,10 +612,8 @@ html[lang="km"] .rag-lab h4 {
 }
 
 /* ── Scroll-driven reveals (AnimateIn, StaggerIn, SplitReveal) ───────────────
-   Motion is scrubbed by the scroll position itself via CSS view timelines, so
-   it is perfectly smooth, reverses when scrolling back up, and costs no
-   JavaScript. Browsers without view timelines get RevealFallback's
-   IntersectionObserver version of the same states; reduced motion gets none.
+   RevealFallback triggers a short entrance once. Only the no-script fallback
+   uses view timelines, avoiding two competing animations on each card.
 
    Every reveal is one transform built from `--rv-*` inputs:
      --rv-x / --rv-y   travel             --rv-rx / --rv-ry  3D tilt
@@ -835,44 +833,47 @@ html[lang="km"] .rag-lab h4 {
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    /* The entrance spans the block's first ~40% of travel through the
+    @media (scripting: none) {
+      /* The entrance spans the block's first ~40% of travel through the
        viewport rather than a quick pop, so motion is felt across the scroll. */
-    .reveal-on-view,
-    .reveal-heading,
-    .stagger-on-view > * {
-      --rv-start: calc(
-        var(--rv-offset, 0%) + var(--rv-i, 0) * var(--rv-step, 4%)
-      );
-      animation-name: var(--rv-enter);
-      animation-fill-mode: both;
-      /* Scrubbed by scroll, so the curve maps to distance, not time. A strong
+      .reveal-on-view,
+      .reveal-heading,
+      .stagger-on-view > * {
+        --rv-start: calc(
+          var(--rv-offset, 0%) + var(--rv-i, 0) * var(--rv-step, 4%)
+        );
+        animation-name: var(--rv-enter);
+        animation-fill-mode: both;
+        /* Scrubbed by scroll, so the curve maps to distance, not time. A strong
          ease-out front-loads the change into the first few pixels at the
          bottom edge; ease-out-cubic spreads it across the scroll. */
-      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
-      animation-timeline: view();
-      animation-range: entry var(--rv-start) cover
-        calc(var(--rv-span, 28%) + var(--rv-start));
-    }
+        animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+        animation-timeline: view();
+        animation-range: entry var(--rv-start) cover
+          calc(var(--rv-span, 28%) + var(--rv-start));
+      }
 
-    /* Scroll story: on the homepage (main[data-scroll-story]) every block
+      /* Scroll story: on the homepage (main[data-scroll-story]) every block
        also recedes as it leaves through the top, so each one is in motion for
        its whole passage. Elsewhere — long-form blog posts above all — exits
        stay opt-in via `depart`, since fading text you are reading is hostile.
 
        Depart only runs once the block is on its way out and fills nothing
        outside that range, so the entrance's resting state shows in between. */
-    [data-scroll-story]
-      :is(.reveal-on-view, .reveal-heading):not([data-depart="off"]),
-    [data-scroll-story] .stagger-on-view:not([data-depart="off"]) > *,
-    .reveal-on-view[data-depart="on"],
-    .stagger-on-view[data-depart="on"] > * {
-      animation-name: var(--rv-enter), depart-on-view;
-      animation-fill-mode: both, none;
-      animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear;
-      animation-timeline: view(), view();
-      animation-range:
-        entry var(--rv-start) cover calc(var(--rv-span, 28%) + var(--rv-start)),
-        exit 20% exit 100%;
+      [data-scroll-story]
+        :is(.reveal-on-view, .reveal-heading):not([data-depart="off"]),
+      [data-scroll-story] .stagger-on-view:not([data-depart="off"]) > *,
+      .reveal-on-view[data-depart="on"],
+      .stagger-on-view[data-depart="on"] > * {
+        animation-name: var(--rv-enter), depart-on-view;
+        animation-fill-mode: both, none;
+        animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear;
+        animation-timeline: view(), view();
+        animation-range:
+          entry var(--rv-start) cover
+            calc(var(--rv-span, 28%) + var(--rv-start)),
+          exit 20% exit 100%;
+      }
     }
   }
 
@@ -880,11 +881,10 @@ html[lang="km"] .rag-lab h4 {
      reveal targets retain their hover transitions without a stagger delay. */
   html.reveal-js :is(.reveal-on-view, .reveal-heading, .stagger-on-view > *) {
     animation: none;
-    --reveal-delay: calc(min(var(--rv-i, 0), 5) * var(--motion-stagger));
+    --reveal-delay: calc(min(var(--rv-i, 0), 3) * 25ms);
     transition:
       opacity var(--motion-entrance) var(--motion-ease) var(--reveal-delay),
       transform var(--motion-entrance) var(--motion-ease) var(--reveal-delay),
-      filter var(--motion-entrance) var(--motion-ease) var(--reveal-delay),
       var(--card-hover-transition, color 0s);
   }
 
@@ -893,21 +893,19 @@ html[lang="km"] .rag-lab h4 {
       .is-revealed
     ) {
     opacity: 0;
-    filter: blur(var(--rv-blur));
-    transform: perspective(1100px) translate3d(var(--rv-x), var(--rv-y), 0)
-      rotateX(var(--rv-rx)) rotateY(var(--rv-ry)) rotate(var(--rv-r))
-      scale(var(--rv-s));
+    transform: translateY(10px);
   }
 
-  html.reveal-js .reveal-heading:not(.is-revealed) {
-    transform: translate3d(0, 0.55em, 0);
+  /* Particle headings already have their own scroll-linked entrance. */
+  html.reveal-js .reveal-heading:has([data-glyph]) {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* Keep the hero and selected work immediately below it laid out eagerly.
-   Skip distant sections until they approach the viewport; remembered sizes
-   keep anchor scrolling stable. */
-main > section:not(:first-of-type, #projects) {
+/* The homepage needs real section heights for anchors and scroll progress.
+   Its cards and images still reveal and load independently. */
+main:not([data-scroll-story]) > section:not(:first-of-type, #projects) {
   content-visibility: auto;
   contain-intrinsic-size: auto 820px;
 }
@@ -1124,15 +1122,19 @@ main > section:not(:first-of-type, #projects) {
   .ambient-blob[data-blob="4"] {
     animation: ambient-drift-d 52s ease-in-out infinite alternate;
   }
+}
 
-  /* Scroll-linked depth: the light swings as the page scrolls. (The glyph
-     field does its own parallax in glyph-field.tsx.) */
-  @supports (animation-timeline: scroll()) {
-    .ambient-aurora {
-      animation: ambient-aurora-scroll linear both;
-      animation-timeline: scroll(root);
-    }
-  }
+/* Hold decorative loops while the viewport moves. Keep interactive controls,
+   the technology marquee and the film independent of scroll state. */
+html[data-scrolling]
+  :is(
+    .ambient-blob,
+    .portrait-tech-track,
+    .hero-scroll,
+    svg[data-mood],
+    svg[data-mood] *
+  ) {
+  animation-play-state: paused !important;
 }
 
 @keyframes ambient-drift-a {
@@ -1186,17 +1188,6 @@ main > section:not(:first-of-type, #projects) {
   }
   100% {
     transform: translate3d(10vw, -10vh, 0) scale(1);
-  }
-}
-
-@keyframes ambient-aurora-scroll {
-  from {
-    rotate: 0deg;
-    translate: 0 0;
-  }
-  to {
-    rotate: 14deg;
-    translate: 0 -8vh;
   }
 }
 
@@ -2438,5 +2429,4 @@ main[data-scroll-story]
     #contact
   ) {
   padding-block: clamp(2.5rem, 5vw, 4.5rem);
-  contain-intrinsic-block-size: auto 34rem;
 }
