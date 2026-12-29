@@ -53,29 +53,37 @@ export function ProjectMedia({
     : project.image;
 
   if (preview && project.visibility !== "confidential") {
-    return (
-      <>
-        {detail ? (
+    if (detail) {
+      return (
+        <>
           <ProjectScreenshot
             src={preview}
             alt={project.title}
             eager
             sizes="(min-width: 1024px) 460px, 90vw"
           />
-        ) : (
-          <Image
-            src={
-              hasHero ? preview : (dimensions[preview]?.thumbnail ?? preview)
-            }
-            alt=""
-            fill
-            loading={eager ? "eager" : "lazy"}
-            unoptimized={!hasHero}
-            sizes="(min-width: 1200px) 560px, (min-width: 768px) 46vw, 90vw"
-            className="object-cover"
-            data-card-media=""
+          <ProjectPreviewViewer
+            src={preview}
+            title={project.title}
+            openLabel={openLabel}
+            closeLabel={closeLabel}
           />
-        )}
+        </>
+      );
+    }
+    return (
+      <>
+        <Image
+          src={hasHero ? preview : (dimensions[preview]?.thumbnail ?? preview)}
+          alt=""
+          fill
+          loading={eager ? "eager" : "lazy"}
+          unoptimized={!hasHero}
+          sizes="(min-width: 1200px) 560px, (min-width: 768px) 46vw, 90vw"
+          className="object-cover"
+          data-card-media=""
+        />
+
         {(hasHero || project.previewType === "landing") && (
           <ProjectPreviewViewer
             src={preview}

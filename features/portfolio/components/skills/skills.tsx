@@ -5,7 +5,6 @@ import {
   MarqueeRegion,
   MarqueeTrack,
 } from "@/shared/components/motion/marquee-track";
-import { MarqueeToggle } from "./marquee-toggle";
 import "./skills.css";
 import { SectionHeading } from "@/features/portfolio/components/section-heading";
 import { SkillBadge } from "@/features/portfolio/components/skills/skill-badge";
@@ -38,7 +37,6 @@ export default function LandingSkills({ lang }: { lang: Locale }) {
             strokeWidth={1}
             className="absolute -bottom-3 -left-3 hidden md:block"
           />
-          <MarqueeToggle lang={lang} />
           <MarqueeRegion draggable>
             {[0, 1, 2].map((row) => {
               const logos = skills

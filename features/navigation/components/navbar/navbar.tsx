@@ -119,6 +119,7 @@ function LanguageSwitcher(props: { lang: Locale; label: string }) {
   return (
     <Link
       href={switchedPath(next)}
+      prefetch={false}
       onClick={() => handleSwitch(next)}
       aria-label={label}
       title={label}
@@ -205,8 +206,12 @@ export default function Navbar(props: { lang: Locale }) {
       );
     });
 
+    // Cache document positions. Recalculate when a section changes size
+    // (including deferred images and content-visibility), not on every scroll.
+    let positions: { id: string; top: number }[] = [];
+    let dirty = true;
+    let reduced = isMotionReduced();
     let frame = 0;
-
     const update = () => {
       frame = 0;
       const y = window.scrollY;
@@ -215,7 +220,7 @@ export default function Navbar(props: { lang: Locale }) {
       // Hide the bar while scrolling down through the page, bring it back the
       // moment the user scrolls up — classic focus-on-content pattern.
       // Reduced motion keeps the bar permanently visible.
-      if (isMotionReduced()) {
+      if (reduced) {
         hiddenRef.current = false;
         setNavHidden(false);
       } else {
@@ -242,15 +247,20 @@ export default function Navbar(props: { lang: Locale }) {
       if (activePage) {
         current = navKeyFromHref(activePage.href);
       } else {
-        let closest = -Infinity;
-        for (const id of sectionIds) {
-          const el = document.getElementById(id);
-          if (!el) continue;
-          const top = el.getBoundingClientRect().top;
-          if (top <= threshold && top > closest) {
-            closest = top;
-            current = id;
-          }
+        if (dirty) {
+          positions = sectionIds
+            .flatMap((id) => {
+              const section = document.getElementById(id);
+              return section
+                ? [{ id, top: section.getBoundingClientRect().top + y }]
+                : [];
+            })
+            .sort((a, b) => a.top - b.top);
+          dirty = false;
+        }
+        for (const section of positions) {
+          if (section.top > y + threshold) break;
+          current = section.id;
         }
       }
       setActiveSection(current);
@@ -262,9 +272,23 @@ export default function Navbar(props: { lang: Locale }) {
 
     window.addEventListener("scroll", onScroll, { passive: true });
     update();
-    const unsubscribe = subscribeToMotionPreference(onScroll);
+    const measure = () => {
+      dirty = true;
+      onScroll();
+    };
+    const observer = new ResizeObserver(measure);
+    if (!activePage) {
+      document
+        .querySelectorAll("main, main > section")
+        .forEach((el) => observer.observe(el));
+    }
+    const unsubscribe = subscribeToMotionPreference(() => {
+      reduced = isMotionReduced();
+      measure();
+    });
     return () => {
       unsubscribe();
+      observer.disconnect();
       window.removeEventListener("scroll", onScroll);
       if (frame) cancelAnimationFrame(frame);
     };
@@ -343,6 +367,7 @@ export default function Navbar(props: { lang: Locale }) {
         {/* Brand Section */}
         <Link
           href={`/${lang}`}
+          prefetch={false}
           aria-label={siteConfig.name}
           className="flex items-center hover:opacity-80 transition-opacity"
         >
@@ -398,6 +423,7 @@ export default function Navbar(props: { lang: Locale }) {
                   <li key={href}>
                     <Link
                       href={localizeHref(href, lang)}
+                      prefetch={href.startsWith("/#") ? false : null}
                       aria-current={isActive ? "location" : undefined}
                       onClick={(e) => {
                         handleNavClick(e, href);
@@ -423,6 +449,7 @@ export default function Navbar(props: { lang: Locale }) {
               <li key={href}>
                 <Link
                   href={localizeHref(href, lang)}
+                  prefetch={href.startsWith("/#") ? false : null}
                   data-nav-id={id}
                   aria-current={isActive ? "location" : undefined}
                   onClick={(e) => handleNavClick(e, href)}
@@ -527,6 +554,7 @@ export default function Navbar(props: { lang: Locale }) {
                 <Link
                   key={id}
                   href={localizeHref("/#" + id, lang)}
+                  prefetch={false}
                   onClick={(e) => {
                     handleNavClick(e, "/#" + id);
                     setMenuOpen(false);
@@ -570,6 +598,7 @@ export default function Navbar(props: { lang: Locale }) {
                   <li key={href}>
                     <Link
                       href={localizeHref(href, lang)}
+                      prefetch={href.startsWith("/#") ? false : null}
                       aria-current={isActive ? "location" : undefined}
                       onClick={(e) => {
                         handleNavClick(e, href);

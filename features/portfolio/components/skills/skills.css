@@ -61,10 +61,7 @@
   color: var(--brand-dark);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .technology-frame:has([data-paused="true"]) .marquee-track {
-    animation: none !important;
-  }
-  .technology-frame:not(:has([data-paused="true"])) {
+  .technology-frame {
     & .marquee-track {
       max-width: none;
     }

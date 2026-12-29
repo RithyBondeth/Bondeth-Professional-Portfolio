@@ -34,6 +34,7 @@ export function BlogCover({
   return (
     <div
       {...rest}
+      data-cover-preview=""
       className={cn(
         "relative overflow-hidden rounded-2xl border border-border bg-secondary/60",
         className,
@@ -46,7 +47,7 @@ export function BlogCover({
           fill
           priority={priority}
           unoptimized={isSvg}
-          sizes="(max-width: 640px) 100vw, 640px"
+          sizes={priority ? "100vw" : "(max-width: 640px) 100vw, 640px"}
           className="object-cover"
         />
       ) : (

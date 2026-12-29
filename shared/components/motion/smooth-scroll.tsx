@@ -30,6 +30,38 @@ export function scrollToSection(id: string, animate = true) {
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
+  // One passive signal for decorative effects. No React renders are needed while scrolling.
+  useEffect(() => {
+    const root = document.documentElement;
+    let previousY = window.scrollY;
+    let previousTime = performance.now();
+    let timer = 0;
+    const finish = () => {
+      timer = 0;
+      delete root.dataset.scrolling;
+    };
+    const scroll = () => {
+      const now = performance.now();
+      const y = window.scrollY;
+      const dt = Math.min(40, Math.max(8, now - previousTime));
+      const fast = Math.abs(y - previousY) > dt * 1.25;
+      previousTime = now;
+      previousY = y;
+      // Keep the lighter treatment until momentum has fully settled.
+      if (!timer) root.dataset.scrolling = fast ? "fast" : "";
+      else if (fast && root.dataset.scrolling !== "fast")
+        root.dataset.scrolling = "fast";
+      window.clearTimeout(timer);
+      timer = window.setTimeout(finish, 150);
+    };
+    window.addEventListener("scroll", scroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", scroll);
+      window.clearTimeout(timer);
+      finish();
+    };
+  }, []);
+
   // Cross-route hash links can resolve before the destination section mounts.
   // Retry for a few frames; normal refresh restoration remains browser-owned.
   useEffect(() => {

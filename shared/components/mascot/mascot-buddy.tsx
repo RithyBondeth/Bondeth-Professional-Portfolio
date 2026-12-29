@@ -181,6 +181,8 @@ export function MascotBuddy({
     if (reduceMotion) return;
 
     let frame = 0;
+    const runner = el.querySelector<HTMLElement>(`.${styles.projectRunner}`);
+    if (!runner) return;
     let settle = 0;
     let lastY = window.scrollY;
     let lastTime = performance.now();
@@ -194,13 +196,14 @@ export function MascotBuddy({
       lastY = y;
       lastTime = now;
 
-      const svg = el.querySelector("svg");
-      if (!reduceMotion) {
-        const lean = Math.max(-10, Math.min(10, velocity * 4));
-        el.style.setProperty("--lean", lean.toFixed(1));
-      }
-      if (Math.abs(velocity) > 0.05) {
-        svg?.setAttribute("data-look", velocity > 0 ? "down" : "up");
+      const svg = runner.querySelector("svg");
+
+      if (svg && Math.abs(velocity) > 0.05) {
+        const look = velocity > 0 ? "down" : "up";
+        if (svg.dataset.look !== look) {
+          svg.dataset.look = look;
+          runner.style.rotate = velocity > 0 ? "6deg" : "-6deg";
+        }
       }
       if (
         Math.abs(velocity) > FLING_SPEED &&
@@ -212,7 +215,7 @@ export function MascotBuddy({
 
       window.clearTimeout(settle);
       settle = window.setTimeout(() => {
-        el.style.setProperty("--lean", "0");
+        runner.style.removeProperty("rotate");
         el.querySelector("svg")?.removeAttribute("data-look");
       }, 200);
     };
@@ -226,7 +229,7 @@ export function MascotBuddy({
       window.removeEventListener("scroll", onScroll);
       window.clearTimeout(settle);
       if (frame) cancelAnimationFrame(frame);
-      el.style.setProperty("--lean", "0");
+      runner.style.removeProperty("rotate");
       el.querySelector("svg")?.removeAttribute("data-look");
     };
   }, [flash, text.whee, reduceMotion]);

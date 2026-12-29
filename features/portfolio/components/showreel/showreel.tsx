@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { SectionHeading } from "@/features/portfolio/components/section-heading";
 import Link from "next/link";
-import { ArrowUpRight, Pause, Play, X } from "lucide-react";
+import { ArrowUpRight, Play, X } from "lucide-react";
 import poster from "@/public/thumbnails/bondeth-studio.webp";
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 import type { Locale } from "@/shared/i18n";
@@ -24,7 +24,6 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
   const teaserRef = useRef<HTMLVideoElement>(null);
   const filmRef = useRef<HTMLVideoElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [previewPaused, setPreviewPaused] = useState(false);
   const [visible, setVisible] = useState(false);
   const [filmOpen, setFilmOpen] = useState(false);
 
@@ -48,7 +47,7 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
     const teaser = teaserRef.current;
     if (!teaser) return;
     const syncPlayback = () => {
-      if (document.hidden || filmOpen || previewPaused) {
+      if (document.hidden || filmOpen) {
         teaser.pause();
       } else {
         void teaser.play().catch(() => {
@@ -62,7 +61,7 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
       document.removeEventListener("visibilitychange", syncPlayback);
       teaser.pause();
     };
-  }, [previewEnabled, filmOpen, previewPaused]);
+  }, [previewEnabled, filmOpen]);
 
   const openFilm = () => {
     const dialog = dialogRef.current;
@@ -129,7 +128,6 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
                 loop
                 playsInline
                 preload="none"
-                poster={poster.src}
                 src="/videos/bondeth-studio-preview.mp4"
                 aria-hidden="true"
                 className="absolute inset-0 size-full object-cover"
@@ -158,28 +156,6 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
                 </span>
               </span>
             </button>
-            {previewEnabled && (
-              <button
-                type="button"
-                className="absolute bottom-3 right-3 grid size-11 place-items-center rounded-full border border-white/35 bg-black/70 text-white hover:bg-black sm:bottom-5 sm:right-5"
-                onClick={() => setPreviewPaused((value) => !value)}
-                aria-label={
-                  previewPaused
-                    ? khmer
-                      ? "បន្តវីដេអូខ្លី"
-                      : "Resume preview"
-                    : khmer
-                      ? "ផ្អាកវីដេអូខ្លី"
-                      : "Pause preview"
-                }
-              >
-                {previewPaused ? (
-                  <Play size={17} aria-hidden />
-                ) : (
-                  <Pause size={17} aria-hidden />
-                )}
-              </button>
-            )}
           </div>
         </div>
         <nav
@@ -239,7 +215,7 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
           preload="none"
           width={1920}
           height={1080}
-          poster={poster.src}
+          poster={filmOpen ? poster.src : undefined}
           aria-label={
             khmer
               ? "វីដេអូស្នាដៃរបស់ស្ទូឌីយោ Bondeth"

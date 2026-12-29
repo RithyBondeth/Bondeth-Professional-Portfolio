@@ -435,7 +435,10 @@ export function RidgelineDitherFooter({ lang }: { lang: "en" | "km" }) {
       raf = 0;
       if (!visible) return;
       const interval = 1000 / (pointerMedia.matches ? 24 : 12);
-      if (now - lastDraw >= interval) {
+      if (
+        now - lastDraw >= interval &&
+        !document.documentElement.hasAttribute("data-scrolling")
+      ) {
         draw(now);
         lastDraw = now;
       }

@@ -8,6 +8,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { gsap } from "@/shared/lib/motion/gsap";
 import { Flip } from "@/shared/lib/motion/gsap-flip";
+import { CoverLink } from "@/shared/components/covers/cover-transition";
 import { BlogCover } from "@/features/blog/components/blog-cover";
 import type {
   BlogListPost,
@@ -288,7 +289,7 @@ export function BlogExplorer({
                   `h-full` + `flex-col` + `flex-1` on the body make every card
                   in a row end at the same baseline regardless of title length,
                   which the old auto-height cards did not. */}
-              <Link
+              <CoverLink
                 href={`/${lang}/blog/${post.slug}`}
                 className="card-interactive flex h-full flex-col overflow-hidden rounded-lg border border-border/60 bg-card"
               >
@@ -341,7 +342,7 @@ export function BlogExplorer({
                     )}
                   </div>
                 </div>
-              </Link>
+              </CoverLink>
             </article>
           ))}
         </div>

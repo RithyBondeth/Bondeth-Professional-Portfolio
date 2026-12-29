@@ -81,7 +81,7 @@ export function animateGlyphs(root: HTMLElement) {
   let words: GlyphWord[][] = [];
   let padding = 0;
   let upperEdge = false;
-  let retreating = false;
+
   let target = 0;
   let positionDirty = true;
   // On resume, keep the settled role on screen until its next handoff.
@@ -118,7 +118,7 @@ export function animateGlyphs(root: HTMLElement) {
     width = rect.width;
     height = rect.height;
     if (!width || !height) return;
-    const scale = Math.min(devicePixelRatio, 2);
+    const scale = Math.min(devicePixelRatio, scrollLinked ? 1.25 : 2);
     // Allow the outer arcs to spill past the text without moving its line box.
     padding = Math.min(34, height * 0.56);
     canvas.style.top = -padding + "px";
@@ -172,7 +172,10 @@ export function animateGlyphs(root: HTMLElement) {
   }
   function stream(word: GlyphWord, progress: number, reverse: boolean) {
     if (progress < 0 || progress > 1.47) return;
-    for (const { x, y, seed, offset, bend } of word.grains) {
+    // Thin only the in-flight effect. Cursor scatter keeps the full letter mask.
+    const stride = scrollLinked ? 3 : 1;
+    for (let i = 0; i < word.grains.length; i += stride) {
+      const { x, y, seed, offset, bend } = word.grains[i];
       const age = progress - seed * 0.27;
       if (age < 0 || age > 1.2) continue;
       const q = smooth(age);
@@ -212,12 +215,8 @@ export function animateGlyphs(root: HTMLElement) {
         ctx.fillRect(px - size / 2, py - size / 2, size, size);
       }
       // Trace along the tangent to make the fastest part of the arc legible.
-      if (u > 0.08 && u < 0.92 && seed > 0.54) {
-        const trail =
-          (reverse || retreating ? 1 : -1) *
-          u *
-          a *
-          (scrollLinked ? 0.38 : 0.24);
+      if (!scrollLinked && u > 0.08 && u < 0.92 && seed > 0.54) {
+        const trail = (reverse ? 1 : -1) * u * a * 0.24;
         ctx.globalAlpha = alpha * 0.38;
         ctx.beginPath();
         ctx.moveTo(px, py);
@@ -233,6 +232,7 @@ export function animateGlyphs(root: HTMLElement) {
     const style = word.node.style;
     if (style.opacity === String(amount)) return;
     style.opacity = String(amount);
+    if (scrollLinked) return;
     style.filter =
       amount > 0 && amount < 1
         ? `blur(${(1 - amount) * (rotating ? 7 : 3)}px)`
@@ -263,7 +263,7 @@ export function animateGlyphs(root: HTMLElement) {
     positionDirty = true;
     schedule();
   }
-  function followScroll(dt: number) {
+  function followScroll(dt: number, fast: boolean) {
     if (positionDirty) {
       const rect = root.getBoundingClientRect();
       const distance = Math.min(rect.bottom, innerHeight - rect.top);
@@ -285,7 +285,13 @@ export function animateGlyphs(root: HTMLElement) {
       elapsed = target;
       return;
     }
-    retreating = delta < 0;
+
+    // A fling can cross a full section in the time a normal burst takes.
+    if (fast) {
+      elapsed +=
+        Math.sign(delta) * Math.min(Math.abs(delta), dt * duration * 8);
+      return;
+    }
     const speed = root.hasAttribute("data-ready") ? 2.6 : 1.25;
     elapsed += Math.min(dt * speed, delta * (1 - Math.exp(-dt / 0.034)));
   }
@@ -294,10 +300,11 @@ export function animateGlyphs(root: HTMLElement) {
     if (!width || !height) return;
     const dt = last ? Math.min(64, now - last) / 1000 : 1 / 60;
     last = now;
+    const fast = document.documentElement.dataset.scrolling === "fast";
     const hadCursor = cursor.active;
     cursor.update(dt);
     if (scrollLinked) {
-      followScroll(dt);
+      followScroll(dt, fast);
       if (!canvas.width) {
         if (elapsed === duration && !hadCursor) {
           last = 0;
@@ -313,22 +320,23 @@ export function animateGlyphs(root: HTMLElement) {
     const lead = transitioning ? 0.54 : heading ? 0.09 : name ? 0.15 : 0.21;
     const lastLaunch = lead + stagger * (incoming.length - 1);
     ctx.clearRect(0, -padding, width, height + 2 * padding);
-    ctx.fillStyle = ctx.strokeStyle = getComputedStyle(root).color;
+    if (!fast || hadCursor)
+      ctx.fillStyle = ctx.strokeStyle = getComputedStyle(root).color;
     if (!finished) {
       const rise = smooth(t / (transitioning ? 0.58 : heading ? 0.19 : 0.37));
-      mound(t, rise * (1 - smooth((t - lastLaunch) / 0.45)));
+      if (!fast) mound(t, rise * (1 - smooth((t - lastLaunch) / 0.45)));
       if (transitioning) {
         const old = 1 - current;
         words[old].forEach((word, i) => {
           const age = t - i * 0.045;
           show(word, 1 - smooth(age / 0.34));
-          stream(word, age / 0.51, true);
+          if (!fast) stream(word, age / 0.51, true);
         });
         if (t > 0.9) phrases[old].style.visibility = "hidden";
       }
       incoming.forEach((word, i) => {
         const age = t - lead - i * stagger;
-        stream(word, age / flight, false);
+        if (!fast) stream(word, age / flight, false);
         const resolve = rotating ? 0.42 : heading ? 0.23 : 0.29;
         show(word, smooth((age - flight * 0.78) / resolve));
       });
@@ -346,6 +354,8 @@ export function animateGlyphs(root: HTMLElement) {
     }
     if (scrollLinked && elapsed === target) {
       if (!cursor.active && elapsed === duration) releaseCanvas();
+      // Restore the suspended particles if a fling lands midway through a title.
+      if (fast && target > 0 && target < duration) wake();
     } else schedule();
     if (cursor.moving) wake();
     if (!frame) last = 0;

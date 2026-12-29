@@ -6,8 +6,7 @@ import { GlyphField } from "@/shared/components/background/glyph-field";
  * the viewport. Back to front:
  *
  * 1. Aurora — large soft radial lights in the brand's warm palette with a cool
- *    counterpoint, drifting on 46–64s loops and swinging slightly as the page
- *    scrolls. Radial gradients are soft by construction, so nothing needs a
+ *    counterpoint, drifting on 46–64s loops while the page is still. Radial gradients are soft by construction, so nothing needs a
  *    `filter: blur()` (which would re-rasterise every frame).
  * 2. Pointer glow — a warm light that eases after the cursor.
  * 3. Glyph field — folded ASCII ribbons with coral contour highlights and
