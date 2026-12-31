@@ -1,5 +1,11 @@
 export const ragExperienceCopy = {
   en: {
+    hybrid: "Hybrid",
+    keyword: "Keywords",
+    similarity: "Concept similarity",
+    hybridFormula:
+      "Higher of keyword score and 45% keywords + 55% cosine similarity, with a 5-point same-language bonus for concept matches. Maximum 99%.",
+
     eyebrow: "Engineering, in the open",
     heading: "Retrieval, with the decisions exposed.",
     intro:
@@ -22,14 +28,14 @@ export const ragExperienceCopy = {
     matched: "sources matched",
     comparison: "Compared with baseline",
     baseline:
-      "Baseline: up to 3 matching sources, no score cutoff, 1,200 characters.",
+      "Keyword baseline: up to 3 matching sources, no score cutoff, 1,200 characters.",
     difference: "sources removed",
     unchanged: "Same sources as baseline",
     newSources: "sources added",
     inspect: "Inspect a source",
     corpus: "Seven public chunks · one topic per chunk · English + Khmer",
     score: "Match score",
-    scoreNote: "A keyword score, not a probability of correctness.",
+    scoreNote: "Scores measure retrieval relevance.",
     formula: "80% term coverage + 5% per occurrence (up to 4), capped at 99%.",
     sourceSize: "Source + citation size",
     coverage: "Query terms matched",
@@ -54,11 +60,11 @@ export const ragExperienceCopy = {
       "Each chunk covers one topic. Whole chunks preserve source meaning; budget packing skips an oversized chunk instead of cutting a sentence.",
     lexical: "An honest retrieval baseline",
     lexicalText:
-      "Exact word matches make scoring inspectable and avoid matches such as “AI” inside “calling”. They miss synonyms and cross-language meaning. For production, I would evaluate hybrid retrieval against a labeled query set.",
+      "Exact word matches make scoring inspectable and avoid matches such as “AI” inside “calling”. They miss synonyms and cross-language meaning. Hybrid mode adds a small bilingual topic vocabulary.",
     budgetTitle: "A deliberate evidence budget",
     budgetText:
       "A lower cutoff improves recall but admits weaker matches. A small budget keeps context focused but can omit useful evidence. The live trace exposes both tradeoffs.",
-    note: "These seven excerpts are curated for this demo. This is not semantic search, a measured accuracy benchmark, or a live LLM call.",
+    note: "Eight hand-built topic dimensions connect English and Khmer terms. Unrecognized topics rely on exact words.",
     selected: "In context",
     noMatch: "No term match",
     below: "Below cutoff",
@@ -75,6 +81,12 @@ export const ragExperienceCopy = {
     copyFailed: "Select the context text to copy it manually.",
   },
   km: {
+    hybrid: "ស្វែងរកចម្រុះ",
+    keyword: "ពាក្យគន្លឹះ",
+    similarity: "ភាពស្រដៀងនៃគំនិត",
+    hybridFormula:
+      "យកពិន្ទុខ្ពស់ជាងរវាងពាក្យគន្លឹះ និង ៤៥% ពាក្យគន្លឹះ + ៥៥% ភាពស្រដៀង cosine បូក ៥ ពិន្ទុបើគំនិតត្រូវគ្នានិងភាសាដូចគ្នា។ អតិបរមា ៩៩%។",
+
     eyebrow: "ការសម្រេចចិត្តវិស្វកម្មដែលអាចមើលឃើញ",
     heading: "ការស្វែងរកដែលអាចពិនិត្យបាន",
     intro:
@@ -97,14 +109,14 @@ export const ragExperienceCopy = {
     matched: "ប្រភពដែលត្រូវគ្នា",
     comparison: "ប្រៀបធៀបនឹង baseline",
     baseline:
-      "Baseline៖ ប្រភពត្រូវគ្នារហូតដល់ ៣ គ្មានកម្រិតពិន្ទុ និង ១២០០ តួអក្សរ។",
+      "Baseline ពាក្យគន្លឹះ៖ ប្រភពត្រូវគ្នារហូតដល់ ៣ គ្មានកម្រិតពិន្ទុ និង ១២០០ តួអក្សរ។",
     difference: "ប្រភពត្រូវបានដកចេញ",
     unchanged: "ប្រភពដូច baseline",
     newSources: "ប្រភពបន្ថែម",
     inspect: "ពិនិត្យប្រភព",
     corpus: "៧ chunk សាធារណៈ · មួយប្រធានបទក្នុងមួយ chunk · អង់គ្លេស + ខ្មែរ",
     score: "ពិន្ទុផ្គូផ្គង",
-    scoreNote: "ជាពិន្ទុពាក្យគន្លឹះ មិនមែនប្រូបាប៊ីលីតេនៃភាពត្រឹមត្រូវទេ។",
+    scoreNote: "ពិន្ទុវាស់ភាពពាក់ព័ន្ធនៃប្រភព។",
     formula:
       "៨០% នៃការគ្របដណ្តប់ពាក្យ + ៥% ក្នុងមួយដងដែលត្រូវគ្នា (រហូតដល់ ៤) កំណត់ត្រឹម ៩៩%។",
     sourceSize: "ទំហំប្រភព និង citation",
@@ -129,11 +141,11 @@ export const ragExperienceCopy = {
       "Chunk នីមួយៗមានមួយប្រធានបទ។ ការរក្សា chunk ទាំងមូលការពារអត្ថន័យប្រភព ហើយរំលង chunk ដែលធំពេក ជំនួសការកាត់ប្រយោគ។",
     lexical: "Baseline ដែលអាចពន្យល់បាន",
     lexicalText:
-      "ការផ្គូផ្គងពាក្យពេញធ្វើឱ្យពិន្ទុអាចពិនិត្យបាន និងមិនរាប់ “AI” ក្នុង “calling”។ វាមិនយល់ពាក្យមានន័យដូចគ្នា ឬអត្ថន័យឆ្លងភាសាទេ។ សម្រាប់ប្រព័ន្ធពិត ខ្ញុំនឹងវាយតម្លៃ hybrid retrieval ជាមួយសំណួរដែលមានស្លាកចម្លើយ។",
+      "ការផ្គូផ្គងពាក្យពេញធ្វើឱ្យពិន្ទុអាចពិនិត្យបាន និងមិនរាប់ “AI” ក្នុង “calling”។ វាមិនយល់ពាក្យមានន័យដូចគ្នា ឬអត្ថន័យឆ្លងភាសាទេ។ ការស្វែងរកចម្រុះបន្ថែមវាក្យសព្ទប្រធានបទពីរភាសា។",
     budgetTitle: "កម្រិតភស្តុតាងដែលមានគោលបំណង",
     budgetText:
       "កម្រិតពិន្ទុទាបអាចរកឃើញប្រភពច្រើន តែមានការផ្គូផ្គងខ្សោយ។ កម្រិត context តូចរក្សាការផ្តោត តែអាចបាត់ភស្តុតាងមានប្រយោជន៍។ Trace បង្ហាញផលប៉ះពាល់ទាំងពីរ។",
-    note: "អត្ថបទទាំង ៧ ត្រូវបានជ្រើសសម្រាប់ demo។ នេះមិនមែន semantic search ការវាស់ភាពត្រឹមត្រូវ ឬការហៅ LLM ទេ។",
+    note: "ប្រធានបទចំនួន ៨ ដែលបានកំណត់ជាមុនភ្ជាប់ពាក្យខ្មែរ និងអង់គ្លេស។ ប្រធានបទផ្សេងទៀតប្រើការផ្គូផ្គងពាក្យដូចគ្នា។",
     selected: "ក្នុង context",
     noMatch: "គ្មានពាក្យត្រូវគ្នា",
     below: "ក្រោមកម្រិតពិន្ទុ",

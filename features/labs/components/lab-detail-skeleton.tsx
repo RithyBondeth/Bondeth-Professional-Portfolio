@@ -1,12 +1,7 @@
 import { MascotLoader } from "@/shared/components/mascot/mascot-loader";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 
-/**
- * Shared loading UI for the individual lab pages (structured-output,
- * rag-retrieval, llm-evals). They all share the same shell — back link,
- * badge row, title, intro, the interactive panel, then a three-up steps
- * grid — so the three `loading.tsx` files render this one skeleton.
- */
+/** Shared loading state for individual labs. */
 export function LabDetailSkeleton({ label }: { label: string }) {
   return (
     <main

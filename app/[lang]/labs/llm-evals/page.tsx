@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { hasProvider } from "@/shared/server/ai/gateway";
 import { DetailProgress } from "@/shared/components/reading/detail-progress";
 import { LabCover } from "@/features/labs/components/lab-cover";
 import type { Metadata } from "next";
@@ -33,6 +35,7 @@ export async function generateMetadata({
 }
 
 export default async function LlmEvalsPage({ params }: LlmEvalsPageProps) {
+  await connection();
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const { labs } = getDictionary(lang);
@@ -59,7 +62,11 @@ export default async function LlmEvalsPage({ params }: LlmEvalsPageProps) {
         </AnimateIn>
 
         <AnimateIn from="up" delay={0.08} className="mt-10">
-          <LlmEvalLab labels={labs.evals} />
+          <LlmEvalLab
+            lang={lang}
+            liveAvailable={hasProvider()}
+            labels={labs.evals}
+          />
         </AnimateIn>
 
         <AnimateIn from="up" delay={0.12}>

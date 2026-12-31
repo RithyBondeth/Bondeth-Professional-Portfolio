@@ -75,6 +75,7 @@ const eslintConfig = defineConfig([
   // every directory to skip has to be listed here explicitly.
   globalIgnores([
     // Default ignores of eslint-config-next:
+    "public/lab-runtime/**",
     ".next/**",
     "out/**",
     "build/**",

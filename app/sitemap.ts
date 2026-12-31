@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/features/blog/server";
 import { projects, siteConfig } from "@/features/portfolio/data/portfolio";
-import { locales } from "@/shared/i18n";
+import { getLabDefinitions } from "@/features/labs/domain/catalog";
+import { getDictionary, locales } from "@/shared/i18n";
 
 function languageAlternates(path: string): Record<string, string> {
   return Object.fromEntries(
@@ -74,42 +75,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
     );
 
-    entries.push(
-      {
-        url: `${siteConfig.url}/${locale}/labs`,
+    const labs = Object.values(getLabDefinitions(getDictionary(locale).labs));
+    for (const path of ["/labs", ...labs.map((lab) => lab.path)]) {
+      entries.push({
+        url: `${siteConfig.url}/${locale}${path}`,
         lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.7,
-        alternates: { languages: languageAlternates("/labs") },
-      },
-      {
-        url: `${siteConfig.url}/${locale}/labs/structured-output`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.7,
-        alternates: {
-          languages: languageAlternates("/labs/structured-output"),
-        },
-      },
-      {
-        url: `${siteConfig.url}/${locale}/labs/rag-retrieval`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.7,
-        alternates: {
-          languages: languageAlternates("/labs/rag-retrieval"),
-        },
-      },
-      {
-        url: `${siteConfig.url}/${locale}/labs/llm-evals`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.7,
-        alternates: {
-          languages: languageAlternates("/labs/llm-evals"),
-        },
-      },
-    );
+        alternates: { languages: languageAlternates(path) },
+      });
+    }
 
     entries.push(
       ...projects

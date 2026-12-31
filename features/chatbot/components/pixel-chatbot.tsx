@@ -98,7 +98,7 @@ const copy = {
     stopTour: "Exit tour",
     step: "Stop",
     of: "of",
-    note: "AI CAN MAKE MISTAKES · DO NOT SHARE SENSITIVE INFORMATION",
+    note: "OPENAI / DEEPSEEK · AI CAN ERR · AVOID PRIVATE DATA",
     privacy: "PRIVACY",
   },
   km: {
@@ -131,7 +131,7 @@ const copy = {
     stopTour: "ចាកចេញពីការណែនាំ",
     step: "ជំហាន",
     of: "នៃ",
-    note: "AI អាចឆ្លើយខុស · សូមកុំចែករំលែកព័ត៌មានរសើប",
+    note: "OpenAI / DeepSeek · AI អាចឆ្លើយខុស · សូមកុំចែករំលែកព័ត៌មានរសើប",
     privacy: "ឯកជនភាព",
   },
 } as const;

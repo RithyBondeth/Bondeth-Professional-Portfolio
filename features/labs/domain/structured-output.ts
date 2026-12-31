@@ -22,6 +22,7 @@ export type SchemaIssueCode =
   | "missing-key"
   | "unknown-key"
   | "wrong-type"
+  | "unverified"
   | "invalid-email"
   | "not-in-enum";
 
@@ -38,7 +39,10 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * issue rather than the first, because the list is what the repair prompt
  * sends back to the model.
  */
-export function validateContactJson(raw: string): {
+export function validateContactJson(
+  raw: string,
+  inquiry?: string,
+): {
   data: StructuredContact | null;
   issues: SchemaIssue[];
 } {
@@ -70,6 +74,12 @@ export function validateContactJson(raw: string): {
       issues.push({ code: "wrong-type", field });
     } else if (field === "email" && !EMAIL_PATTERN.test(value)) {
       issues.push({ code: "invalid-email", field });
+    } else if (
+      inquiry !== undefined &&
+      (field === "name" || field === "email") &&
+      !inquiry.normalize("NFC").includes(value.trim().normalize("NFC"))
+    ) {
+      issues.push({ code: "unverified", field });
     } else if (
       (field === "service" &&
         !(SERVICE_VALUES as readonly string[]).includes(value)) ||

@@ -51,3 +51,6 @@ next-env.d.ts
 
 # Local assistant configuration
 .claude/
+
+# Generated local OCR and embedding runtimes
+/public/lab-runtime/

@@ -14,7 +14,7 @@ const LATEST_COUNT = 3;
  * Each lab is paired with its write-up: the newest article whose `relatedLab`
  * front matter names it (falling back to a 60-second note), so the pairing
  * lives in the posts rather than in this file. "Latest writing" then shows
- * the newest articles that are NOT already a lab's write-up, so the six cards
+ * the newest articles that are NOT already a lab's write-up, so the cards
  * cover six different pieces and the list updates itself on every new post.
  */
 export default async function LandingWriting(props: { lang: Locale }) {

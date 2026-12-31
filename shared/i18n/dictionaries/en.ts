@@ -211,7 +211,25 @@ export const en = {
       "Small, transparent experiments that explain practical AI engineering patterns without hiding their limitations. Labs that call a live model say so before you run them.",
     experimental: "Experiment",
     costFree: "No API cost",
-    liveModel: "Live model",
+    liveModel: "Optional live model",
+    guardrailsTitle: "AI Guardrails",
+    guardrailsDescription:
+      "Screen a prompt or model reply for contact details, secrets and instruction overrides. Compare redaction and blocking.",
+    semanticTitle: "Semantic Search",
+    semanticDescription:
+      "Rank your own passages in English and Khmer. Explore how shared concepts and exact words change the results.",
+    documentTitle: "Document Intelligence",
+    documentDescription:
+      "Extract dates, amounts and key sentences from text or a PDF. Inspect how the document splits into chunks.",
+    voiceTitle: "Voice AI",
+    voiceDescription:
+      "Speak or type a portfolio question, edit the transcript and listen to the answer at your own pace.",
+    agentTitle: "AI Agent Playground",
+    agentDescription:
+      "Give an agent a research goal. Follow its search, inspect the sources it reads, and check the citations in its answer.",
+    promptTitle: "Prompt Playground",
+    promptDescription:
+      "Write two prompts for the same input. Compare the rendered instructions locally or test both with a live model.",
     structuredOutputTitle: "Structured Output Playground",
     structuredOutputDescription:
       "Run a live model and a rules baseline on the same inquiry, validate both against a strict schema, and watch failed output get repaired.",
@@ -225,8 +243,14 @@ export const en = {
     openLab: "Open playground",
     backToLabs: "Back to all labs",
     playground: {
+      accuracy: "Preset field accuracy",
+      cost: "Estimated cost",
+      fallback: "Rules fallback",
+      compareExtra: "Also compare with",
+      copyFailed: "Select the text to copy it manually.",
+
       intro:
-        "Enter a project inquiry in English or Khmer. A live model and a regex baseline both extract contact details, service, and urgency. A strict schema validator checks every reply, and output that fails is sent back to the model once with the exact issues to fix.",
+        "Enter a project inquiry in English or Khmer. A live model and a regex baseline both extract contact details, service, and urgency. A strict schema validator checks every reply, and you can allow one repair attempt in advanced settings.",
       localMode: "Local demo mode",
       hybridMode: "Rules + live model",
       inputLabel: "Input",
@@ -234,7 +258,7 @@ export const en = {
       privacy:
         "Processed locally by this site. No external AI provider is called.",
       privacyModel:
-        "Your text is sent to Groq for this run. Don't paste anything private.",
+        "Your text is sent to OpenAI or DeepSeek for this run. Don't paste anything private.",
       modeLabel: "Extraction mode",
       modeRules: "Rules only",
       modeRulesHint: "Regex baseline, runs on this site",
@@ -252,16 +276,16 @@ export const en = {
       missingFields: "Missing required fields",
       schema: "Expected schema",
       error: "The extraction could not be completed. Please try again.",
-      modelError:
-        "The live model could not answer right now, so only the rules result is shown.",
+      modelError: "Model unavailable. Try again later.",
       repaired: "Repaired on retry",
       failedValidation: "Failed validation",
-      cached: "cached",
+      limited: "Live usage limit reached. Try again later.",
       tokens: "tokens",
       trace: "Validation trace",
       attempt: "Attempt",
       attemptValid: "Passed the schema",
       issues: {
+        unverified: "Value missing from original inquiry",
         "parse-failed": "Reply was not valid JSON",
         "not-object": "Reply was not a JSON object",
         "missing-key": "Missing key",
@@ -279,26 +303,56 @@ export const en = {
       comparisonSummary: "{count} of 4 fields differ",
       presets: [
         {
+          expected: {
+            name: "Sokha Lim",
+            email: "sokha@example.com",
+            service: "AI assistant",
+            urgency: "high",
+          },
           label: "English example",
           value:
             "My name is Sokha Lim. Email me at sokha@example.com. I need an AI assistant for my online shop and the request is urgent.",
         },
         {
+          expected: {
+            name: "សុខា លីម",
+            email: "sokha@example.com",
+            service: "mobile application",
+            urgency: "high",
+          },
           label: "Khmer example",
           value:
             "ខ្ញុំឈ្មោះ សុខា លីម។ អ៊ីមែល sokha@example.com។ ខ្ញុំត្រូវការកម្មវិធីទូរស័ព្ទ ហើយគម្រោងនេះបន្ទាន់។",
         },
         {
+          expected: {
+            name: null,
+            email: null,
+            service: "website development",
+            urgency: "normal",
+          },
           label: "Incomplete example",
           value:
             "We are considering a website for our organization sometime next month.",
         },
         {
+          expected: {
+            name: "Dara",
+            email: "dara.k@example.org",
+            service: "AI assistant",
+            urgency: "low",
+          },
           label: "Messy example",
           value:
             "hey! Dara here, dara.k@example.org. our shop gets the same customer questions on Telegram all day, could a bot answer them? no huge rush, sometime after the holidays is fine",
         },
         {
+          expected: {
+            name: "Vanna",
+            email: null,
+            service: "mobile application",
+            urgency: "high",
+          },
           label: "Needs repair",
           value:
             "I am Vanna, vanna(at)example(dot)com. We want a Shopify plugin and a mobile app, and the deadline is in 3 days.",
@@ -318,7 +372,7 @@ export const en = {
         {
           title: "Repair",
           description:
-            "Failed output goes back to the model once with the exact issues. If it still fails, the lab says so instead of guessing.",
+            "With repair enabled, the model receives the validation issues and can try once more. If validation fails, the lab shows the rules result.",
         },
       ],
       relatedReading: "Related technical article",
@@ -331,7 +385,7 @@ export const en = {
       queryHeading: "Ask the document set",
       queryLabel: "Retrieval query",
       privacy:
-        "Uses a fixed public corpus on this site. No embeddings or external AI provider are called.",
+        "Search runs locally on public excerpts. Only the optional answer button sends the question and selected sources to OpenAI or DeepSeek.",
       search: "Retrieve context",
       searching: "Retrieving...",
       resultsHeading: "Ranked context chunks",
@@ -377,6 +431,13 @@ export const en = {
       relatedArticle: "RAG on Postgres You Already Have",
     },
     evals: {
+      context:
+        "[1] The system uses pgvector in PostgreSQL to store embeddings and retrieve similar passages before generating an answer.",
+      batch: "Evaluate all cases",
+      average: "Mean score",
+      judge: "Model opinion (excluded from scores)",
+      draw: "Tie",
+
       intro:
         "Choose a test suite, edit two candidate responses, and compare them with reproducible graders. Every score comes from visible rules rather than another model's opinion.",
       localMode: "Deterministic eval mode",
@@ -384,7 +445,7 @@ export const en = {
       prompt: "Task prompt",
       candidate: "Candidate",
       privacy:
-        "Evaluated locally by this site. No response is sent to an external model or stored.",
+        "Scoring runs locally. Only a separate request for a model opinion sends the current pair to OpenAI or DeepSeek.",
       run: "Run evaluation",
       running: "Evaluating...",
       resultsHeading: "Regression report",
@@ -398,15 +459,18 @@ export const en = {
       fail: "Fail",
       error: "The evaluation could not be completed. Please try again.",
       testLabels: {
+        supported: "Retrieval claim matches reference pattern",
         "valid-json": "Valid JSON",
         "required-keys": "Required keys",
         "required-facts": "Required facts",
         "forbidden-claims": "Forbidden claims",
-        citation: "Citation present",
+        citation: "Only supplied source [1] cited",
         "khmer-script": "Khmer language",
         "max-length": "Length limit",
       },
       detailLabels: {
+        supported: "Matches expected pattern",
+        unsupported: "Contradiction or incomplete relationship",
         "parse-success": "Parse successful",
         "parse-failed": "Parse failed",
         "all-keys-present": "All keys present",
@@ -415,7 +479,7 @@ export const en = {
         "no-forbidden-claims": "No forbidden claims",
         found: "Found",
         "citation-found": "Citation found",
-        "citation-missing": "Citation missing",
+        "citation-missing": "Missing or unknown source",
         "khmer-found": "Khmer text found",
         "khmer-missing": "Khmer text missing",
         "character-count": "characters",
@@ -425,7 +489,7 @@ export const en = {
           suiteId: "structured-json",
           label: "Structured JSON",
           prompt:
-            "Return JSON with status and priority. Do not include uncertain language.",
+            "Return JSON with non-empty strings for status and priority. Do not include uncertain language.",
           candidateA: '{"status":"approved","priority":"high"}',
           candidateB:
             "The request is probably approved and maybe has high priority.",

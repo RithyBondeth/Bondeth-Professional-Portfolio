@@ -25,7 +25,6 @@ export interface ModelExtractionResult {
     model: string;
     totalMs: number;
     totalTokens: number;
-    /** Served from this instance's cache of recent identical inputs. */
-    cached: boolean;
+    costUsd: number | null;
   };
 }

@@ -6,6 +6,7 @@ type EvalTestId =
   | "required-keys"
   | "required-facts"
   | "forbidden-claims"
+  | "supported"
   | "citation"
   | "khmer-script"
   | "max-length";
@@ -30,6 +31,8 @@ export interface EvalTestResult {
       | "all-facts-present"
       | "no-forbidden-claims"
       | "found"
+      | "supported"
+      | "unsupported"
       | "citation-found"
       | "citation-missing"
       | "khmer-found"
@@ -73,10 +76,11 @@ const SUITES: Record<EvalSuiteId, EvalRule[]> = {
   "grounded-answer": [
     {
       id: "required-facts",
-      weight: 35,
+      weight: 15,
       values: ["PostgreSQL", "pgvector"],
     },
-    { id: "citation", weight: 25 },
+    { id: "supported", weight: 25 },
+    { id: "citation", weight: 20 },
     {
       id: "forbidden-claims",
       weight: 20,
@@ -101,7 +105,7 @@ const SUITES: Record<EvalSuiteId, EvalRule[]> = {
 };
 
 export function isEvalSuiteId(value: string): value is EvalSuiteId {
-  return value in SUITES;
+  return Object.hasOwn(SUITES, value);
 }
 
 function parseJson(value: string): Record<string, unknown> | null {
@@ -131,7 +135,7 @@ function runRule(response: string, rule: EvalRule): EvalTestResult {
     case "required-keys": {
       const parsed = parseJson(response);
       const missing = (rule.values ?? []).filter(
-        (key) => !parsed || !(key in parsed),
+        (key) => typeof parsed?.[key] !== "string" || !parsed[key].trim(),
       );
       passed = missing.length === 0;
       detail = passed
@@ -140,8 +144,10 @@ function runRule(response: string, rule: EvalRule): EvalTestResult {
       break;
     }
     case "required-facts": {
-      const missing = (rule.values ?? []).filter(
-        (fact) => !normalized.includes(fact.toLowerCase()),
+      const missing = (rule.values ?? []).filter((fact) =>
+        /^[a-z]/i.test(fact)
+          ? !new RegExp("\\b" + fact + "\\b", "i").test(response)
+          : !normalized.includes(fact.toLowerCase()),
       );
       passed = missing.length === 0;
       detail = passed
@@ -159,8 +165,26 @@ function runRule(response: string, rule: EvalRule): EvalTestResult {
         : { code: "found", values: found };
       break;
     }
+    case "supported": {
+      // A narrow relation check for this fixture, not general entailment.
+      passed =
+        /\b(?:stores?|indexes?|searches?|retrieves?|uses?)\b|រក្សាទុក|ស្វែងរក|ប្រើ/.test(
+          normalized,
+        ) &&
+        /\b(?:embeddings?|vectors?|similarity|chunks?)\b|វ៉ិចទ័រ|ស្រដៀង/.test(
+          normalized,
+        ) &&
+        /\bpostgresql\b/.test(normalized) &&
+        /\bpgvector\b/.test(normalized) &&
+        !/\b(?:not|never|no|without|cannot|unsupported|instead|false)\b|n['’]t\b|មិន|គ្មាន/.test(
+          normalized,
+        );
+      detail = { code: passed ? "supported" : "unsupported" };
+      break;
+    }
     case "citation": {
-      passed = /\[\d+\]/.test(response);
+      const refs = response.match(/\[[^\]]*\]/g) ?? [];
+      passed = refs.length > 0 && refs.every((ref) => ref === "[1]");
       detail = { code: passed ? "citation-found" : "citation-missing" };
       break;
     }

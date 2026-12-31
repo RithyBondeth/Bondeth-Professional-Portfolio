@@ -1,6 +1,15 @@
 "use client";
+import { SchemaPanel, type SchemaInputs } from "./benchmark-panels";
+import {
+  RunHistory,
+  startTrace,
+  useRunHistory,
+  usageMetrics,
+  type Metric,
+} from "./run-history";
 
 import { useState } from "react";
+import { useLabRequest } from "../lib/use-lab-request";
 import { track } from "@vercel/analytics";
 import { Check, CircleAlert, CircleCheck, Copy, Wrench } from "lucide-react";
 import { Skeleton } from "@/shared/components/ui/skeleton";
@@ -8,33 +17,20 @@ import { holdForSkeleton } from "@/features/labs/lib/hold-for-skeleton";
 import type { ModelExtractionResult } from "@/features/labs/domain/model-extraction";
 import {
   CONTACT_FIELDS,
+  extractStructuredContact,
+  validateContactJson,
   type StructuredContact,
   type StructuredOutputResult,
 } from "@/features/labs/domain/structured-output";
 import type { Dictionary } from "@/shared/i18n";
 
 type Labels = Dictionary["labs"]["playground"];
-type Status = "idle" | "loading" | "success" | "error";
+type Status = "idle" | "loading" | "success";
 type Mode = "rules" | "model";
 
 interface ModelRun {
   result: ModelExtractionResult | null;
   error: string | null;
-}
-
-async function postJson<T>(url: string, input: string) {
-  const response = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ input }),
-  });
-  const body = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error(
-      body && typeof body.error === "string" ? body.error : "Request failed.",
-    );
-  }
-  return body as T;
 }
 
 function sameValue(a: string | null, b: string | null) {
@@ -43,69 +39,205 @@ function sameValue(a: string | null, b: string | null) {
 
 export function StructuredOutputLab(props: {
   labels: Labels;
-  /** Whether the server has a model key; without one only rules mode shows. */
+  lang: string;
+  alternate: string | null;
   liveAvailable: boolean;
 }) {
-  const { labels, liveAvailable } = props;
-  const [mode, setMode] = useState<Mode>(liveAvailable ? "model" : "rules");
+  const { labels, liveAvailable, alternate } = props;
+  const [custom, setCustom] = useState<{ value: SchemaInputs; id: number }>();
+  const history = useRunHistory<{
+    custom?: SchemaInputs;
+    input: string;
+    mode: Mode;
+    compare: boolean;
+    repair: boolean;
+  }>(props.lang);
+  const l = history.labels;
+  const [repair, setRepair] = useState(true);
+  const request = useLabRequest();
+  const [compare, setCompare] = useState(false);
+  const [extra, setExtra] = useState<ModelRun | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const [mode, setMode] = useState<Mode>("rules");
   const [input, setInput] = useState(labels.presets[0].value);
   const [status, setStatus] = useState<Status>("idle");
   const [rules, setRules] = useState<StructuredOutputResult | null>(null);
   const [modelRun, setModelRun] = useState<ModelRun | null>(null);
-  const [error, setError] = useState<string | null>(null);
+
   const [copied, setCopied] = useState(false);
 
   const modelResult = modelRun?.result ?? null;
   const shownData: StructuredContact | null =
     modelResult?.data ?? rules?.data ?? null;
 
-  function copyJson() {
+  const expected = labels.presets.find(
+    (p) => p.value === input.trim(),
+  )?.expected;
+  function accuracy(data: StructuredContact) {
+    if (!expected) return null;
+    const fields = CONTACT_FIELDS.filter((key) =>
+      sameValue(expected[key], data[key]),
+    );
+    return (
+      <span className="block">
+        {fields.length}/4 ·{" "}
+        {CONTACT_FIELDS.map((k) => (fields.includes(k) ? "✓ " : "✕ ") + k).join(
+          " · ",
+        )}
+      </span>
+    );
+  }
+  async function copyJson() {
     if (!shownData) return;
-    navigator.clipboard?.writeText(JSON.stringify(shownData, null, 2));
+    try {
+      await navigator.clipboard.writeText(JSON.stringify(shownData, null, 2));
+      setCopyFailed(false);
+    } catch {
+      setCopyFailed(true);
+      return;
+    }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   }
 
   function reset() {
+    request.cancel();
+    setExtra(null);
+    setCopied(false);
+    setCopyFailed(false);
     setRules(null);
     setModelRun(null);
     setStatus("idle");
-    setError(null);
   }
 
   async function runExtraction() {
     if (!input.trim() || status === "loading") return;
 
     setStatus("loading");
-    setError(null);
-    const startedAt = performance.now();
+
+    const trace = startTrace();
     const runModel = mode === "model";
 
-    const [rulesOutcome, modelOutcome] = await Promise.allSettled([
-      postJson<StructuredOutputResult>("/api/labs/structured-output", input),
-      runModel
-        ? postJson<ModelExtractionResult>(
-            "/api/labs/structured-output/model",
-            input,
-          )
-        : Promise.resolve(null),
-    ]);
-    await holdForSkeleton(startedAt);
-
-    if (rulesOutcome.status === "rejected") {
-      setError(rulesOutcome.reason?.message ?? labels.error);
-      setStatus("error");
-      return;
+    const signal = request.start();
+    async function runLive(second: boolean): Promise<ModelRun> {
+      try {
+        const result = await request.postLab<ModelExtractionResult>(
+          "structured-output/model",
+          { input, compare: second, repair },
+          signal,
+          true,
+          compare && alternate ? 2 : 1,
+        );
+        if (
+          result.meta?.mode !== "live-model" ||
+          !Array.isArray(result.attempts) ||
+          !result.attempts.length ||
+          !result.attempts.every(
+            (a) =>
+              typeof a.raw === "string" &&
+              Array.isArray(a.issues) &&
+              a.issues.every(
+                (issue) =>
+                  typeof issue?.code === "string" &&
+                  (issue.field === undefined ||
+                    typeof issue.field === "string"),
+              ),
+          ) ||
+          typeof result.meta.model !== "string" ||
+          !Number.isFinite(result.meta.totalTokens) ||
+          !Number.isFinite(result.meta.totalMs) ||
+          (result.meta.costUsd !== null &&
+            !Number.isFinite(result.meta.costUsd)) ||
+          !Array.isArray(result.missingFields) ||
+          (result.data &&
+            !validateContactJson(JSON.stringify(result.data), input).data)
+        )
+          throw new Error();
+        request.accept(result);
+        return { result, error: null };
+      } catch (error) {
+        const limited =
+          error instanceof Error && ["rate", "budget"].includes(error.message);
+        return {
+          result: null,
+          error: limited ? labels.limited : labels.modelError,
+        };
+      } finally {
+        trace.mark(second ? (alternate ?? labels.model) : labels.model);
+      }
     }
-
-    setRules(rulesOutcome.value);
-    setModelRun(
-      runModel
-        ? modelOutcome.status === "fulfilled"
-          ? { result: modelOutcome.value, error: null }
-          : { result: null, error: labels.modelError }
-        : null,
-    );
+    const [baseline, primary, secondary] = await Promise.all([
+      request
+        .postLab<StructuredOutputResult>("structured-output", { input }, signal)
+        .catch(() => null)
+        .finally(() => trace.mark(labels.rules)),
+      runModel ? runLive(false) : null,
+      runModel && compare && alternate ? runLive(true) : null,
+    ]);
+    if (signal.aborted) return;
+    const local =
+      baseline?.meta?.mode === "local-demo" &&
+      Array.isArray(baseline.validation?.missingFields) &&
+      validateContactJson(JSON.stringify(baseline.data)).data
+        ? baseline
+        : extractStructuredContact(input.trim());
+    if (local === baseline) request.accept(local);
+    trace.mark(l.check);
+    await holdForSkeleton(trace.started);
+    if (signal.aborted) return;
+    const data = primary?.result?.data ?? local.data;
+    const metrics: Metric[] = [
+      [
+        l.fields,
+        CONTACT_FIELDS.filter((key) => data[key] !== null).length + "/4",
+      ],
+    ];
+    if (expected)
+      metrics.push([
+        labels.accuracy,
+        CONTACT_FIELDS.filter((key) => sameValue(expected[key], data[key]))
+          .length + "/4",
+      ]);
+    if (runModel) metrics.push([l.repair, repair ? l.enabled : l.disabled]);
+    for (const run of [primary, secondary]) {
+      if (!run) continue;
+      if (!run.result) {
+        metrics.push([
+          run === secondary ? (alternate ?? labels.model) : labels.model,
+          run.error ?? labels.modelError,
+        ]);
+        continue;
+      }
+      const { meta, attempts } = run.result;
+      metrics.push(
+        ...usageMetrics(
+          {
+            model: meta.model,
+            tokens: meta.totalTokens,
+            costUsd: meta.costUsd,
+          },
+          l,
+        ),
+        [l.attempts, attempts.length],
+      );
+    }
+    history.save({
+      title: runModel
+        ? primary?.result?.data
+          ? labels.modeModel
+          : l.fallback
+        : labels.modeRules,
+      inputs: { input, mode, compare: runModel && compare, repair },
+      summary: CONTACT_FIELDS.map(
+        (field) => field + " · " + (data[field] ?? "—"),
+      ).join("\n"),
+      output: { rules: local, primary, secondary, expected },
+      metrics,
+      stages: trace.stages,
+    });
+    setRules(local);
+    setModelRun(primary);
+    setExtra(secondary);
     setStatus("success");
     track("lab_run", { lab: "structured-output", mode });
   }
@@ -171,6 +303,39 @@ export function StructuredOutputLab(props: {
                 </button>
               ))}
             </div>
+            {mode === "model" && (
+              <details className="mt-3 text-xs text-muted-foreground">
+                <summary className="cursor-pointer leading-7 text-primary">
+                  {l.advanced}
+                </summary>
+                <label className="flex min-h-11 items-center gap-2">
+                  <input
+                    type="checkbox"
+                    className="accent-primary"
+                    checked={repair}
+                    onChange={(e) => {
+                      reset();
+                      setRepair(e.target.checked);
+                    }}
+                  />
+                  {l.repair}
+                </label>
+                {alternate && (
+                  <label className="mt-3 flex min-h-11 items-center gap-2 text-xs text-muted-foreground">
+                    <input
+                      type="checkbox"
+                      className="accent-primary"
+                      checked={compare}
+                      onChange={(e) => {
+                        reset();
+                        setCompare(e.target.checked);
+                      }}
+                    />
+                    {labels.compareExtra} {alternate}
+                  </label>
+                )}
+              </details>
+            )}
           </fieldset>
         )}
 
@@ -199,7 +364,10 @@ export function StructuredOutputLab(props: {
         <textarea
           id="lab-input"
           value={input}
-          onChange={(event) => setInput(event.currentTarget.value)}
+          onChange={(event) => {
+            reset();
+            setInput(event.currentTarget.value);
+          }}
           maxLength={2000}
           rows={9}
           className="mt-2 w-full resize-y rounded-lg border border-border/60 bg-background p-4 text-sm leading-relaxed text-foreground focus:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary/30"
@@ -213,16 +381,6 @@ export function StructuredOutputLab(props: {
           </span>
         </div>
 
-        {status === "error" && (
-          <p
-            role="alert"
-            aria-live="polite"
-            className="mt-4 font-mono text-xs text-status-danger"
-          >
-            {error}
-          </p>
-        )}
-
         <button
           type="button"
           disabled={!input.trim() || status === "loading"}
@@ -232,6 +390,15 @@ export function StructuredOutputLab(props: {
           <span aria-hidden>▸</span>
           {status === "loading" ? labels.running : labels.run}
         </button>
+        {status === "loading" && (
+          <button
+            type="button"
+            className="mt-2 min-h-11 text-sm text-primary"
+            onClick={reset}
+          >
+            {props.lang === "km" ? "បោះបង់" : "Cancel"}
+          </button>
+        )}
       </section>
 
       <section
@@ -260,7 +427,7 @@ export function StructuredOutputLab(props: {
               <OutcomeBadge labels={labels} rules={rules} model={modelResult} />
               <span className="font-mono text-[10px] text-muted-foreground">
                 {modelResult
-                  ? `${modelResult.meta.model} · ${modelResult.meta.totalMs}ms · ${modelResult.meta.totalTokens} ${labels.tokens}${modelResult.meta.cached ? ` · ${labels.cached}` : ""}`
+                  ? `${modelResult.meta.model} · ${modelResult.meta.totalMs}ms · ${modelResult.meta.totalTokens} ${labels.tokens}`
                   : `${rules.meta.processingMs}ms · ${rules.meta.detectedLanguage.toUpperCase()}`}
               </span>
               {shownData && (
@@ -279,6 +446,12 @@ export function StructuredOutputLab(props: {
               )}
             </div>
 
+            {copyFailed && <p role="alert">{labels.copyFailed}</p>}
+            {modelResult && !modelResult.data && (
+              <p className="mt-3 text-xs text-status-warning">
+                {labels.fallback}
+              </p>
+            )}
             <pre className="mt-4 overflow-x-auto rounded-lg border border-border/50 bg-black p-4 text-xs leading-6 text-emerald-300">
               <code>
                 {shownData
@@ -288,7 +461,7 @@ export function StructuredOutputLab(props: {
             </pre>
 
             {(() => {
-              const missing = modelResult
+              const missing = modelResult?.data
                 ? modelResult.missingFields
                 : rules.validation.missingFields;
               return shownData && missing.length > 0 ? (
@@ -303,6 +476,29 @@ export function StructuredOutputLab(props: {
               ) : null;
             })()}
 
+            {expected && (
+              <div className="mt-4 rounded-lg border border-border/60 p-3 text-xs leading-6">
+                <strong>{labels.accuracy}</strong>
+                <p className="mt-2 text-muted-foreground">
+                  {labels.rules}
+                  {accuracy(rules.data)}
+                </p>
+                {[modelResult, extra?.result].map(
+                  (r) =>
+                    r?.data && (
+                      <p key={r.meta.model} className="mt-2 wrap-anywhere">
+                        {r.meta.model}
+                        {accuracy(r.data)}
+                      </p>
+                    ),
+                )}
+              </div>
+            )}
+            {modelResult?.meta.costUsd != null && (
+              <p className="mt-3 text-xs">
+                {labels.cost} · ${modelResult.meta.costUsd.toFixed(6)}
+              </p>
+            )}
             {modelResult && (
               <>
                 <ValidationTrace labels={labels} result={modelResult} />
@@ -312,6 +508,30 @@ export function StructuredOutputLab(props: {
                   model={modelResult.data}
                 />
               </>
+            )}
+            {extra && (
+              <div className="mt-6 border-t border-border/50 pt-4 text-xs">
+                <strong className="wrap-anywhere">{alternate}</strong>
+                {extra.error && (
+                  <p className="text-status-warning">{extra.error}</p>
+                )}
+                {extra.result && (
+                  <>
+                    <p className="mt-2 text-muted-foreground">
+                      {extra.result.meta.totalMs}ms ·{" "}
+                      {extra.result.meta.totalTokens} {labels.tokens}{" "}
+                      {extra.result.meta.costUsd != null &&
+                        ` · ${labels.cost} $${extra.result.meta.costUsd.toFixed(6)}`}
+                    </p>
+                    <ValidationTrace labels={labels} result={extra.result} />
+                    <Comparison
+                      labels={labels}
+                      rules={rules.data}
+                      model={extra.result.data}
+                    />
+                  </>
+                )}
+              </div>
             )}
           </>
         ) : (
@@ -326,12 +546,57 @@ export function StructuredOutputLab(props: {
           <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
             {labels.schema}
           </p>
-          <code className="mt-2 block text-xs leading-6 text-primary/80">
+          <code className="mt-2 block text-xs leading-6 text-primary">
             name: string | null · email: email | null · service: enum | null ·
             urgency: high | normal | low | null
           </code>
         </div>
       </section>
+      <SchemaPanel
+        km={props.lang === "km"}
+        key={custom?.id}
+        initial={custom?.value}
+        record={(custom, data, trace) => {
+          const title =
+            props.lang === "km" ? "គ្រោង JSON" : "Custom JSON schema";
+          const score =
+            data.fields.filter((f) => f.match).length +
+            "/" +
+            data.fields.length;
+          history.save({
+            title,
+            inputs: {
+              custom,
+              input: "",
+              mode: "rules",
+              compare: false,
+              repair: true,
+            },
+            output: data,
+            metrics: [[labels.accuracy, score]],
+            summary: data.issues.join("\n") || score,
+            stages: trace.stages,
+          });
+        }}
+      />
+      <RunHistory
+        key={history.runs[0]?.id}
+        lab="structured-output"
+        history={history}
+        restore={(saved) => {
+          reset();
+          if (saved.custom) {
+            const value = saved.custom;
+            setCustom((prev) => ({ value, id: (prev?.id ?? 0) + 1 }));
+            return;
+          }
+          setMode(liveAvailable ? saved.mode : "rules");
+          setInput(saved.input);
+          setCompare(!!alternate && saved.compare);
+          setRepair(saved.repair);
+          document.getElementById("lab-input")?.focus();
+        }}
+      />
     </div>
   );
 }
