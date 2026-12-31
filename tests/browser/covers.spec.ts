@@ -86,27 +86,33 @@ test("article cover contains the back link and headline across screen sizes", as
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const [lang, width] of [
     ["en", 1440],
+    ["en", 390],
+    ["km", 1440],
     ["km", 390],
   ] as const) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/" + lang + "/blog/streaming-llm-responses-nextjs");
-    const metrics = await page.locator("[data-cover]").evaluate((el) => {
-      const rect = el.getBoundingClientRect();
-      const link = el.querySelector("header a")!.getBoundingClientRect();
-      const title = el.querySelector("h1")!.getBoundingClientRect();
-      return [
-        rect.left,
-        rect.top,
-        rect.width,
-        document.documentElement.scrollWidth,
-        link.top >=
-          document.querySelector("nav")!.getBoundingClientRect().bottom &&
-          link.bottom < title.top &&
-          title.bottom <= rect.bottom &&
-          Math.abs(link.left - title.left) < 1,
-      ];
-    });
-    expect(metrics).toEqual([0, 0, width, width, true]);
+    const hero = page.locator("[data-cover]");
+    await expect(hero.getByRole("heading", { level: 1 })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const metrics = () =>
+      hero.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        const link = el.querySelector("header a")!.getBoundingClientRect();
+        const title = el.querySelector("h1")!.getBoundingClientRect();
+        return [
+          rect.left,
+          rect.top,
+          rect.width,
+          document.documentElement.scrollWidth,
+          link.top >=
+            document.querySelector("nav")!.getBoundingClientRect().bottom &&
+            link.bottom < title.top &&
+            title.bottom <= rect.bottom &&
+            Math.abs(link.left - title.left) < 1,
+        ];
+      });
+    await expect.poll(metrics).toEqual([0, 0, width, width, true]);
     await page.locator("[data-cover] header a").click();
     await expect(page).toHaveURL(new RegExp("/" + lang + "/blog$"));
   }
