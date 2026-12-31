@@ -76,8 +76,6 @@ for (const path of [
   "labs/rag-retrieval",
   "labs/llm-evals",
   "labs/ai-agent",
-  "labs/prompt-playground",
-  "labs/ai-guardrails",
   "labs/semantic-search",
   "labs/document-intelligence",
   "labs/voice-ai",

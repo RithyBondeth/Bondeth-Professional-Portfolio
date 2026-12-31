@@ -549,7 +549,11 @@ test("the showreel keeps playback controls inside the film dialog", async ({
   const play = reel.getByRole("button", { name: /Play the .*showreel/ });
   await play.scrollIntoViewIfNeeded();
   await expect(reel.locator("video[loop]")).toBeVisible();
-  await expect(reel.getByRole("button")).toHaveCount(1);
+  await expect(reel.locator('[data-section-mascot="showreel"]')).toBeVisible();
+  await expect(
+    reel.getByRole("button").and(page.locator(":not([data-section-mascot])")),
+  ).toHaveCount(1);
+  await expect(reel.locator("video[loop]")).not.toHaveAttribute("controls");
   await play.click();
   await expect(film).toBeVisible();
   await reel.getByRole("button", { name: "Close video" }).click();

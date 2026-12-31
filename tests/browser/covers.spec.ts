@@ -164,8 +164,6 @@ for (const [lang, width] of [
       "rag-retrieval",
       "structured-output",
       "ai-agent",
-      "prompt-playground",
-      "ai-guardrails",
       "semantic-search",
       "document-intelligence",
       "voice-ai",
