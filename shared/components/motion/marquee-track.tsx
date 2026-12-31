@@ -195,8 +195,10 @@ export function MarqueeRegion({
       region.addEventListener("pointerup", release, options);
       region.addEventListener("pointercancel", release, options);
       region.addEventListener("lostpointercapture", release, options);
+      region.dataset.draggable = "";
     }
     return () => {
+      delete region.dataset.draggable;
       cancelAnimationFrame(frame);
       controller.abort();
     };

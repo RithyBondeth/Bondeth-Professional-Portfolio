@@ -393,6 +393,7 @@ test("technology rows pause together on hover and resume on leave", async ({
   await page.setViewportSize({ width: 1280, height: 850 });
   await page.goto("/en#skills");
   const frame = page.locator("#skills .technology-frame");
+  await expect(frame.locator("[data-draggable]")).toBeAttached();
   const track = frame.locator(".marquee-track").first();
   await frame.evaluate((el) =>
     el.scrollIntoView({ block: "center", behavior: "instant" }),
@@ -432,7 +433,7 @@ test("technology drag follows the pointer, glides and resumes under the mouse", 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1280, height: 850 });
   await page.goto("/en#skills");
-  const row = page.locator("#skills .technology-row").first();
+  const row = page.locator("#skills [data-draggable] .technology-row").first();
   await row.hover();
   const track = row.locator(".marquee-track");
   const rate = () =>
@@ -456,13 +457,23 @@ test("technology drag follows the pointer, glides and resumes under the mouse", 
   });
   const dragged = await phase();
   expect((before - dragged + width) % width).toBeCloseTo(180, 0);
+  // Reading the phase can stall the pointer long enough to cancel momentum.
+  // Finish with an uninterrupted flick and count only travel after release.
+  const flick = 60;
+  await page.mouse.move(
+    box.x + box.width / 2 - 180 - flick,
+    box.y + box.height / 2,
+    {
+      steps: 3,
+    },
+  );
   await page.mouse.up();
   await expect
     .poll(
       async () =>
         ((dragged - (await phase()) + 1.5 * width) % width) - width / 2,
     )
-    .toBeGreaterThan(10);
+    .toBeGreaterThan(flick + 10);
   await expect.poll(rate).toBe(1);
   await expect(
     page.locator("#skills").getByText("Nest.js", { exact: true }).first(),
@@ -475,25 +486,31 @@ test.describe("touch technology marquee", () => {
     page,
   }) => {
     await page.goto("/en#skills");
-    const row = page.locator("#skills .technology-row").nth(1);
+    // Raw CDP input bypasses Playwright's actionability checks. Wait for the
+    // drag listeners and a stable hit target before sampling the animation.
+    const region = page.locator("#skills [data-draggable]");
+    const row = region.locator(".technology-row").nth(1);
     await row.evaluate((el) =>
       el.scrollIntoView({ block: "center", behavior: "instant" }),
     );
     const track = row.locator(".marquee-track");
     const cdp = await page.context().newCDPSession(page);
-    const y = await row.evaluate(
-      (el) => el.getBoundingClientRect().top + el.clientHeight / 2,
-    );
+    await row.tap({ trial: true });
+    const box = (await row.boundingBox())!;
+    const x = Math.round(box.x + (box.width - 240) / 2);
+    const y = box.y + box.height / 2;
     const phase = () =>
       track.evaluate((el) => Number(el.getAnimations()[0].currentTime));
     const before = await phase();
-    for (let x = 60; x <= 300; x += 24) {
+    for (let offset = 0; offset <= 240; offset += 24) {
       await cdp.send("Input.dispatchTouchEvent", {
-        type: x === 60 ? "touchStart" : "touchMove",
-        touchPoints: [{ x, y }],
+        type: offset === 0 ? "touchStart" : "touchMove",
+        touchPoints: [{ x: x + offset, y }],
       });
     }
-    const moved = (before - (await phase()) + 60000) % 60000;
+    await expect(region).toHaveAttribute("data-dragging", "");
+    // Signed distance around the loop keeps forward autoplay near zero.
+    const moved = ((before - (await phase()) + 90000) % 60000) - 30000;
     expect(moved).toBeGreaterThan(2000);
     expect(moved).toBeLessThan(12000);
     await cdp.send("Input.dispatchTouchEvent", {
@@ -508,7 +525,7 @@ test.describe("touch technology marquee", () => {
     for (let offset = 0; offset <= 150; offset += 15) {
       await cdp.send("Input.dispatchTouchEvent", {
         type: offset === 0 ? "touchStart" : "touchMove",
-        touchPoints: [{ x: 190, y: y - offset }],
+        touchPoints: [{ x: x + 120, y: y - offset }],
       });
     }
     await cdp.send("Input.dispatchTouchEvent", {
