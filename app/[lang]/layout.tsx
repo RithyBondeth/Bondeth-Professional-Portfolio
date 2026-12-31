@@ -8,6 +8,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "@/app/globals.css";
 import { cn } from "@/shared/lib/utils";
 import Nav from "@/features/navigation/components/navbar/navbar";
+import { copyrightYear } from "@/features/navigation/components/footer/copyright-year";
 import Footer from "@/features/navigation/components/footer/footer";
 import DeferredCommandPalette from "@/features/navigation/components/command-palette/deferred-command-palette";
 import DeferredPixelChatbot from "@/features/chatbot/components/deferred-pixel-chatbot";
@@ -154,7 +155,7 @@ export default async function RootLayout({
               fixed and portaled controls remain outside it. */}
           <SmoothScroll>
             {children}
-            <Footer lang={lang} />
+            <Footer lang={lang} initialYear={copyrightYear()} />
           </SmoothScroll>
           <DeferredCommandPalette lang={lang} posts={palettePosts} />
           <DeferredPixelChatbot lang={lang} tours={tours} />

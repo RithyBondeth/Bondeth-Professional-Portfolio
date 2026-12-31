@@ -57,3 +57,29 @@ for (const [lang, shareLabel] of [
     expect(errors).toEqual([]);
   });
 }
+
+for (const timezoneId of [
+  "Asia/Phnom_Penh",
+  "America/Los_Angeles",
+  "Pacific/Kiritimati",
+  "UTC",
+]) {
+  test.describe(timezoneId, () => {
+    test.use({ timezoneId, reducedMotion: "reduce" });
+    for (const lang of ["en", "km"]) {
+      test(`${lang} footer hydrates and changes year at midnight in Cambodia`, async ({
+        page,
+      }) => {
+        const errors = captureRenderingErrors(page);
+        // Simulate older cached HTML and cross New Year without reloading.
+        await page.clock.install({ time: new Date("2032-12-31T16:58:00Z") });
+        await page.goto(`/${lang}/blog`);
+        const copyright = page.locator("footer span").filter({ hasText: /^©/ });
+        await expect(copyright).toContainText("© 2032");
+        await page.clock.fastForward(120_000);
+        await expect(copyright).toContainText("© 2033");
+        expect(errors).toEqual([]);
+      });
+    }
+  });
+}
