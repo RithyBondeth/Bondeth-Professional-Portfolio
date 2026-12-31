@@ -19,9 +19,10 @@ export function SectionHeading({
   return (
     <h2
       id={id}
+      aria-label={children}
       className={`reveal-heading ${styles.sectionHeading} ${className ?? ""}`}
     >
-      <SectionMascot section={section} />
+      <SectionMascot section={section} label={children} />
       <GlyphHeading>{children}</GlyphHeading>
     </h2>
   );

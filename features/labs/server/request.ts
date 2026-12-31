@@ -2,7 +2,7 @@ import "server-only";
 import { getClientId } from "@/shared/server/rate-limit";
 import { observe } from "./telemetry";
 import { reserve } from "./limits";
-import { ModelExtractionError } from "./provider";
+import { ModelExtractionError, comparisonModel } from "./provider";
 
 type Payload = Record<string, unknown>;
 export function field(value: unknown, max: number) {
@@ -30,6 +30,34 @@ async function readPayload(request: Request): Promise<Payload | null> {
   return body && typeof body === "object" && !Array.isArray(body) ? body : null;
 }
 
+// Only expose the performance fields used by the lab and its JSON export.
+function publicResult(result: unknown) {
+  if (!result || typeof result !== "object") return result;
+  const value: Payload = { ...result };
+  const label = (id: unknown) => {
+    if (typeof id !== "string") return "Model A";
+    const alternate = comparisonModel();
+    return id
+      .split(" + ")
+      .map((part) => (part === alternate ? "Model B" : "Model A"))
+      .join(" + ");
+  };
+  if (value.usage && typeof value.usage === "object") {
+    const { tokens } = value.usage as Payload;
+    value.usage = { model: label((value.usage as Payload).model), tokens };
+  }
+  if (value.meta && typeof value.meta === "object") {
+    const { mode, totalMs, totalTokens } = value.meta as Payload;
+    value.meta = {
+      mode,
+      model: label((value.meta as Payload).model),
+      totalMs,
+      totalTokens,
+    };
+  }
+  return value;
+}
+
 export function labRoute(
   name: string,
   run: (body: Payload, signal: AbortSignal) => unknown,
@@ -41,6 +69,9 @@ export function labRoute(
         status,
         headers: { "Cache-Control": "no-store", ...headers },
       });
+    // Explicit intent from a live control. Rate and budget limits still apply.
+    if (live && request.headers.get("X-Lab-Live") !== "1")
+      return json({ error: "Live run required", kind: "invalid" }, 400);
     try {
       if (!(await reserve(`${name}:${getClientId(request)}`, live ? 8 : 30))) {
         return json({ error: "Too many requests", kind: "rate" }, 429, {
@@ -48,10 +79,17 @@ export function labRoute(
         });
       }
       const body = await readPayload(request).catch(() => null);
+      // Archived demos have no public paid endpoint.
+      if (
+        (name === "prompt" ||
+          (name === "review" && body?.lab === "ai-guardrails")) &&
+        process.env.LABS_ENABLE_ARCHIVED_API !== "1"
+      )
+        return json({ error: "Lab archived" }, 410);
       const result = body ? await run(body, request.signal) : null;
       return result == null
         ? json({ error: "Invalid input", kind: "invalid" }, 400)
-        : json(result);
+        : json(live ? publicResult(result) : result);
     } catch (error) {
       const kind =
         error instanceof ModelExtractionError ? error.kind : "unavailable";

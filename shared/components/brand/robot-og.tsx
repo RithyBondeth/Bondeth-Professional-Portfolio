@@ -1,22 +1,9 @@
 import {
-  ROBOT_ANTENNA_STEM,
-  ROBOT_ANTENNA_TIP,
+  ROBOT_MARK,
   ROBOT_DARK_PALETTE,
-  ROBOT_EARS,
-  ROBOT_FACES,
-  ROBOT_HEAD,
-  ROBOT_HEAD_VIEWBOX,
   ROBOT_LIGHT_PALETTE,
+  ROBOT_HEAD_VIEWBOX,
 } from "@/shared/components/mascot/robot-geometry";
-
-const HEAD_RECTS = [
-  ...ROBOT_EARS,
-  ...ROBOT_ANTENNA_STEM,
-  ...ROBOT_ANTENNA_TIP,
-  ...ROBOT_HEAD,
-  ...ROBOT_FACES.idle.eyes,
-  ...ROBOT_FACES.idle.mouth,
-];
 
 /**
  * Byte's head for Satori-rendered OG images. Satori resolves neither CSS
@@ -41,7 +28,7 @@ export function RobotOg({
       shapeRendering="crispEdges"
       xmlns="http://www.w3.org/2000/svg"
     >
-      {HEAD_RECTS.map(([x, y, w, h, paint]) => (
+      {ROBOT_MARK.map(([x, y, w, h, paint]) => (
         <rect
           key={`${x}-${y}-${w}-${h}`}
           x={x}

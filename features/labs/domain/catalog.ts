@@ -28,18 +28,6 @@ export function getLabDefinitions(labs: Dictionary["labs"]) {
       description: labs.agentDescription,
       usesLiveModel: true,
     },
-    "prompt-playground": {
-      path: "/labs/prompt-playground",
-      title: labs.promptTitle,
-      description: labs.promptDescription,
-      usesLiveModel: true,
-    },
-    "ai-guardrails": {
-      path: "/labs/ai-guardrails",
-      title: labs.guardrailsTitle,
-      description: labs.guardrailsDescription,
-      usesLiveModel: true,
-    },
     "semantic-search": {
       path: "/labs/semantic-search",
       title: labs.semanticTitle,

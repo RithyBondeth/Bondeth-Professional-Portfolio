@@ -3,6 +3,7 @@ import { basename } from "node:path";
 const output = "public/lab-runtime/";
 mkdirSync(output, { recursive: true });
 for (const path of [
+  "onnxruntime-web/dist/ort.min.mjs",
   "tesseract.js/dist/worker.min.js",
   "tesseract.js-core/tesseract-core-lstm.wasm.js",
   ...["eng", "khm"].map(

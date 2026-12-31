@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft, RefreshCw } from "lucide-react";
-import { RobotArt } from "@/shared/components/mascot/robot-art";
+import { SectionMascot } from "@/shared/components/mascot/section-mascot";
 
 export default function SegmentError({
   error,
@@ -28,11 +28,8 @@ export default function SegmentError({
         />
 
         <div className="relative">
-          <div
-            className="mx-auto flex h-20 items-center justify-center"
-            aria-hidden
-          >
-            <RobotArt mood="surprised" float className="h-20 w-auto" />
+          <div className="mx-auto flex h-20 items-center justify-center">
+            <SectionMascot section="lost" label="500" className="!w-16" />
           </div>
           <p className="mt-6 text-sm font-semibold text-primary">
             A small interruption · <span lang="km">មានការរអាក់រអួលបន្តិច</span>

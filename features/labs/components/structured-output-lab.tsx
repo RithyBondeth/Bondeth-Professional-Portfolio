@@ -1,4 +1,5 @@
 "use client";
+import { experimentCopy } from "./experiment-copy";
 import { SchemaPanel, type SchemaInputs } from "./benchmark-panels";
 import {
   RunHistory,
@@ -146,8 +147,6 @@ export function StructuredOutputLab(props: {
           typeof result.meta.model !== "string" ||
           !Number.isFinite(result.meta.totalTokens) ||
           !Number.isFinite(result.meta.totalMs) ||
-          (result.meta.costUsd !== null &&
-            !Number.isFinite(result.meta.costUsd)) ||
           !Array.isArray(result.missingFields) ||
           (result.data &&
             !validateContactJson(JSON.stringify(result.data), input).data)
@@ -214,7 +213,6 @@ export function StructuredOutputLab(props: {
           {
             model: meta.model,
             tokens: meta.totalTokens,
-            costUsd: meta.costUsd,
           },
           l,
         ),
@@ -388,7 +386,11 @@ export function StructuredOutputLab(props: {
           className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 btn-fx btn-fx-primary rounded-lg bg-primary-fill px-5 font-mono text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span aria-hidden>▸</span>
-          {status === "loading" ? labels.running : labels.run}
+          {status === "loading"
+            ? labels.running
+            : mode === "model"
+              ? experimentCopy[props.lang === "km" ? "km" : "en"].runLive
+              : labels.run}
         </button>
         {status === "loading" && (
           <button
@@ -484,20 +486,15 @@ export function StructuredOutputLab(props: {
                   {accuracy(rules.data)}
                 </p>
                 {[modelResult, extra?.result].map(
-                  (r) =>
+                  (r, index) =>
                     r?.data && (
-                      <p key={r.meta.model} className="mt-2 wrap-anywhere">
+                      <p key={index} className="mt-2 wrap-anywhere">
                         {r.meta.model}
                         {accuracy(r.data)}
                       </p>
                     ),
                 )}
               </div>
-            )}
-            {modelResult?.meta.costUsd != null && (
-              <p className="mt-3 text-xs">
-                {labels.cost} · ${modelResult.meta.costUsd.toFixed(6)}
-              </p>
             )}
             {modelResult && (
               <>
@@ -520,8 +517,6 @@ export function StructuredOutputLab(props: {
                     <p className="mt-2 text-muted-foreground">
                       {extra.result.meta.totalMs}ms ·{" "}
                       {extra.result.meta.totalTokens} {labels.tokens}{" "}
-                      {extra.result.meta.costUsd != null &&
-                        ` · ${labels.cost} $${extra.result.meta.costUsd.toFixed(6)}`}
                     </p>
                     <ValidationTrace labels={labels} result={extra.result} />
                     <Comparison

@@ -1,3 +1,4 @@
+import { SectionMascot } from "@/shared/components/mascot/section-mascot";
 import { StatusChip } from "@/shared/components/status-chip";
 import { getDictionary, type Locale } from "@/shared/i18n";
 
@@ -7,7 +8,13 @@ export default function LandingCurrentFocus(props: { lang: Locale }) {
 
   return (
     <div id="current-focus" className="mt-6">
-      <h3 className="text-lg font-semibold">{currentFocus.heading}</h3>
+      <h3
+        aria-label={currentFocus.heading}
+        className="flex items-center gap-3 text-lg font-semibold"
+      >
+        <SectionMascot section="current-focus" label={currentFocus.heading} />
+        {currentFocus.heading}
+      </h3>
       <dl className="my-4 space-y-3 text-sm leading-relaxed">
         {currentFocus.items.map((item) => (
           <div key={item.label} className="grid gap-1 sm:grid-cols-[7rem_1fr]">

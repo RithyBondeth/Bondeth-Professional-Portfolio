@@ -25,6 +25,6 @@ export interface ModelExtractionResult {
     model: string;
     totalMs: number;
     totalTokens: number;
-    costUsd: number | null;
+    costUsd?: number | null;
   };
 }

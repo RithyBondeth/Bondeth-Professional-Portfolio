@@ -1077,3 +1077,33 @@
     transition: none;
   }
 }
+
+.recommendation {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 10px;
+  margin-inline-start: 32px;
+  padding: 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--brand-pixel) 8%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--brand-pixel) 44%, var(--border));
+  color: var(--foreground);
+  cursor: pointer;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.recommendation svg {
+  width: 17px;
+  flex: none;
+  color: var(--primary);
+}
+.recommendation span span {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.recommendation:hover,
+.recommendation:focus-visible {
+  border-color: var(--primary);
+}

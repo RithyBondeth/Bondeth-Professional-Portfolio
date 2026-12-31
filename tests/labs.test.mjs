@@ -18,21 +18,52 @@ function instance(
 ) {
   const logs = [];
   const cache = new Map();
+  const ledgers = new Map();
   const root = new URL("../", import.meta.url);
   function load(id, base = root) {
     if (id === "node:timers/promises") return timers;
     if (id === "node:async_hooks") return hooks;
     if (id === "node:crypto") return crypto;
+    if (id === "node:fs")
+      return {
+        mkdirSync() {},
+        readFileSync(path) {
+          const ledger = ledgers.get(path);
+          if (!ledger) throw Object.assign(new Error(), { code: "ENOENT" });
+          return ledger;
+        },
+        appendFileSync(path, value) {
+          ledgers.set(path, (ledgers.get(path) ?? "") + value);
+        },
+      };
     if (id === "next/server") return { NextResponse: Response };
     if (id === "@/features/chatbot/server/knowledge")
       return { buildChatbotSystemPrompt: (lang) => lang };
-    if (id === "@/features/chatbot/server/tools")
+    // Keep Byte's real tool validation and wire format, with a tiny catalog.
+    if (
+      base.pathname.endsWith("/features/chatbot/server/tools.ts") &&
+      id === "@/features/blog/server"
+    )
+      return { getAllPosts: async () => [] };
+    if (
+      base.pathname.endsWith("/features/chatbot/server/tools.ts") &&
+      id === "@/features/portfolio/data/localized-content"
+    )
       return {
-        buildChatCatalog: () => [],
-        describeCatalogForPrompt: () => "",
-        CHAT_TOOLS: [],
-        executeChatTool: () => ({ result: "portfolio" }),
+        getProjects: () => [
+          { title: "Demo", slug: "demo", description: "Example" },
+        ],
       };
+    if (
+      base.pathname.endsWith("/features/chatbot/server/tools.ts") &&
+      id === "@/shared/i18n"
+    )
+      return { getDictionary: () => ({}) };
+    if (
+      base.pathname.endsWith("/features/chatbot/server/tools.ts") &&
+      id === "@/features/labs/domain/catalog"
+    )
+      return { getLabDefinitions: () => ({}) };
     if (id === "server-only") return {};
     const url = id.startsWith("@/")
       ? new URL(id.slice(2), root)
@@ -51,7 +82,7 @@ function instance(
     vm.runInNewContext(code, {
       exports,
       require: (name) => load(name, url),
-      process: { env },
+      process: { env: { LABS_ENABLE_ARCHIVED_API: "1", ...env } },
       console: { info: (line) => logs.push(line) },
       fetch,
       Response,
@@ -70,11 +101,12 @@ function instance(
   return {
     load,
     logs,
+    ledgers,
     post: (path, body, signal, headers) =>
       load("app/api/labs/" + path + "/route").POST(
         new Request("http://localhost/", {
           method: "POST",
-          headers,
+          headers: { "X-Lab-Live": "1", ...headers },
           body: typeof body === "string" ? body : JSON.stringify(body),
           signal,
         }),
@@ -143,7 +175,7 @@ const completion = (content) =>
   });
 test("one repair aggregates both attempts, including cost and token counts", async () => {
   let calls = 0;
-  const { post } = instance(env, async () =>
+  const { post, logs } = instance({ ...env, LABS_METRICS_LOG: "1" }, async () =>
     completion(
       ++calls === 1
         ? "{}"
@@ -157,11 +189,12 @@ test("one repair aggregates both attempts, including cost and token counts", asy
   const result = await response.json();
   assert.equal(response.headers.get("X-Lab-Calls"), "2");
   assert.equal(response.headers.get("X-Lab-Tokens"), "60");
-  assert.equal(response.headers.get("X-Lab-Cost-USD"), "0.00008");
+  assert.equal(response.headers.get("X-Lab-Cost-USD"), null);
+  assert.equal(JSON.parse(logs[0]).costUsd, 0.00008);
   assert.match(response.headers.get("Server-Timing"), /^lab;dur=\d+$/);
   assert.equal(result.outcome, "repaired");
   assert.equal(result.meta.totalTokens, 60);
-  assert.equal(result.meta.costUsd, 0.00008);
+  assert.equal(result.meta.costUsd, undefined);
   assert.equal(calls, 2);
 });
 test("cancellation, invalid provider replies and upstream failure are contained", async () => {
@@ -278,7 +311,7 @@ test("comparison uses only the configured model and rejects invented contact det
   const result = await response.json();
   assert.equal(result.outcome, "failed");
   assert.equal(result.attempts[0].issues[0].code, "unverified");
-  assert.equal(result.meta.costUsd, null);
+  assert.equal(result.meta.costUsd, undefined);
 });
 test("repair can be disabled for a single-attempt experiment", async () => {
   let calls = 0;
@@ -465,7 +498,7 @@ test("overlapping requests isolate usage and omit prompt content from metrics", 
 
 test("transient failures retry with accounting, then pause a failing model", async () => {
   let attempts = 0;
-  const api = instance(env, async () =>
+  const api = instance({ ...env, LABS_METRICS_LOG: "1" }, async () =>
     ++attempts === 2
       ? completion("ready")
       : new Response(null, { status: 502 }),
@@ -480,12 +513,13 @@ test("transient failures retry with accounting, then pause a failing model", asy
     });
   const success = await call();
   assert.equal(success.status, 200);
-  assert.equal(success.headers.get("X-Lab-Retries"), "1");
+  assert.equal(JSON.parse(api.logs[0]).retries, 1);
   assert.equal(success.headers.get("X-Lab-Calls"), "2");
   assert.equal(success.headers.get("X-Lab-Cost-USD"), null);
   const failure = await call();
-  assert.equal(failure.headers.get("X-Lab-Circuit"), "open");
-  assert.equal(failure.headers.get("X-Lab-Retries"), "2");
+  assert.equal(failure.status, 502);
+  assert.equal(JSON.parse(api.logs[1]).circuit, true);
+  assert.equal(JSON.parse(api.logs[1]).retries, 2);
   const paused = await call();
   assert.equal(paused.status, 502);
   assert.equal(paused.headers.get("X-Lab-Calls"), "0");
@@ -780,7 +814,35 @@ const prompt7 = {
   maxTokens: 128,
   lang: "km",
 };
-test("GPT-5.4 mini is primary, DeepSeek comparisons are explicit and credentials stay isolated", async () => {
+test("archived demos cannot dispatch paid requests by default", async () => {
+  const api = instance({ ...both, LABS_ENABLE_ARCHIVED_API: undefined });
+  assert.equal((await api.post("prompt-playground", prompt7)).status, 410);
+  assert.equal(
+    (await api.post("review", { lab: "ai-guardrails" })).status,
+    410,
+  );
+});
+test("paid routes require an explicit live request before dispatch", async () => {
+  let calls = 0;
+  const api = instance(both, async () => {
+    calls++;
+    return completion("unexpected");
+  });
+  for (const path of [
+    "structured-output/model",
+    "prompt-playground",
+    "llm-evals/judge",
+    "review",
+    "ai-agent",
+    "rag-retrieval/answer",
+  ]) {
+    const res = await api.post(path, prompt7, undefined, { "X-Lab-Live": "0" });
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error, "Live run required");
+  }
+  assert.equal(calls, 0);
+});
+test("DeepSeek is primary, OpenAI comparisons are explicit and credentials stay isolated", async () => {
   const calls = [];
   const api = instance(both, async (url, o) => {
     calls.push([url, o.headers.Authorization, JSON.parse(o.body)]);
@@ -789,38 +851,38 @@ test("GPT-5.4 mini is primary, DeepSeek comparisons are explicit and credentials
   for (const compare of [false, true]) {
     const res = await api.post("prompt-playground", { ...prompt7, compare });
     const { usage } = await res.json();
-    assert.equal(usage.model, compare ? "deepseek-flash" : "gpt-5.4-mini");
-    assert.equal(res.headers.get("X-Lab-Fallbacks"), "0");
-    assert.equal(usage.costUsd, compare ? 0.000018 : 0.00006);
+    assert.equal(usage.model, compare ? "Model B" : "Model A");
+    assert.equal(res.headers.get("X-Lab-Fallbacks"), null);
+    assert.equal(usage.costUsd, undefined);
   }
   assert.deepEqual(
     calls.map((c) => c.slice(0, 2)),
     [
-      ["https://api.openai.com/v1/chat/completions", "Bearer primary"],
       ["https://api.deepseek.com/chat/completions", "Bearer mock"],
+      ["https://api.openai.com/v1/chat/completions", "Bearer primary"],
     ],
   );
-  assert.equal(calls[0][2].store, false);
-  assert.equal(calls[1][2].store, undefined);
-  assert.equal(calls[0][2].max_completion_tokens, 128);
-  assert.equal(calls[0][2].thinking, undefined);
-  assert.equal(calls[1][2].max_tokens, 128);
-  assert.equal(calls[1][2].max_completion_tokens, undefined);
-  assert.equal(calls[1][2].reasoning_effort, undefined);
-  assert.deepEqual(calls[1][2].thinking, { type: "disabled" });
-  assert.match(calls[0][2].messages[0].content, /Khmer/);
+  assert.equal(calls[1][2].store, false);
+  assert.equal(calls[0][2].store, undefined);
+  assert.equal(calls[1][2].max_completion_tokens, 128);
+  assert.equal(calls[1][2].thinking, undefined);
+  assert.equal(calls[0][2].max_tokens, 128);
+  assert.equal(calls[0][2].max_completion_tokens, undefined);
+  assert.equal(calls[0][2].reasoning_effort, undefined);
+  assert.deepEqual(calls[0][2].thinking, { type: "disabled" });
+  assert.match(calls[1][2].messages[0].content, /Khmer/);
 });
 test("provider failure opens only the primary circuit, fallback preserves actual usage", async () => {
   let primary = 0;
   const api = instance(both, async (url) => {
-    if (url.includes("api.deepseek")) return completion("ok");
+    if (url.includes("api.openai")) return completion("ok");
     if (++primary === 1) throw new Error("network");
     return new Response(null, { status: primary === 2 ? 429 : 503 });
   });
   for (let i = 0; i < 4; i++) {
     const res = await api.post("prompt-playground", prompt7);
-    assert.equal((await res.json()).usage.model, "deepseek-flash");
-    assert.equal(res.headers.get("X-Lab-Fallbacks"), "1");
+    assert.equal((await res.json()).usage.model, "Model B");
+    assert.equal(res.headers.get("X-Lab-Fallbacks"), null);
     assert.equal(res.headers.get("X-Lab-Calls"), i === 3 ? "1" : "2");
   }
   assert.equal(primary, 3);
@@ -897,17 +959,95 @@ const stream7 = (delta, done = true) =>
       "\n" +
       (done ? "data: [DONE]\n" : ""),
   );
-const chat7 = (api) =>
+const chat7 = (api, lang = "km") =>
   api.load("features/chatbot/server/handle-chat").POST(
     new Request("https://localhost/api/chat", {
       method: "POST",
       body: JSON.stringify({
-        lang: "km",
-        messages: [{ role: "user", content: "សួស្តី" }],
+        lang,
+        messages: [
+          { role: "user", content: lang === "km" ? "សួស្តី" : "Hello" },
+        ],
       }),
     }),
   );
-test("Byte resumes a tool round on DeepSeek without repeating the first round", async () => {
+test("Byte prefers DeepSeek in both languages and preserves the prompt on failover", async () => {
+  for (const lang of ["en", "km"]) {
+    for (const status of [200, 402, 429]) {
+      const calls = [];
+      const reply = lang === "en" ? "Hello" : "សួស្តី";
+      const api = instance(both, async (url, o) => {
+        calls.push([url, o.headers.Authorization, JSON.parse(o.body)]);
+        return calls.length === 1 && status !== 200
+          ? new Response(null, { status })
+          : stream7({ content: reply });
+      });
+      assert.ok((await (await chat7(api, lang)).text()).includes(reply));
+      assert.deepEqual(
+        calls.map((c) => c.slice(0, 2)),
+        [
+          ["https://api.deepseek.com/chat/completions", "Bearer mock"],
+          ...(status === 200
+            ? []
+            : [
+                [
+                  "https://api.openai.com/v1/chat/completions",
+                  "Bearer primary",
+                ],
+              ]),
+        ],
+      );
+      const first = calls[0][2];
+      assert.equal(first.model, "deepseek-flash");
+      assert.equal(first.max_tokens, 360);
+      assert.ok(first.messages[0].content.startsWith(lang));
+      if (status !== 200) {
+        const backup = calls[1][2];
+        assert.equal(backup.model, "gpt-5.4-mini");
+        assert.equal(backup.max_completion_tokens, 360);
+        assert.equal(backup.store, false);
+        assert.deepEqual(backup.messages, first.messages);
+        assert.deepEqual(backup.tools, first.tools);
+      }
+    }
+  }
+});
+
+test("Byte skips depleted providers and stops when both allowances run out", async () => {
+  const calls = [];
+  const api = instance(
+    {
+      ...both,
+      AI_TOTAL_USD_LIMIT: "7",
+      AI_OPENAI_USD_LIMIT: "5",
+      AI_DEEPSEEK_USD_LIMIT: "2",
+    },
+    async (url, o) => {
+      calls.push(JSON.parse(o.body).model);
+      return stream7({ content: "ok" });
+    },
+  );
+  const ledger = api.load("shared/server/ai/total-budget");
+  ledger.reserveLocalTotal(2000000, 2000000, "ai-total-DeepSeek");
+  assert.equal((await chat7(api)).status, 200);
+  assert.ok(api.ledgers.has(".ai-budget/openai"));
+  api.ledgers.set(".ai-budget/openai", "5000000\n");
+  assert.equal((await chat7(api)).status, 503);
+  assert.deepEqual(calls, ["gpt-5.4-mini"]);
+});
+
+test("Byte leaves both provider allowances intact when daily spending is blocked", async () => {
+  const api = instance({
+    ...both,
+    LABS_DAILY_USD_LIMIT: "0.000001",
+    AI_DEEPSEEK_USD_LIMIT: "2",
+    AI_OPENAI_USD_LIMIT: "5",
+  });
+  assert.equal((await chat7(api)).status, 503);
+  assert.equal(api.ledgers.size, 0);
+});
+
+test("Byte resumes a tool round on OpenAI without repeating the first round", async () => {
   const calls = [];
   const api = instance(both, async (url, o) => {
     calls.push(JSON.parse(o.body));
@@ -928,7 +1068,7 @@ test("Byte resumes a tool round on DeepSeek without repeating the first round", 
   assert.match(await res.text(), /សួស្តី/);
   assert.deepEqual(
     calls.map((c) => c.model),
-    ["gpt-5.4-mini", "gpt-5.4-mini", "deepseek-flash"],
+    ["deepseek-flash", "deepseek-flash", "gpt-5.4-mini"],
   );
   assert.equal(calls[2].messages.at(-1).role, "tool");
   assert.equal(calls[2].tool_choice, "none");
@@ -948,7 +1088,7 @@ test("Byte fails over on an empty stream but never replays a partial answer", as
   }
 });
 
-test("each bilingual lab routes live work to GPT-5.4 mini and can finish on DeepSeek", async () => {
+test("all nine bilingual labs prefer DeepSeek except the OpenAI judge and support failover", async () => {
   for (const lang of ["en", "km"]) {
     const sample = lang === "km" ? "ការសិក្សា" : "education";
     const cases = [
@@ -995,6 +1135,10 @@ test("each bilingual lab routes live work to GPT-5.4 mini and can finish on Deep
       ]),
     ];
     for (const [path, fields, result] of cases) {
+      const [first, backup] =
+        path === "llm-evals/judge"
+          ? ["gpt-5.4-mini", "deepseek-flash"]
+          : ["deepseek-flash", "gpt-5.4-mini"];
       const models = [];
       const api = instance(both, async (_, options) => {
         models.push(JSON.parse(options.body).model);
@@ -1009,14 +1153,16 @@ test("each bilingual lab routes live work to GPT-5.4 mini and can finish on Deep
         const body = await res.json();
         assert.equal(
           (body.usage ?? body.meta).model,
-          fallback ? "deepseek-flash" : "gpt-5.4-mini",
+          (fallback ? backup : first) === "deepseek-flash"
+            ? "Model A"
+            : "Model B",
+        );
+        assert.doesNotMatch(
+          JSON.stringify([Object.fromEntries(res.headers), body]),
+          /openai|deepseek|gpt-5|costusd|x-lab-(provider|cost|fallback|circuit)/i,
         );
       }
-      assert.deepEqual(models, [
-        "gpt-5.4-mini",
-        "gpt-5.4-mini",
-        "deepseek-flash",
-      ]);
+      assert.deepEqual(models, [first, first, backup]);
     }
   }
 });
@@ -1042,7 +1188,7 @@ test("OpenAI alone works without exposing a DeepSeek comparison", async () => {
     async () => completion("ok"),
   );
   const res = await api.post("prompt-playground", prompt7);
-  assert.equal(res.headers.get("X-Lab-Provider"), "OpenAI");
+  assert.equal(res.headers.get("X-Lab-Provider"), null);
   assert.equal(
     (await api.post("prompt-playground", { ...prompt7, compare: true })).status,
     400,
@@ -1079,12 +1225,10 @@ test("bilingual benchmark separates fallback and incomplete trials from provider
   assert.equal(rows.length, 4);
   assert.equal(rows[0].fallbacks, 1);
   assert.equal(rows[0].completed, "1/2");
-  assert.equal(rows[0].estimatedUSD, null);
+  assert.equal(rows[0].estimatedUSD, undefined);
   assert.ok(rows.every((row) => row.fieldAccuracy === "100%"));
   assert.ok(
-    rows
-      .slice(1)
-      .every((row) => row.completed === "2/2" && Number(row.estimatedUSD) > 0),
+    rows.slice(1).every((row) => row.completed === "2/2" && row.meanMs >= 0),
   );
 });
 
@@ -1104,4 +1248,67 @@ test("with no keys, live calls stay offline and local extraction still works", a
     200,
   );
   assert.equal(attempts, 0);
+});
+
+test("Byte validates a guided reply and returns cards, expression and tour in one model call", async () => {
+  let calls = 0;
+  const api = instance(both, async () => {
+    calls++;
+    return stream7({
+      tool_calls: [
+        {
+          id: "guide1",
+          index: 0,
+          function: {
+            name: "show_work",
+            arguments: JSON.stringify({
+              items: [
+                { type: "project", slug: "demo" },
+                { type: "project", slug: "invented" },
+              ],
+              reply: "Try this project.",
+              tour: "ai",
+              mood: "wink",
+            }),
+          },
+        },
+      ],
+    });
+  });
+  const events = (await (await chat7(api)).text())
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  assert.equal(calls, 1);
+  assert.deepEqual(
+    events.map((e) => e.type),
+    ["cards", "guide", "text", "done"],
+  );
+  assert.deepEqual(
+    events[0].cards.map((c) => c.href),
+    ["/km/projects/demo"],
+  );
+  assert.deepEqual(events[1], { type: "guide", tour: "ai", mood: "wink" });
+  assert.equal(events[2].delta, "Try this project.");
+  const guide = api.load("features/chatbot/domain/guide");
+  assert.equal(
+    guide.guideCue({ mood: "unknown", tour: "https://example.org" }).tour,
+    undefined,
+  );
+  assert.equal(guide.interest("បង្ហាញបទពិសោធន៍"), "hiring");
+  assert.equal(guide.interest("I need a bilingual website"), "product");
+});
+
+test("non-renewing AI budget checks every reservation and rejects excess before dispatch", async () => {
+  let calls = 0;
+  const api = instance({ ...both, AI_TOTAL_USD_LIMIT: "0.0005" }, async () => {
+    calls++;
+    return stream7({ content: "unexpected" });
+  });
+  const ledger = api.load("shared/server/ai/total-budget");
+  assert.equal(ledger.reserveLocalTotal(500, 400), true);
+  assert.equal(ledger.reserveLocalTotal(500, 101), false);
+  assert.equal(ledger.reserveLocalTotal(500, 100), true);
+  assert.equal((await chat7(api)).status, 503);
+  assert.equal(calls, 0);
 });

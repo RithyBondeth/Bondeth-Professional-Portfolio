@@ -1,0 +1,6 @@
+Khmer Voice AI local narration
+These six synthesized audio clips were rendered from the portfolio's Khmer answer texts, with pronunciation adjustments, using the Khmer VITS voice by sengtha trained on the DDD-Cambodia speech corpus.
+Model: https://huggingface.co/sengtha/khmer-tts-female-v2/tree/c6fde511a839c4f20cdce96e2a35735d493030d2
+Dynamic narration runs the same model on device using its original tts_meta.json.
+Model, metadata and clips shared under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/

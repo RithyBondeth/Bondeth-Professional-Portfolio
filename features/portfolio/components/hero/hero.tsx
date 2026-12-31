@@ -1,4 +1,5 @@
 "use client";
+import { SectionMascot } from "@/shared/components/mascot/section-mascot";
 
 import { GlyphMoundText } from "@/shared/components/ui/glyph-mound-text";
 import type { CSSProperties } from "react";
@@ -212,6 +213,13 @@ export default function LandingHero({ lang }: { lang: Locale }) {
             <span aria-hidden className="portrait-scan z-30" />
           </div>
 
+          <div className="absolute left-0 bottom-[6%] z-10">
+            <SectionMascot
+              section="hero"
+              label={lang === "km" ? "សួស្តី" : "Welcome"}
+              className="!w-12 lg:!w-16"
+            />
+          </div>
           <div className="hero-portrait-detail absolute bottom-[2%] right-0 rounded-full border border-border/60 bg-background/92 px-3 py-1.5 shadow-[0_12px_30px_rgb(0_0_0/.12)] backdrop-blur-xl lg:px-5 lg:py-2.5">
             <div className="flex items-center gap-2.5">
               <span className="size-2.5 shrink-0 rounded-full bg-emerald-500" />

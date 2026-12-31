@@ -1,6 +1,5 @@
 import { connection } from "next/server";
 import { hasProvider } from "@/shared/server/ai/gateway";
-import { comparisonModel } from "../server/provider";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DetailProgress } from "@/shared/components/reading/detail-progress";
@@ -9,17 +8,13 @@ import { getDictionary, hasLocale } from "@/shared/i18n";
 import { getLabDefinitions } from "../domain/catalog";
 import { LabCover } from "./lab-cover";
 import { AgentLab } from "./agent-lab";
-import { PromptLab } from "./prompt-lab";
 
-import { GuardrailsLab } from "./guardrails-lab";
 import { SemanticLab } from "./semantic-lab";
 import { DocumentLab } from "./document-lab";
 import { VoiceLab } from "./voice-lab";
 export type ExperimentProps = { params: Promise<{ lang: string }> };
 const components = {
   "ai-agent": AgentLab,
-  "prompt-playground": PromptLab,
-  "ai-guardrails": GuardrailsLab,
   "semantic-search": SemanticLab,
   "document-intelligence": DocumentLab,
   "voice-ai": VoiceLab,
@@ -80,13 +75,7 @@ export async function ExperimentPage({
           </p>
         </AnimateIn>
         <AnimateIn from="up" delay={0.08} className="mt-10">
-          <Playground
-            lang={lang}
-            liveAvailable={liveAvailable}
-            comparisonAvailable={
-              slug === "prompt-playground" && !!comparisonModel()
-            }
-          />
+          <Playground lang={lang} liveAvailable={liveAvailable} />
         </AnimateIn>
       </div>
     </main>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLauncher } from "./use-launcher";
 import dynamic from "next/dynamic";
 import { MascotBuddy } from "@/shared/components/mascot/mascot-buddy";
 import type { ChatTour } from "@/features/chatbot/domain/types";
@@ -39,6 +40,7 @@ export default function DeferredPixelChatbot({
   tours: ChatTour[];
 }) {
   const [isOpen, setIsOpen] = useState<boolean | null>(null);
+  const { attach, ...launcher } = useLauncher(() => setIsOpen(!isOpen));
   const mobileReturnFocus = useRef<HTMLElement | null>(null);
   const text = lang === "km" ? launcherCopy.km : launcherCopy.en;
 
@@ -66,6 +68,7 @@ export default function DeferredPixelChatbot({
   if (isOpen !== null) {
     return (
       <PixelChatbot
+        launcher={{ ...launcher, attach }}
         lang={lang}
         tours={tours}
         isOpen={isOpen}
@@ -75,17 +78,23 @@ export default function DeferredPixelChatbot({
   }
 
   return (
-    <aside className={styles.chatbot} aria-label={text.label}>
+    <aside
+      ref={attach}
+      style={launcher.style}
+      className={styles.chatbot}
+      aria-label={text.label}
+    >
       <button
         type="button"
         className={styles.launcher}
         aria-label={text.label}
         aria-expanded="false"
-        onClick={() => setIsOpen(true)}
+        {...launcher.events}
       >
         <span className={styles.launcherGlow} />
         <MascotBuddy
           lang={lang}
+          mood={launcher.dragging ? "surprised" : undefined}
           bubble={text.bubble}
           bubbleClassName={styles.speechBubble}
           className={styles.buddy}

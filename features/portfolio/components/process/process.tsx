@@ -10,13 +10,13 @@ import {
   Rocket,
   Check,
 } from "lucide-react";
-import { RobotArt } from "@/shared/components/mascot/robot-art";
+import { SectionMascot } from "@/shared/components/mascot/section-mascot";
 import type { Locale } from "@/shared/i18n";
 
 const steps = [
   {
     icon: MessagesSquare,
-    mood: "wave",
+    role: "recommendations",
     en: [
       "Discovery",
       "We start with the people who will use the product. Show me how they handle the task today and where they get stuck.",
@@ -30,7 +30,7 @@ const steps = [
   },
   {
     icon: ListChecks,
-    mood: "think",
+    role: "current-focus",
     en: [
       "Planning",
       "We decide what belongs in the first release, what can wait and how we’ll know the product works.",
@@ -44,7 +44,7 @@ const steps = [
   },
   {
     icon: PenTool,
-    mood: "wink",
+    role: "writing",
     en: [
       "Design",
       "I map out the main steps and turn them into a prototype. You can try the flow and flag awkward moments before I build it.",
@@ -58,7 +58,7 @@ const steps = [
   },
   {
     icon: Code2,
-    mood: "surprised",
+    role: "github",
     en: [
       "Development",
       "I build one working feature at a time. We review progress together and test the tricky cases on the devices your users rely on.",
@@ -72,7 +72,7 @@ const steps = [
   },
   {
     icon: Rocket,
-    mood: "happy",
+    role: "projects",
     en: [
       "Launch & support",
       "I take the product live, walk your team through it and agree with you on how we’ll handle fixes and future updates.",
@@ -108,10 +108,7 @@ export default function Process({ lang }: { lang: Locale }) {
         </GlyphHeading>
       </h2>
       <div className="relative mt-5 grid grid-cols-5 pt-16">
-        <div
-          className="absolute inset-x-[10%] top-[86px] h-0.5 bg-border"
-          aria-hidden
-        >
+        <div className="absolute inset-x-[10%] top-[86px] h-0.5 bg-border">
           <div
             className="h-full origin-left bg-primary motion-safe:transition-transform motion-safe:duration-500"
             style={{ transform: "scaleX(" + current / 4 + ")" }}
@@ -120,7 +117,12 @@ export default function Process({ lang }: { lang: Locale }) {
             className="absolute -top-[85px] -translate-x-1/2 motion-safe:transition-[left] motion-safe:duration-500 motion-safe:ease-[cubic-bezier(.2,.85,.3,1.12)]"
             style={{ left: current * 25 + "%" }}
           >
-            <RobotArt className="size-14" mood={steps[current].mood} />
+            <SectionMascot
+              key={current}
+              className="!w-11"
+              section={steps[current].role}
+              label={title}
+            />
           </div>
         </div>
         {steps.map(({ icon: Icon, ...step }, i) => (

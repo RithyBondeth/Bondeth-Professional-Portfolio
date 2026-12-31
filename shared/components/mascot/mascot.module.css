@@ -22,8 +22,7 @@
   pointer-events: none;
 }
 
-/* Section markers share the title's first line, including wrapped Khmer text.
-   The heading provides the hover target; the artwork remains decorative. */
+/* Keep the control stationary while its contents move. */
 .sectionHeading {
   display: flex;
   align-items: flex-start;
@@ -35,12 +34,28 @@
   flex: 0 0 auto;
   width: clamp(32px, 0.95em, 54px);
   margin-top: 0.04em;
-  pointer-events: none;
+  position: relative;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 4px;
+  touch-action: manipulation;
   transition:
     translate var(--motion-feedback) var(--motion-ease-feedback),
     scale var(--motion-feedback) var(--motion-ease-feedback);
 }
 
+.sectionIcon:focus-visible {
+  outline: 2px solid var(--brand-pixel);
+  outline-offset: 4px;
+}
+.stage {
+  position: relative;
+  display: block;
+  pointer-events: none;
+  transform-origin: 50% 85%;
+}
 .sectionIcon .robot {
   width: 100%;
   height: auto;
@@ -51,71 +66,184 @@
   animation: none !important;
 }
 
-.sectionIcon[data-section-mascot="showreel"] {
-  --section-gesture: section-pop;
-}
-.sectionIcon[data-section-mascot="about"] {
-  --section-gesture: section-hello;
-}
-.sectionIcon[data-section-mascot="current-focus"] {
-  --section-gesture: section-curious;
-}
-.sectionIcon[data-section-mascot="skills"] {
-  --section-gesture: section-tinker;
-}
-.sectionIcon[data-section-mascot="experience"] {
-  --section-gesture: section-stride;
-}
-.sectionIcon[data-section-mascot="education"] {
-  --section-gesture: section-nod;
-}
-.sectionIcon[data-section-mascot="recognition"] {
-  --section-gesture: section-hop;
-}
-.sectionIcon[data-section-mascot="services"] {
-  --section-gesture: section-offer;
-}
-.sectionIcon[data-section-mascot="projects"] {
-  --section-gesture: section-hop;
-}
-.sectionIcon[data-section-mascot="github"] {
-  --section-gesture: section-tinker;
-}
-.sectionIcon[data-section-mascot="writing"] {
-  --section-gesture: section-ponder;
-}
-.sectionIcon[data-section-mascot="media"] {
-  --section-gesture: section-peek;
-}
-.sectionIcon[data-section-mascot="recommendations"] {
-  --section-gesture: section-sway;
-}
-.sectionIcon[data-section-mascot="contact"] {
-  --section-gesture: section-greet;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  .sectionIcon[data-performed] .robot {
-    transform-origin: 50% 85%;
-    animation: var(--section-gesture) 1400ms var(--motion-ease) both;
+  .sectionIcon[data-performed] .stage {
+    animation-duration: var(--scene-time);
+    animation-timing-function: ease-in-out;
+    animation-fill-mode: both;
   }
-
-  .sectionIcon[data-performed][data-section-mascot="about"] .armRight {
-    animation: section-arm-wave 1100ms ease-in-out both !important;
+  .sectionIcon[data-performed][data-section-mascot="hero"] .stage {
+    animation-name: section-hello;
   }
-
-  .sectionIcon[data-performed][data-section-mascot="contact"] .armRight {
-    animation: section-arm-wave 700ms ease-in-out 2 both !important;
+  .sectionIcon[data-performed][data-section-mascot="lost"] .stage {
+    animation-name: section-peek;
+  }
+  .sectionIcon[data-performed][data-section-mascot="sent"] .stage {
+    animation-name: section-hop;
+  }
+  .sectionIcon[data-performed][data-section-mascot="showreel"] .stage {
+    animation-name: section-pop;
+  }
+  .sectionIcon[data-performed][data-section-mascot="about"] .stage {
+    animation-name: section-hello;
+  }
+  .sectionIcon[data-performed][data-section-mascot="current-focus"] .stage {
+    animation-name: section-curious;
+  }
+  .sectionIcon[data-performed][data-section-mascot="skills"] .stage {
+    animation-name: section-tinker;
+  }
+  .sectionIcon[data-performed][data-section-mascot="experience"] .stage {
+    animation-name: section-stride;
+  }
+  .sectionIcon[data-performed][data-section-mascot="education"] .stage {
+    animation-name: section-nod;
+  }
+  .sectionIcon[data-performed][data-section-mascot="recognition"] .stage {
+    animation-name: section-hop;
+  }
+  .sectionIcon[data-performed][data-section-mascot="services"] .stage {
+    animation-name: section-offer;
+  }
+  .sectionIcon[data-performed][data-section-mascot="projects"] .stage {
+    animation-name: section-flight;
+  }
+  .sectionIcon[data-performed][data-section-mascot="github"] .stage {
+    animation-name: section-tinker;
+  }
+  .sectionIcon[data-performed][data-section-mascot="writing"] .stage {
+    animation-name: section-ponder;
+  }
+  .sectionIcon[data-performed][data-section-mascot="media"] .stage {
+    animation-name: section-peek;
+  }
+  .sectionIcon[data-performed][data-section-mascot="recommendations"] .stage {
+    animation-name: section-sway;
+  }
+  .sectionIcon[data-performed][data-section-mascot="contact"] .stage {
+    animation-name: section-greet;
+  }
+  .sectionIcon[data-phase="hover"][data-section-mascot="projects"] .stage {
+    animation-name: section-hop;
+  }
+  .sectionIcon[data-phase="hover"][data-section-mascot="hero"] .armRight {
+    animation: none !important;
+    rotate: -88deg;
+  }
+  .sectionIcon[data-phase="hover"] .robot {
+    animation: section-curious 1.4s ease-in-out;
+  }
+  .sectionIcon[data-phase="play"] .robot {
+    animation: section-pop 650ms ease-out;
+  }
+  .sectionIcon[data-performed][data-section-mascot="hero"]:not(
+      [data-phase="hover"]
+    )
+    .armRight,
+  .sectionIcon[data-performed][data-section-mascot="contact"] .armLeft {
+    animation: section-arm-wave calc(var(--scene-time) / 2) ease-in-out 2 both !important;
+  }
+  .sectionIcon[data-performed][data-section-mascot="contact"] .armLeft {
+    animation-name: left-wave !important;
+  }
+  .sectionIcon[data-phase="enter"][data-section-mascot="hero"] .eyes {
+    animation:
+      mascot-boot 380ms ease-out,
+      mascot-scan 1.4s 380ms ease-in-out !important;
+  }
+  .sectionIcon[data-performed][data-section-mascot="recognition"] .armRight {
+    animation: lift-arm var(--scene-time) ease-in-out !important;
+  }
+  .sectionIcon[data-performed][data-section-mascot="skills"] .armRight {
+    animation: work-arm calc(var(--scene-time) / 2) ease-in-out 2 !important;
+  }
+  .sectionIcon[data-performed][data-section-mascot="about"] .armLeft {
+    animation: hand-heart var(--scene-time) ease-in-out !important;
+  }
+  .sectionIcon[data-performed][data-section-mascot="lost"] .eyes {
+    animation: mascot-scan 1s ease-in-out 2 !important;
+  }
+  .sectionIcon[data-performed][data-section-mascot="lost"] .armRight {
+    animation: point-down var(--scene-time) ease-in-out !important;
+  }
+  .sectionIcon[data-performed][data-section-mascot="github"]
+    :is(.armLeft, .armRight),
+  .sectionIcon[data-performed][data-section-mascot="experience"]
+    :is(.armLeft, .armRight) {
+    animation: mascot-run-arms 210ms ease-in-out 8 alternate !important;
+  }
+  .sectionIcon[data-performed]:is(
+      [data-section-mascot="experience"],
+      [data-section-mascot="github"]
+    )
+    .armRight {
+    animation-delay: -210ms !important;
   }
 }
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .sectionHeading:hover .sectionIcon {
-    translate: 0 -2px;
-    scale: 1.05;
+@keyframes lift-arm {
+  35%,
+  70% {
+    rotate: -112deg;
+  }
+  55% {
+    rotate: -127deg;
   }
 }
-
+@keyframes work-arm {
+  50% {
+    rotate: -43deg;
+  }
+}
+@keyframes hand-heart {
+  25%,
+  65% {
+    rotate: -64deg;
+    translate: 4px -1px;
+  }
+}
+@keyframes point-down {
+  0%,
+  35% {
+    rotate: -65deg;
+  }
+  60%,
+  90% {
+    rotate: -8deg;
+  }
+}
+@keyframes left-wave {
+  25%,
+  65% {
+    rotate: 110deg;
+  }
+  45%,
+  80% {
+    rotate: 84deg;
+  }
+}
+@keyframes section-flight {
+  0% {
+    translate: -10px 4px;
+    rotate: 9deg;
+    scale: 0.8;
+  }
+  32% {
+    translate: 1px -14px;
+    rotate: 5deg;
+  }
+  55% {
+    translate: 0 -10px;
+    rotate: -4deg;
+  }
+  76% {
+    translate: 0 2px;
+    scale: 1.08 0.88;
+  }
+  90% {
+    translate: 0 -1px;
+    scale: 0.98 1.02;
+  }
+}
 @keyframes section-pop {
   0%,
   100% {
@@ -285,11 +413,11 @@
   }
   25%,
   65% {
-    rotate: -148deg;
+    rotate: -120deg;
   }
   45%,
   80% {
-    rotate: -118deg;
+    rotate: -94deg;
   }
 }
 
@@ -369,9 +497,11 @@
 /* ── Gaze: eyes drift toward the cursor (unitless --gaze-x / --gaze-y in grid
    units) and glance along the scroll direction via [data-look]. ── */
 .gaze {
+  /* Subpixel tracking keeps small eyes from snapping between device pixels. */
+  shape-rendering: geometricPrecision;
   transform: translate(
-    calc(var(--gaze-x, 0) * 1px),
-    calc(var(--gaze-y, 0) * 1px)
+    clamp(-1.25px, var(--gaze-x, 0) * 1px, 1.25px),
+    clamp(-0.7px, var(--gaze-y, 0) * 1px, 0.7px)
   );
   transition:
     transform var(--motion-feedback) cubic-bezier(0.22, 1, 0.36, 1),
@@ -379,11 +509,15 @@
 }
 
 .robot[data-look="down"] .gaze {
-  translate: 0 1.2px;
+  translate: 0 0.45px;
 }
 
 .robot[data-look="up"] .gaze {
-  translate: 0 -1.2px;
+  translate: 0 -0.45px;
+}
+
+.robot:is([data-mood="sleep"], [data-mood="load"]) .gaze {
+  transform: none;
 }
 
 .eyes {
@@ -406,7 +540,8 @@
 .armLeft,
 .armRight {
   transform-box: fill-box;
-  transform-origin: 50% 8%;
+  transform-origin: 50% 22%;
+  shape-rendering: geometricPrecision;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -414,17 +549,68 @@
     animation: mascot-float 3.6s ease-in-out infinite;
   }
 
+  .robot[data-float] .shadow {
+    animation: mascot-shadow 3.6s ease-in-out infinite;
+  }
+  .robot[data-float][data-mood="idle"] .armLeft,
+  .robot[data-float][data-mood="wave"] .armLeft {
+    animation: mascot-drift 3.6s ease-in-out infinite;
+  }
+  .robot[data-float][data-mood="idle"] .armRight {
+    animation: mascot-drift 3.6s ease-in-out infinite;
+    --rest-angle: -10deg;
+  }
+  .robot[data-float] .power {
+    filter: drop-shadow(0 0 0.5px #58e4b1);
+    animation: mascot-signal 2.8s ease-in-out infinite;
+  }
+  .robot[data-mood="think"] .power,
+  .robot[data-mood="load"] .power {
+    animation: mascot-signal 0.85s ease-in-out infinite;
+  }
+  .robot[data-mood="sleep"] .power {
+    animation: none;
+    opacity: 0.28;
+  }
+  .robot[data-float] .head {
+    transition: rotate 340ms cubic-bezier(0.2, 0.8, 0.25, 1.35);
+  }
+  .robot[data-mood="think"] .head {
+    rotate: 5deg;
+  }
+  .robot[data-mood="wink"] .head {
+    rotate: -5deg;
+  }
+  .robot[data-mood="wave"] .head {
+    rotate: -3deg;
+  }
+  .robot[data-mood="sleep"] .head {
+    rotate: 4deg;
+  }
+  .robot[data-mood="surprised"]:not([data-running]) .armLeft {
+    rotate: 52deg;
+  }
+  .robot[data-mood="surprised"]:not([data-running]) .armRight {
+    rotate: -52deg;
+  }
+  .robot[data-mood="happy"]:not([data-running]) .armLeft {
+    rotate: 24deg;
+  }
+  .robot[data-mood="happy"]:not([data-running]) .armRight {
+    rotate: -24deg;
+  }
+  .robot[data-float] :is(.armLeft, .armRight) {
+    transition: rotate 250ms ease-out;
+  }
+  .robot[data-float] .antennaTip {
+    filter: drop-shadow(0 0 1px rgb(217 119 87 / 0.55));
+  }
   .eyes {
     animation: mascot-blink 5.4s ease-in-out infinite;
   }
 
   /* Closed or arched eyes have nothing to blink. */
-  .robot:is(
-      [data-mood="happy"],
-      [data-mood="wave"],
-      [data-mood="sleep"],
-      [data-mood="wink"]
-    )
+  .robot:is([data-mood="happy"], [data-mood="sleep"], [data-mood="wink"])
     .eyes {
     animation: none;
   }
@@ -521,7 +707,38 @@
   }
 
   .robot[data-mood="wave"] .armRight {
-    rotate: -140deg;
+    rotate: -112deg;
+  }
+}
+
+.head {
+  transform-box: view-box;
+  transform-origin: 17px 24px;
+}
+.shadow {
+  opacity: 0.12;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes mascot-drift {
+  60% {
+    rotate: var(--rest-angle, 10deg);
+  }
+}
+@keyframes mascot-shadow {
+  50% {
+    scale: 0.78 0.82;
+    opacity: 0.065;
+    translate: 0 1.3px;
+  }
+}
+@keyframes mascot-signal {
+  0%,
+  100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 1;
   }
 }
 
@@ -531,7 +748,7 @@
     translate: 0 0;
   }
   50% {
-    translate: 0 -1.2px;
+    translate: 0 -3.42%;
   }
 }
 
@@ -547,18 +764,18 @@
 
 @keyframes mascot-blink {
   0%,
-  44%,
-  50%,
-  88%,
-  92%,
+  43%,
+  47%,
+  86%,
+  90%,
   100% {
     scale: 1 1;
   }
-  47% {
-    scale: 1 0.1;
+  45% {
+    scale: 1 0.06;
   }
-  90% {
-    scale: 1 0.1;
+  88% {
+    scale: 1 0.06;
   }
 }
 
@@ -568,7 +785,7 @@
     opacity: 1;
   }
   50% {
-    opacity: 0.45;
+    opacity: 0.7;
   }
 }
 
@@ -625,17 +842,17 @@
     rotate: 0deg;
   }
   to {
-    rotate: -148deg;
+    rotate: -120deg;
   }
 }
 
 @keyframes mascot-wave {
   0%,
   100% {
-    rotate: -148deg;
+    rotate: -120deg;
   }
   50% {
-    rotate: -118deg;
+    rotate: -94deg;
   }
 }
 
@@ -785,5 +1002,148 @@
   100% {
     opacity: 0;
     translate: 0 -0.9em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-carry="drag"] .robot .armLeft {
+    animation: flail 340ms ease-in-out infinite alternate;
+  }
+  [data-carry="drag"] .robot .armRight {
+    animation: flail 340ms ease-in-out -250ms infinite alternate;
+    --direction: -1;
+  }
+  [data-carry="drag"] .projectRunner {
+    rotate: -9deg;
+  }
+  [data-carry="land"] .projectRunner:not([data-running]) {
+    animation: settle 580ms ease-out;
+  }
+  .projectRunner .robot[data-mood="wave"] .head {
+    rotate: -7deg;
+    translate: -0.6px 0;
+  }
+  .projectRunner .robot[data-mood="surprised"] .bob {
+    animation: stretch 700ms ease-in-out;
+  }
+  .robot[data-action="listen"][data-mood="think"] .thinkDots {
+    animation: orbit 2.6s ease-in-out infinite;
+  }
+  .robot[data-action="talk"] .bar {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: voice 0.54s ease-in-out infinite alternate;
+  }
+  .robot[data-action="talk"] .eyes {
+    animation: mascot-blink 4.8s ease-in-out infinite;
+  }
+  .robot[data-action="charge"] .antennaTip {
+    transform-origin: bottom;
+    animation: charge 1.5s ease-in-out infinite;
+  }
+  .robot[data-variant="head"][data-mood="happy"] .bob {
+    animation: cheer 750ms ease-in-out;
+  }
+}
+@keyframes flail {
+  from {
+    rotate: calc(30deg * var(--direction, 1));
+  }
+  to {
+    rotate: calc(112deg * var(--direction, 1));
+  }
+}
+@keyframes settle {
+  0% {
+    translate: 0 -5px;
+  }
+  32% {
+    translate: 0 3px;
+    scale: 1.12 0.86;
+  }
+  62% {
+    translate: 0 -3px;
+    scale: 0.95 1.08;
+  }
+  85% {
+    translate: 0 1px;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+@keyframes stretch {
+  0%,
+  100% {
+    scale: 1;
+  }
+  24% {
+    scale: 1.1 0.87;
+  }
+  55% {
+    translate: 0 -2px;
+    scale: 0.92 1.12;
+  }
+  82% {
+    scale: 1.04 0.98;
+  }
+}
+/* Flatten the orbit so the dots never pass over the eyes. */
+@keyframes orbit {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -14px -5px;
+    opacity: 0.55;
+  }
+  50% {
+    translate: -30px 0;
+  }
+  75% {
+    translate: -14px 1px;
+    opacity: 1;
+  }
+}
+@keyframes voice {
+  0% {
+    scale: 1 0.35;
+  }
+  36% {
+    scale: 1 1.14;
+  }
+  68% {
+    scale: 1 0.6;
+  }
+  100% {
+    scale: 1 1;
+  }
+}
+@keyframes charge {
+  0% {
+    scale: 0.65 0.25;
+    opacity: 0.4;
+  }
+  75%,
+  100% {
+    scale: 1;
+    opacity: 1;
+    filter: drop-shadow(0 0 1px var(--brand-pixel));
+  }
+}
+@keyframes cheer {
+  25% {
+    translate: 0 -3px;
+    rotate: -8deg;
+  }
+  55% {
+    translate: 0 -1px;
+    rotate: 6deg;
+  }
+  80% {
+    translate: 0 -1px;
+    rotate: -3deg;
   }
 }

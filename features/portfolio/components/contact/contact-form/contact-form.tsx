@@ -1,6 +1,7 @@
 "use client";
 
-import { RobotArt } from "@/shared/components/mascot/robot-art";
+import { SectionMascot } from "@/shared/components/mascot/section-mascot";
+
 import { takeInquiry } from "../inquiry-link";
 import { offerings } from "../../../lib/inquiry";
 import { useState, useEffect } from "react";
@@ -90,7 +91,11 @@ export default function ContactForm(props: { lang: Locale }) {
         role="status"
         className="contact-success-pop rounded-lg border border-status-success/25 bg-status-success/5 p-8 text-center"
       >
-        <RobotArt mood="happy" className="mx-auto mb-4 size-16" />
+        <SectionMascot
+          section="sent"
+          label={t.successTitle}
+          className="mx-auto mb-4 !w-14"
+        />
         <h3 className="text-status-success font-bold mb-2">{t.successTitle}</h3>
         <p className="text-muted-foreground text-sm">{t.successBody}</p>
         <button

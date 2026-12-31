@@ -1,4 +1,5 @@
 import "server-only";
+import { guideCue } from "../domain/guide";
 
 import { getLabDefinitions } from "@/features/labs/domain/catalog";
 import { getAllPosts } from "@/features/blog/server";
@@ -6,6 +7,8 @@ import { getDictionary, type Locale } from "@/shared/i18n";
 import { getProjects } from "@/features/portfolio/data/localized-content";
 import {
   CHAT_SECTIONS,
+  paths,
+  expressions,
   type ChatCard,
   type ChatCardKind,
   type ChatSection,
@@ -13,11 +16,8 @@ import {
 } from "@/features/chatbot/domain/types";
 
 /**
- * Byte's tools. Both are read-only lookups against content the site already
- * renders: the model only ever names a slug or a section, and this module
- * decides whether it exists and what the card says. A hallucinated slug comes
- * back to the model as "not found" instead of reaching the visitor as a dead
- * link.
+ * Byte can suggest an expression and a tour. Section links and cards are
+ * resolved here from approved IDs and public portfolio data.
  */
 
 const MAX_CARDS = 3;
@@ -35,6 +35,7 @@ const SECTION_LABELS: Record<Locale, Record<ChatSection, string>> = {
     projects: "Projects",
     writing: "Labs & writing",
     media: "Videos",
+    showreel: "Showreel",
     recommendations: "Professional references",
     contact: "Contact",
   },
@@ -50,12 +51,39 @@ const SECTION_LABELS: Record<Locale, Record<ChatSection, string>> = {
     projects: "គម្រោង",
     writing: "ពិសោធន៍ និងអត្ថបទ",
     media: "វីដេអូ",
+    showreel: "វីដេអូណែនាំ",
     recommendations: "អនុសាសន៍",
     contact: "ទំនាក់ទំនង",
   },
 };
 
+const presentation = {
+  reply: {
+    type: "string",
+    description: "Short, grounded answer in the visitor’s language. No links.",
+  },
+  mood: { type: "string", enum: expressions },
+  tour: {
+    type: "string",
+    enum: paths,
+    description: "Optional relevant next step. Omit if unsure.",
+  },
+} as const;
+
 export const CHAT_TOOLS = [
+  {
+    type: "function",
+    function: {
+      name: "guide",
+      description:
+        "Answer with an expression and optionally suggest a guided tour.",
+      parameters: {
+        type: "object",
+        properties: presentation,
+        required: ["reply", "mood"],
+      },
+    },
+  },
   {
     type: "function",
     function: {
@@ -65,6 +93,7 @@ export const CHAT_TOOLS = [
       parameters: {
         type: "object",
         properties: {
+          ...presentation,
           items: {
             type: "array",
             maxItems: MAX_CARDS,
@@ -81,7 +110,7 @@ export const CHAT_TOOLS = [
             },
           },
         },
-        required: ["items"],
+        required: ["items", "reply", "mood"],
       },
     },
   },
@@ -94,9 +123,10 @@ export const CHAT_TOOLS = [
       parameters: {
         type: "object",
         properties: {
+          ...presentation,
           section: { type: "string", enum: [...CHAT_SECTIONS] },
         },
-        required: ["section"],
+        required: ["section", "reply", "mood"],
       },
     },
   },
@@ -164,10 +194,10 @@ export function describeCatalogForPrompt(catalog: Catalog) {
       .map(([slug, card]) => `- ${slug}: ${card.title}`)
       .join("\n");
 
-  return `Tools:
-- show_work: when the visitor wants to see work, examples, projects, articles, or labs — or when one would clearly answer better than prose — call it with the 1–3 most relevant items, then add 1–3 sentences on why they are relevant. The cards appear above your reply and already carry titles and links, so do not repeat URLs or list the items again.
-- open_section: when the visitor wants to go somewhere on this site (contact Bondeth, see his services, skills, experience, videos), call it. Use process for delivery stages and recognition for public awards. For a project brief, direct visitors to the project planner button at the top of this chat. Do not claim to send a contact request.
-- Only use slugs from the catalog below. If nothing fits, answer without a tool.
+  return `Use one tool at most. Include the complete answer in reply (1–3 sentences). Choose wave to welcome, think for a tradeoff, happy for a useful discovery, wink for a tip, surprised for a milestone, idle for a neutral answer. Consider the conversation, prioritizing the latest question. Suggest tour hiring for recruiters, product for building or pricing, ai for experiments, only if relevant. Never infer sensitive traits. A tour is optional and starts only on click. When recommending a tour, name its actual first stop. Hiring starts at Experience, product at Services, and AI at Current Focus (before the demos in Writing).
+- show_work: choose 1–3 exact slugs below and explain why they fit. Cards provide links.
+- open_section: only when asked to navigate. For a brief, point to Plan a project. Never claim a request was sent.
+- guide: when a visitor would benefit from a tour or a conversational reaction. Otherwise answer directly in text.
 
 Projects:
 ${list("project")}
@@ -184,6 +214,7 @@ export interface ToolOutcome {
   result: string;
   /** What the visitor sees, if anything. */
   event?: ChatStreamEvent;
+  answer?: { reply: string; cue: ReturnType<typeof guideCue> };
 }
 
 function parseArguments(raw: string): Record<string, unknown> | null {
@@ -205,6 +236,10 @@ export function executeChatTool(
 ): ToolOutcome {
   const args = parseArguments(rawArguments);
   if (!args) return { result: "Invalid arguments. Answer without this tool." };
+
+  const reply = typeof args.reply === "string" ? args.reply.trim() : "";
+  const answer = reply ? { reply, cue: guideCue(args) } : undefined;
+  if (name === "guide") return { answer, result: "Answer in prose." };
 
   if (name === "show_work") {
     const requested = Array.isArray(args.items)
@@ -237,6 +272,7 @@ export function executeChatTool(
       .join("; ");
     return {
       result: `Shown to the visitor as cards: ${shown}.${missing.length ? ` Not found: ${missing.join(", ")}.` : ""} Now write a short intro to them.`,
+      answer,
       event: { type: "cards", cards },
     };
   }
@@ -249,6 +285,7 @@ export function executeChatTool(
     const label = SECTION_LABELS[lang][section];
     return {
       result: `The visitor was given a link to the "${label}" section of the homepage. Briefly say what they will find there.`,
+      answer,
       event: { type: "section", section, label, href: `/${lang}#${section}` },
     };
   }

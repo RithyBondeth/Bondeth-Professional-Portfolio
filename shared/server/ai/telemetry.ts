@@ -84,18 +84,8 @@ export function observe(
     const ms = Math.round(performance.now() - start);
     if (stats.calls !== stats.reported) stats.costUsd = null;
     response.headers.set("Server-Timing", "lab;dur=" + ms);
-    response.headers.set("X-Lab-Retries", String(stats.retries));
-    if (stats.circuit) response.headers.set("X-Lab-Circuit", "open");
-    if (stats.providers.length)
-      response.headers.set(
-        "X-Lab-Provider",
-        [...new Set(stats.providers)].join(", "),
-      );
-    response.headers.set("X-Lab-Fallbacks", String(stats.fallbacks));
     response.headers.set("X-Lab-Calls", String(stats.calls));
     response.headers.set("X-Lab-Tokens", String(stats.tokens));
-    if (stats.costUsd !== null)
-      response.headers.set("X-Lab-Cost-USD", String(stats.costUsd));
     if (process.env.LABS_METRICS_LOG === "1") {
       console.info(
         JSON.stringify({

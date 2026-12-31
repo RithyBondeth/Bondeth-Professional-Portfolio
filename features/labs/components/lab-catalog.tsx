@@ -1,12 +1,9 @@
+import { SemanticCover } from "./semantic-cover";
 import {
   Bot,
-  ShieldCheck,
   Orbit,
   FileScan,
   AudioLines,
-  Check,
-  LockKeyhole,
-  TextCursorInput,
   FileText,
   ArrowRight,
   BadgeCheck,
@@ -144,77 +141,9 @@ export function getLabCatalog(labs: Dictionary["labs"]): LabEntry[] {
       ),
     },
     {
-      ...definitions["prompt-playground"],
-      icon: TextCursorInput,
-      visual: (
-        <div
-          aria-hidden
-          className="grid w-full max-w-56 grid-cols-2 gap-3 pt-5"
-        >
-          {["A", "B"].map((key, i) => (
-            <div
-              key={key}
-              className="rounded-xl border border-border/70 bg-card p-3 font-mono text-xs text-primary shadow-sm"
-            >
-              {key}
-              {[95, 66, 80].map((w) => (
-                <div
-                  key={w}
-                  className="mt-2 h-1.5 rounded-full bg-primary/30"
-                  style={{ width: (i ? 150 - w : w) + "%" }}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-      ),
-    },
-    {
-      ...definitions["ai-guardrails"],
-      icon: ShieldCheck,
-      visual: (
-        <div aria-hidden className="mt-4 text-primary">
-          <div className="grid gap-2">
-            {[Check, LockKeyhole].map((Icon, i) => (
-              <div
-                key={i}
-                className="flex items-center gap-3 rounded-lg border border-border/60 bg-card px-4 py-3 shadow-sm"
-              >
-                <Icon size={16} />
-                <div className="h-2 w-24 rounded-full bg-primary/20" />
-                <span className="font-mono text-xs">{i ? "••••" : "✓"}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-    {
       ...definitions["semantic-search"],
       icon: Orbit,
-      visual: (
-        <div aria-hidden className="mt-4 text-primary">
-          <div className="relative grid size-32 place-items-center rounded-full border border-primary/25">
-            <div className="grid size-20 place-items-center rounded-full border border-primary/40">
-              <Search size={20} />
-            </div>
-            {[
-              [22, 32],
-              [55, 16],
-              [78, 63],
-              [30, 70],
-              [88, 23],
-              [6, 63],
-            ].map(([x, y], i) => (
-              <span
-                key={i}
-                style={{ left: x + "%", top: y + "%" }}
-                className="absolute size-2.5 rounded-full bg-primary shadow-sm"
-              />
-            ))}
-          </div>
-        </div>
-      ),
+      visual: <SemanticCover />,
     },
     {
       ...definitions["document-intelligence"],

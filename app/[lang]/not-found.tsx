@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
-import { RobotArt } from "@/shared/components/mascot/robot-art";
+import { SectionMascot } from "@/shared/components/mascot/section-mascot";
 
 export const metadata: Metadata = {
   title: "404 — Page Not Found",
@@ -26,7 +26,7 @@ export default function NotFound() {
         />
 
         <div className="relative">
-          <RobotArt mood="surprised" float className="mx-auto h-24 w-auto" />
+          <SectionMascot section="lost" label="404" className="mx-auto !w-20" />
           <p className="mt-6 text-sm font-semibold text-primary">
             A different path · <span lang="km">ផ្លូវផ្សេង</span>
           </p>

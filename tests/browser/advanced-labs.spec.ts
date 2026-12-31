@@ -1,13 +1,13 @@
+import { portfolioSource } from "../../features/labs/domain/rag-retrieval";
+import { khmerSentences } from "../../features/labs/lib/khmer-speech";
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 const labs = [
   "structured-output",
   "llm-evals",
-  "prompt-playground",
   "rag-retrieval",
   "semantic-search",
   "ai-agent",
-  "ai-guardrails",
   "document-intelligence",
   "voice-ai",
 ];
@@ -34,6 +34,9 @@ for (const lang of ["en", "km"]) {
       await button.press("Enter");
       await expect(button).toHaveAttribute("aria-expanded", "true");
       await expect.soft(page.locator("main"), lab).toBeVisible();
+      await expect(page.locator("main")).not.toContainText(
+        /OpenAI|DeepSeek|gpt-5|estimated cost/i,
+      );
       expect
         .soft(
           await page.evaluate(
@@ -161,9 +164,12 @@ test("labs Khmer voice transcribes interim words, stops on silence and interrupt
         }
       },
     });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class {},
+    });
     Object.defineProperty(window, "speechSynthesis", {
       value: {
-        getVoices: () => [],
+        getVoices: () => [{ lang: "km-KH", name: "Khmer test voice" }],
         speak: (u: SpeechSynthesisUtterance) => {
           document.body.dataset.reading = "yes";
           u.onstart?.(new Event("start") as SpeechSynthesisEvent);
@@ -186,21 +192,161 @@ test("labs Khmer voice transcribes interim words, stops on silence and interrupt
   await mic.click();
   await expect(page.locator("body")).not.toHaveAttribute("data-reading", "yes");
 });
-test("labs prompt variables render safely and missing names block a run", async ({
+for (const lang of ["en", "km"]) {
+  test(
+    lang + " archived demos return to the advanced catalog",
+    async ({ page }) => {
+      for (const slug of ["ai-guardrails", "prompt-playground"]) {
+        await page.goto("/" + lang + "/labs/" + slug);
+        await expect(page).toHaveURL(new RegExp("/" + lang + "/labs$"));
+        await expect(page.locator("main article")).toHaveCount(labs.length);
+        await expect(page.locator('main a[href$="/' + slug + '"]')).toHaveCount(
+          0,
+        );
+      }
+    },
+  );
+}
+
+test("Semantic Search cover follows pointer, keyboard and reduced motion on both surfaces", async ({
   page,
 }) => {
-  await page.goto("/en/labs/prompt-playground");
-  await page.getByText("Variables and scoring rules").click();
-  await page.locator("#template-A").fill("For {{audience}} · {{input}}");
-  const run = page.locator("form button[type=submit]");
-  await expect(run).toBeDisabled();
-  await page.getByLabel(/Additional variables/).fill('{"audience":"សិស្ស"}');
-  await page.getByLabel(/Required terms/).fill("សិស្ស");
-  await run.click();
-  await expect(
-    page.locator(".technical-palette article").first(),
-  ).toContainText("For សិស្ស");
-  await expect(
-    page.locator(".technical-palette article").first(),
-  ).toContainText("Term coverage · 100%");
+  for (const path of ["/en/labs", "/km"]) {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(path, { waitUntil: "domcontentloaded" });
+    const cover = page.locator("[data-semantic-cover]");
+    const card = page.locator("article").filter({ has: cover }).last();
+    const lens = cover
+      .locator("g")
+      .filter({ has: page.locator('circle[r="59"]') });
+    await expect(cover).toBeVisible();
+    await cover.scrollIntoViewIfNeeded();
+    await card.hover();
+    await expect(lens).not.toHaveCSS("transform", "none");
+    await page.mouse.move(0, 0);
+    await expect(lens).toHaveCSS("transform", "none");
+    await card.locator('a[href$="/labs/semantic-search"]').focus();
+    await expect(lens).not.toHaveCSS("transform", "none");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(lens).toHaveCSS("transform", "none");
+    await expect(cover).toHaveAttribute("aria-hidden", "true");
+  }
+});
+
+test("Khmer voice keeps the final transcript and uses a local clip when no system voice matches", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechRecognition", {
+      value: class {
+        onresult?: (e: unknown) => void;
+        onend?: () => void;
+        start() {
+          this.onresult?.({ results: [[{ transcript: "តើគាត់" }]] });
+        }
+        stop() {
+          this.onresult?.({
+            results: [[{ transcript: "តើគាត់បានសិក្សានៅទីណា" }]],
+          });
+          this.onend?.();
+        }
+        abort() {}
+      },
+    });
+    Object.defineProperty(window, "speechSynthesis", {
+      value: { getVoices: () => [{ lang: "en-US" }] },
+    });
+    const original = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      this.muted = true;
+      this.addEventListener("playing", () => {
+        document.body.dataset.voice = this.src;
+      });
+      this.addEventListener("pause", () => {
+        delete document.body.dataset.voice;
+      });
+      return original.call(this);
+    };
+  });
+  await page.goto("/km/labs/voice-ai");
+  await expect(page.getByRole("scrollbar")).toBeVisible();
+  const mic = page.locator("main form button").first();
+  await mic.click();
+  await mic.click();
+  await expect(page.locator("main form textarea")).toHaveValue(
+    "តើគាត់បានសិក្សានៅទីណា",
+  );
+  await page.getByRole("button", { name: "ស្វែងរកចម្លើយ" }).click();
+  await page.getByRole("button", { name: "អានចម្លើយ" }).click();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-voice",
+    /voice\/km\/education\.mp3$/,
+  );
+  await mic.click();
+  await expect(page.locator("body")).not.toHaveAttribute("data-voice", /.+/);
+});
+
+test("Khmer voice splits long replies and skips citations", () => {
+  expect(khmerSentences("គាត់ប្រើ AI។ [khmer-profile] នៅ Phnom Penh។")).toEqual(
+    ["គាត់ប្រើ អេ អាយ។", "នៅ ភ្នំពេញ។"],
+  );
+  const text = "ភ្នំពេញ".repeat(55);
+  const parts = khmerSentences(text);
+  expect(parts.join("")).toBe(text);
+  expect(parts.every((part) => part.length <= 150)).toBe(true);
+});
+
+test("dynamic Khmer voice loads on demand without a device voice", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "speechSynthesis", {
+      value: { getVoices: () => [] },
+    });
+  });
+  const source = portfolioSource("khmer-profile")!;
+  const answer = "គាត់រស់នៅរាជធានីភ្នំពេញ។ [khmer-profile]";
+  await page.route("**/api/labs/ai-agent", (route) =>
+    route.fulfill({
+      json: {
+        query: "location",
+        matches: [{ id: source.id, title: source.title, score: 1 }],
+        sources: [source],
+        answer,
+        stages: [{ action: "answer", endMs: 1 }],
+      },
+    }),
+  );
+  let loads = 0;
+  await page.route("**/voice/km/synthesize.mjs", (route) => {
+    loads++;
+    return route.fulfill({
+      contentType: "application/javascript",
+      body: `
+      self.onmessage=async({data})=>{
+        if(data.length!==1 || data[0]!=="គាត់រស់នៅរាជធានីភ្នំពេញ។") return self.postMessage({error:true});
+        self.postMessage({progress:42});
+        const clip=await (await fetch('/voice/km/silence.wav')).blob();
+        setTimeout(()=>self.postMessage({clip,last:true}),500);
+      }`,
+    });
+  });
+  await page.goto("/km/labs/voice-ai");
+  await page.getByRole("scrollbar").waitFor();
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.locator("form textarea").fill("តើគាត់រស់នៅទីក្រុងណា?");
+  await button("ម៉ូដែលផ្ទាល់").click();
+  await button("ដំណើរការ AI ផ្ទាល់").click();
+  await expect(page.locator(".technical-palette")).toContainText(answer);
+  expect(loads).toBe(0);
+  const read = button("អានចម្លើយ");
+  await read.click();
+  await expect(page.locator(".technical-palette")).toContainText("42%");
+  await button("បញ្ឈប់").click();
+  await expect(read).toBeVisible();
+  await read.click();
+  await expect(page.locator(".technical-palette")).toContainText("សំឡេងដំបូង");
+  await expect(read).toBeVisible();
 });

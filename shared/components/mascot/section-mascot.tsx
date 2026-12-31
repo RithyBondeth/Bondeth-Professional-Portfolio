@@ -1,85 +1,148 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useParams } from "next/navigation";
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
-import { isMotionReduced } from "@/shared/lib/motion-preference";
-import { RobotArt } from "@/shared/components/mascot/robot-art";
-import type { RobotMood } from "@/shared/components/mascot/robot-geometry";
-import { useMascotGaze } from "@/shared/components/mascot/use-mascot-gaze";
-import styles from "@/shared/components/mascot/mascot.module.css";
+import { RobotArt } from "./robot-art";
+import type { RobotMood } from "./robot-geometry";
+import { useMascotGaze } from "./use-mascot-gaze";
+import { ByteProps } from "./byte-props";
+import styles from "./mascot.module.css";
 
-const SECTION_MOODS = {
-  showreel: "surprised",
-  about: "wave",
-  "current-focus": "think",
-  skills: "idle",
-  experience: "happy",
-  education: "wink",
-  recognition: "happy",
-  services: "wave",
-  projects: "happy",
-  github: "think",
-  writing: "think",
-  media: "surprised",
-  recommendations: "happy",
-  contact: "wave",
-} as const satisfies Record<string, RobotMood>;
+// Rest, entrance, hover and activation faces. The accessories share this clock.
+const roles = {
+  hero: ["idle", "wave", "happy", "wink"],
+  showreel: ["idle", "surprised", "wink", "happy"],
+  about: ["idle", "happy", "wave", "wink"],
+  "current-focus": ["idle", "think", "surprised", "happy"],
+  skills: ["idle", "wink", "think", "happy"],
+  experience: ["idle", "happy", "wink", "wave"],
+  education: ["idle", "think", "happy", "wink"],
+  recognition: ["happy", "happy", "wink", "surprised"],
+  services: ["idle", "think", "wink", "happy"],
+  projects: ["idle", "happy", "surprised", "wink"],
+  github: ["idle", "think", "wink", "happy"],
+  writing: ["idle", "think", "happy", "wink"],
+  media: ["idle", "wink", "surprised", "happy"],
+  recommendations: ["happy", "happy", "think", "wink"],
+  contact: ["idle", "wave", "wink", "happy"],
+  sent: ["happy", "happy", "wave", "wink"],
+  lost: ["surprised", "surprised", "think", "wink"],
+} as const satisfies Record<
+  string,
+  readonly [RobotMood, RobotMood, RobotMood, RobotMood]
+>;
 
-export type MascotSection = keyof typeof SECTION_MOODS;
+export type MascotSection = keyof typeof roles;
+type Action = "enter" | "hover" | "play";
+const durations = { enter: 2400, hover: 1400, play: 2100 };
 
-/** A decorative gesture on entry and hover, with cursor gaze while visible. */
-export function SectionMascot({ section }: { section: MascotSection }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const reducedMotion = useReducedMotion();
+export function SectionMascot({
+  section,
+  label,
+  className,
+}: {
+  section: MascotSection;
+  label?: string;
+  className?: string;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const reduced = useReducedMotion();
+  const { lang } = useParams();
   const [visible, setVisible] = useState(false);
-  useMascotGaze(ref, { enabled: visible && !reducedMotion, range: 1.8 });
+  const [cue, setCue] = useState<{ action: Action; id: number } | null>(null);
+  const serial = useRef(0);
+  const entered = useRef(false);
+  useMascotGaze(ref, { enabled: visible && !reduced, range: 1.3 });
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || reducedMotion) return;
-
+    if (!el) return;
+    let pendingUntil = 0;
+    const guide = () => {
+      const box = el.getBoundingClientRect();
+      if (box.top >= 0 && box.bottom <= window.innerHeight) {
+        setCue({ action: "play", id: ++serial.current });
+      } else pendingUntil = performance.now() + 3500;
+    };
+    el.addEventListener("byte:guide", guide);
     const observer = new IntersectionObserver(
-      (entries) => {
-        const inView = entries.some((entry) => entry.isIntersecting);
-        setVisible(inView);
-        if (inView && !isMotionReduced()) el.dataset.performed = "true";
+      ([entry]) => {
+        const active = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+        setVisible(active);
+        if (!active) setCue(null);
+        else if (pendingUntil > performance.now()) {
+          pendingUntil = 0;
+          entered.current = true;
+          setCue({ action: "play", id: ++serial.current });
+        } else if (!entered.current && !reduced) {
+          entered.current = true;
+          // A fast keyboard activation can arrive before the observer callback.
+          const entrance = { action: "enter", id: ++serial.current } as const;
+          setCue((current) => current ?? entrance);
+        }
       },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.6 },
+      { threshold: [0, 0.35] },
     );
     observer.observe(el);
-    return () => observer.disconnect();
-  }, [reducedMotion]);
+    return () => {
+      el.removeEventListener("byte:guide", guide);
+      observer.disconnect();
+    };
+  }, [reduced]);
 
   useEffect(() => {
-    const el = ref.current;
-    const heading = el?.closest("h2");
-    if (!el || !heading || reducedMotion) return;
+    if (!cue) return;
+    const timer = window.setTimeout(
+      () => setCue(null),
+      reduced ? 1200 : durations[cue.action],
+    );
+    return () => window.clearTimeout(timer);
+  }, [cue, reduced]);
 
-    const replay = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || isMotionReduced()) return;
-      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
-        return;
-      el.dataset.performed = "true";
-      // Rewind existing CSS animations without remounting the SVG or losing
-      // its gaze. The title's entire area is a generous hover target.
-      for (const animation of el.getAnimations({ subtree: true })) {
-        animation.currentTime = 0;
-        animation.play();
-      }
-    };
-
-    heading.addEventListener("pointerenter", replay);
-    return () => heading.removeEventListener("pointerenter", replay);
-  }, [reducedMotion]);
-
+  const action = cue?.action;
+  const mood =
+    roles[section][
+      action === "play"
+        ? 3
+        : action === "hover"
+          ? 2
+          : action === "enter"
+            ? 1
+            : 0
+    ];
+  const name = lang === "km" ? "លេងជាមួយ Byte" : "Play with Byte";
   return (
-    <span
+    <button
+      type="button"
       ref={ref}
-      className={styles.sectionIcon}
+      className={`${styles.sectionIcon} ${className ?? ""}`}
+      aria-label={label ? `${name} · ${label}` : name}
       data-section-mascot={section}
-      aria-hidden="true"
+      data-phase={action ?? "rest"}
+      data-performed={!!action || undefined}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse" && !reduced && action !== "play")
+          setCue({ action: "hover", id: ++serial.current });
+      }}
+      onClick={() => setCue({ action: "play", id: ++serial.current })}
     >
-      <RobotArt mood={SECTION_MOODS[section]} />
-    </span>
+      <span
+        className={styles.stage}
+        key={cue?.id ?? 0}
+        style={
+          {
+            "--scene-time": `${action ? durations[action] : 0}ms`,
+          } as React.CSSProperties
+        }
+      >
+        <RobotArt mood={mood} boot={section === "hero" && action === "enter"} />
+        <ByteProps
+          section={section}
+          active={!!action}
+          surprise={action === "play"}
+        />
+      </span>
+    </button>
   );
 }

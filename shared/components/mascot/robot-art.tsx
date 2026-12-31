@@ -35,6 +35,9 @@ function Pixels({
           y={y}
           width={width}
           height={height}
+          className={
+            paint === "light" || paint === "led" ? styles.power : undefined
+          }
           fill={palette[paint]}
         />
       ))}
@@ -60,6 +63,8 @@ export function RobotArt({
   float = false,
   boot = false,
   running = false,
+  action,
+  look,
   title,
 }: {
   mood?: RobotMood;
@@ -73,6 +78,8 @@ export function RobotArt({
   boot?: boolean;
   /** Brief running gait for the Projects entrance. */
   running?: boolean;
+  action?: "talk" | "listen" | "charge";
+  look?: "down" | "up";
   /** Accessible name; omitted means decorative. */
   title?: string;
 }) {
@@ -89,6 +96,8 @@ export function RobotArt({
       data-variant={variant}
       data-float={float || undefined}
       data-boot={boot || undefined}
+      data-action={action}
+      data-look={look}
       data-running={running || undefined}
       shapeRendering="crispEdges"
       role={title ? "img" : undefined}
@@ -98,6 +107,16 @@ export function RobotArt({
       xmlns="http://www.w3.org/2000/svg"
     >
       <g className={styles.lean}>
+        {float && variant === "full" && (
+          <ellipse
+            className={styles.shadow}
+            cx="17"
+            cy="41"
+            rx="10"
+            ry="1.1"
+            fill={palette.ink}
+          />
+        )}
         <g className={styles.bob}>
           {variant === "full" && (
             <>
@@ -106,48 +125,63 @@ export function RobotArt({
                 palette={palette}
                 className={styles.armLeft}
               />
-              <Pixels rects={ROBOT_TORSO} palette={palette} />
               <Pixels
                 rects={ROBOT_ARM_RIGHT}
                 palette={palette}
                 className={styles.armRight}
               />
+              <Pixels rects={ROBOT_TORSO} palette={palette} />
             </>
           )}
-          <Pixels rects={ROBOT_EARS} palette={palette} />
-          <Pixels rects={ROBOT_ANTENNA_STEM} palette={palette} />
-          <Pixels
-            rects={ROBOT_ANTENNA_TIP}
-            palette={palette}
-            className={styles.antennaTip}
-          />
-          <Pixels rects={ROBOT_HEAD} palette={palette} />
-
-          <g className={styles.gaze}>
-            <g className={styles.eyes}>
-              <Pixels rects={face.eyes} palette={palette} />
-            </g>
-          </g>
-          {face.cheeks && (
+          <g className={styles.head}>
+            <Pixels rects={ROBOT_EARS} palette={palette} />
+            <Pixels rects={ROBOT_ANTENNA_STEM} palette={palette} />
             <Pixels
-              rects={face.cheeks}
+              rects={ROBOT_ANTENNA_TIP}
               palette={palette}
-              className={styles.cheeks}
+              className={styles.antennaTip}
             />
-          )}
-          <g className={styles.mouth}>
-            {face.mouth.map(([x, y, width, height, paint], index) => (
-              <rect
-                key={`${x}-${y}`}
-                x={x}
-                y={y}
-                width={width}
-                height={height}
-                fill={palette[paint]}
-                className={styles.mouthPixel}
-                style={{ "--i": index } as CSSProperties}
+            <Pixels rects={ROBOT_HEAD} palette={palette} />
+
+            <g className={styles.gaze}>
+              <g className={styles.eyes}>
+                <Pixels rects={face.eyes} palette={palette} />
+              </g>
+            </g>
+            {face.cheeks && (
+              <Pixels
+                rects={face.cheeks}
+                palette={palette}
+                className={styles.cheeks}
               />
-            ))}
+            )}
+            <g className={styles.mouth}>
+              {action === "talk"
+                ? [2, 3, 2, 3, 2].map((height, index) => (
+                    <rect
+                      key={index}
+                      className={styles.bar}
+                      x={12.5 + index * 2}
+                      y={19 - height / 2}
+                      width="1.3"
+                      height={height}
+                      fill={palette.peach}
+                      style={{ animationDelay: index * -0.13 + "s" }}
+                    />
+                  ))
+                : face.mouth.map(([x, y, width, height, paint], index) => (
+                    <rect
+                      key={`${x}-${y}`}
+                      x={x}
+                      y={y}
+                      width={width}
+                      height={height}
+                      fill={palette[paint]}
+                      className={styles.mouthPixel}
+                      style={{ "--i": index } as CSSProperties}
+                    />
+                  ))}
+            </g>
           </g>
         </g>
 

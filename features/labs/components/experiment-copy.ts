@@ -2,11 +2,12 @@ export const experimentCopy = {
   en: {
     local: "Local",
     live: "Live model",
+    runLive: "Run Live AI",
     mode: "Run mode",
     pending: "Running…",
     cancel: "Cancel",
     privacy:
-      "Live runs send your text to OpenAI or DeepSeek. Avoid private data.",
+      "Live runs send your text to an external AI service. Avoid private data.",
     failed:
       "The model could not complete this run. Try again or switch to local mode.",
     limited: "Usage limit reached. Try again later or use local mode.",
@@ -78,11 +79,12 @@ export const experimentCopy = {
   km: {
     local: "ក្នុងទំព័រ",
     live: "ម៉ូដែលផ្ទាល់",
+    runLive: "ដំណើរការ AI ផ្ទាល់",
     mode: "របៀបដំណើរការ",
     pending: "កំពុងដំណើរការ…",
     cancel: "បោះបង់",
     privacy:
-      "ការប្រើម៉ូដែលផ្ទាល់នឹងផ្ញើអត្ថបទទៅ OpenAI ឬ DeepSeek។ កុំបញ្ចូលព័ត៌មានឯកជន។",
+      "ការប្រើម៉ូដែលផ្ទាល់នឹងផ្ញើអត្ថបទទៅ សេវា AI ខាងក្រៅ។ កុំបញ្ចូលព័ត៌មានឯកជន។",
     failed: "ម៉ូដែលមិនអាចបញ្ចប់បានទេ។ សូមសាកល្បងម្ដងទៀត ឬប្រើរបៀបក្នុងទំព័រ។",
     limited: "ដល់កម្រិតប្រើប្រាស់។ សូមសាកល្បងពេលក្រោយ ឬប្រើរបៀបក្នុងទំព័រ។",
     goal: "គោលដៅស្រាវជ្រាវ",

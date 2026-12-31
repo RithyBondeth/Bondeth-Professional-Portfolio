@@ -67,7 +67,7 @@ const MAX_TOTAL_LENGTH = 6_000;
 const RATE_LIMIT = 12;
 const RATE_WINDOW_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 25_000;
-/** Round one may call tools; round two must answer in prose. */
+/** Allow a repair only for malformed or unrecognized tool calls. */
 const MAX_ROUNDS = 2;
 function parseMessages(value: unknown): ChatMessage[] | null {
   if (
@@ -303,7 +303,7 @@ export async function POST(request: Request) {
               tools: CHAT_TOOLS,
               tool_choice: round < MAX_ROUNDS ? "auto" : "none",
               temperature: 0.25,
-              maxTokens: 450,
+              maxTokens: 360,
               stream: true,
             },
             async (response) => {
@@ -332,6 +332,7 @@ export async function POST(request: Request) {
             })),
           });
 
+          let answered = false;
           for (const call of toolCalls) {
             const outcome = executeChatTool(
               call.name,
@@ -339,8 +340,17 @@ export async function POST(request: Request) {
               catalog,
               lang,
             );
-            if (outcome.event) {
-              send(outcome.event);
+            if (outcome.event) send(outcome.event);
+            if (outcome.answer) {
+              send({ type: "guide", ...outcome.answer.cue });
+              if (!text.trim())
+                send({ type: "text", delta: outcome.answer.reply });
+            }
+            // Valid cards and jumps are useful on their own. A second model
+            // call to describe the same content doubles the context cost.
+            if (outcome.answer || outcome.event) {
+              answered = true;
+              break;
             }
             conversation.push({
               role: "tool",
@@ -349,6 +359,7 @@ export async function POST(request: Request) {
               content: outcome.result,
             });
           }
+          if (answered || text.trim()) break;
         }
       } catch (error) {
         ready(
@@ -376,6 +387,16 @@ export async function POST(request: Request) {
     },
   });
   const status = await opened;
+  if (status === 503)
+    return noStoreJson(
+      {
+        error:
+          lang === "km"
+            ? "ការជជែក AI មិនអាចប្រើបានឥឡូវនេះទេ។ អ្នកនៅតែអាចប្រើការណែនាំ និងរៀបគម្រោងបាន។"
+            : "Live chat has reached its usage limit. You can still take a tour or plan a project.",
+      },
+      503,
+    );
   if (status !== 200)
     return noStoreJson(
       {
