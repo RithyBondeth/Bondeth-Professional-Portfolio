@@ -396,21 +396,21 @@ function robot(t, x, y, unit, assemble) {
       [280, 32, 0, 78, 159, 88, black],
       [-290, 32, 48, 42, 115, 10, orange],
       [290, 32, 48, 42, 115, 10, orange],
-      [0, 49, 0, 508, 348, 166, black],
-      [0, 49, 89, 438, 278, 19, cream],
+      // Stepped ceramic case, inset visor and illuminated smile.
+      [0, 49, 0, 534, 306, 166, black],
+      [0, 49, 0, 464, 354, 166, black],
+      [0, 49, 88, 494, 275, 18, cream],
+      [0, 49, 88, 436, 314, 18, cream],
+      [0, 49, 101, 421, 174, 12, black],
+      [0, 49, 101, 358, 235, 12, black],
+      [-142, -46, 110, 47, 10, 5, black.map(() => "#535966")],
       ...[-1, 1].flatMap((k) => [
-        [k * 98, 15, 109, 79, 79 * blink, 22, black],
-        [k * 98 - 11, 15 - 11 * blink, 122, 19, 19 * blink, 5, cream],
+        [k * 98 + 9 * sin(t * 2), 24, 111, 74, 57 * blink, 7, cream],
+        [k * 98 + 9 * sin(t * 2), 24, 111, 40, 96 * blink, 7, cream],
+        [k * 171, 77, 111, 36, 17, 7, orange],
+        [k * 54, 98, 111, 36, 19, 7, orange],
       ]),
-      ...[-1, 0, 1].map((k) => [
-        k * 78,
-        119,
-        110,
-        39,
-        39 + 25 * pulse(1, k * 0.12),
-        23,
-        orange,
-      ]),
+      [0, 115, 111, 80, 19, 7, orange],
     ];
     const blocks = pieces.map(([x, y, z, w, h, d, c], i) => {
       let k = assemble ? 1 - out(t, i * 0.024, 1.12) : 0;
@@ -422,7 +422,7 @@ function robot(t, x, y, unit, assemble) {
     // The face plates and eyes sit just above the front plane.
     // After docking, composite the facial inlays in physical attachment
     // order. Their centroids are behind the face centre on a turned head.
-    const depth = (b) => (a > 0.14 ? b.depth : b.i >= 7 ? 500 + b.i : b.depth);
+    const depth = (b) => (a > 0.14 ? b.depth : b.i >= 8 ? 500 + b.i : b.depth);
     blocks.sort((l, r) => depth(l) - depth(r));
     for (const b of blocks) solid(cam, ...b.args);
   });
@@ -1682,13 +1682,13 @@ const glyph = [
 const bot = [
   "00000007770000000",
   "00000000800000000",
-  "00111111111111100",
-  "00111111111111100",
-  "07111001110011170",
-  "07111001110011170",
-  "07111111111111170",
-  "00111717171711100",
-  "00111111111111100",
+  "00011111111111000",
+  "00110000000001100",
+  "07100110001100170",
+  "07100110001100170",
+  "07107007070070170",
+  "00110000700001100",
+  "00011111111111000",
 ];
 function grid(mask) {
   return mask.flatMap((str, y) =>

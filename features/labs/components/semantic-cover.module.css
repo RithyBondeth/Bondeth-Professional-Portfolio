@@ -1,0 +1,39 @@
+.map {
+  width: 100%;
+  max-width: 22rem;
+  color: var(--primary);
+  pointer-events: none;
+}
+.lens,
+.match {
+  filter: drop-shadow(0 5px 4px rgb(48 26 12 / 15%));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lens,
+  .match,
+  .pulse {
+    transition: transform 550ms cubic-bezier(0.2, 0.78, 0.2, 1);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  article:is(:hover, :focus-within) .lens {
+    transform: translate(-5px, 2px) rotate(-6deg);
+  }
+  article:is(:hover, :focus-within) .match {
+    transform: translate(2px, -5px);
+  }
+  article:is(:hover, :focus-within) .pulse {
+    transform: scale(1.45);
+  }
+  article:is(:hover, :focus-within) .route {
+    animation: trace 1.2s ease-out;
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 35;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

@@ -1,3 +1,4 @@
+import { experimentCopy } from "./experiment-copy";
 import { startTrace } from "./run-history";
 import { useState } from "react";
 import { useLabRequest } from "../lib/use-lab-request";
@@ -62,18 +63,31 @@ export function LiveReview({
   }
   return (
     <div className="mt-5 rounded-lg border border-border/60 p-4 text-xs leading-6">
+      <p className="font-medium">
+        {review
+          ? km
+            ? "សុំការពន្យល់ពី AI"
+            : "Get AI explanation"
+          : judge
+            ? km
+              ? "សុំមតិពីម៉ូដែល"
+              : "Get a second opinion"
+            : km
+              ? "បង្កើតចម្លើយជាមួយប្រភព"
+              : "Generate a cited answer"}
+      </p>
       <p className="text-muted-foreground">
         {review
           ? "rules" in payload
             ? km
-              ? "ផ្ញើតែសេចក្ដីសម្រេច ពិន្ទុ និងប្រភេទហានិភ័យទៅ OpenAI ឬ DeepSeek។ អត្ថបទដើមនៅក្នុងទំព័រ។"
-              : "Only the decision, score and rule names go to OpenAI or DeepSeek. Your message stays here."
+              ? "ផ្ញើតែសេចក្ដីសម្រេច ពិន្ទុ និងប្រភេទហានិភ័យទៅ សេវា AI ខាងក្រៅ។ អត្ថបទដើមនៅក្នុងទំព័រ។"
+              : "Only the decision, score and rule names go to an external AI service. Your message stays here."
             : km
-              ? "ផ្ញើសំណួរ និងអត្ថបទដកស្រង់រហូតដល់ ៣ ទៅ OpenAI ឬ DeepSeek។ កុំប្រើព័ត៌មានឯកជន។"
-              : "Send your query and up to three excerpts to OpenAI or DeepSeek. Avoid private data."
+              ? "ផ្ញើសំណួរ និងអត្ថបទដកស្រង់រហូតដល់ ៣ ទៅ សេវា AI ខាងក្រៅ។ កុំប្រើព័ត៌មានឯកជន។"
+              : "Send your query and up to three excerpts to an external AI service. Avoid private data."
           : km
-            ? "បើអ្នកបន្ត អត្ថបទនឹងត្រូវផ្ញើទៅ OpenAI ឬ DeepSeek។ កុំបញ្ចូលព័ត៌មានឯកជន។ ម៉ូដែលអាចឆ្លើយខុស។"
-            : "This optional step sends your text to OpenAI or DeepSeek. Avoid private data. Model responses can be wrong."}
+            ? "បើអ្នកបន្ត អត្ថបទនឹងត្រូវផ្ញើទៅ សេវា AI ខាងក្រៅ។ កុំបញ្ចូលព័ត៌មានឯកជន។ ម៉ូដែលអាចឆ្លើយខុស។"
+            : "This optional step sends your text to an external AI service. Avoid private data. Model responses can be wrong."}
       </p>
       <button
         type="button"
@@ -85,17 +99,7 @@ export function LiveReview({
           ? km
             ? "កំពុងដំណើរការ…"
             : "Running…"
-          : review
-            ? km
-              ? "សុំការពន្យល់ពី AI"
-              : "Get AI explanation"
-            : judge
-              ? km
-                ? "សុំមតិពីម៉ូដែល"
-                : "Get a second opinion"
-              : km
-                ? "បង្កើតចម្លើយជាមួយប្រភព"
-                : "Generate a cited answer"}
+          : experimentCopy[km ? "km" : "en"].runLive}
       </button>
       {pending && (
         <button

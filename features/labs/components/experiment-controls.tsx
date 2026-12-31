@@ -54,6 +54,8 @@ export function Controls({
   pending,
   disabled,
   submit,
+  onLiveRun,
+  previewOnly,
   toggle,
   cancel,
   description,
@@ -62,6 +64,8 @@ export function Controls({
   pending: boolean;
   disabled: boolean;
   submit: string;
+  onLiveRun: () => void;
+  previewOnly?: boolean;
   toggle: (value: boolean) => void;
   cancel: () => void;
   description: string;
@@ -92,11 +96,12 @@ export function Controls({
       </p>
       <div className="mt-5 flex gap-2">
         <button
-          type="submit"
+          type={live ? "button" : "submit"}
+          onClick={live ? onLiveRun : undefined}
           disabled={disabled || pending}
           className="btn-fx btn-fx-primary min-h-12 flex-1 rounded-lg bg-primary-fill px-4 text-sm font-medium text-primary-foreground disabled:opacity-50"
         >
-          {pending ? c.pending : submit}
+          {pending ? c.pending : live && !previewOnly ? c.runLive : submit}
         </button>
         {pending && (
           <button type="button" className={chip} onClick={cancel}>

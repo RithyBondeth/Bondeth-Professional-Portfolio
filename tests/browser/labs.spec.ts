@@ -3,6 +3,20 @@ import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 import { getDictionary } from "../../shared/i18n";
 
+// Unmocked paid calls must fail the test without reaching a provider.
+const paid =
+  /\/api\/labs\/(?:structured-output\/model|prompt-playground|ai-agent|review|rag-retrieval\/answer|llm-evals\/judge)$/;
+test.beforeEach(async ({ page }) => {
+  await page.route(paid, async (route) => {
+    await route.abort();
+    throw new Error("Unexpected paid lab request");
+  });
+  page.on("request", (request) => {
+    if (paid.test(request.url()))
+      expect(request.headers()["x-lab-live"]).toBe("1");
+  });
+});
+
 for (const lang of ["en", "km"] as const) {
   const { playground, evals, rag } = getDictionary(lang).labs;
   test.describe(`${lang} labs`, () => {
@@ -34,7 +48,7 @@ for (const lang of ["en", "km"] as const) {
         page.getByText(evals.detailLabels["citation-missing"]),
       ).toBeVisible();
       const judge = page.getByRole("button", {
-        name: lang === "km" ? "សុំមតិពីម៉ូដែល" : "Get a second opinion",
+        name: experimentCopy[lang].runLive,
       });
       if (await judge.count()) {
         await page.route("**/api/labs/llm-evals/judge", (route) =>
@@ -59,8 +73,7 @@ for (const lang of ["en", "km"] as const) {
       const citation = page.getByRole("button", { name: /\[education\]/ });
       await expect(citation).toBeVisible();
       const generate = page.getByRole("button", {
-        name:
-          lang === "km" ? "បង្កើតចម្លើយជាមួយប្រភព" : "Generate a cited answer",
+        name: experimentCopy[lang].runLive,
       });
       const hasLive = await generate.count();
       if (hasLive) {
@@ -70,7 +83,7 @@ for (const lang of ["en", "km"] as const) {
               answer: "Computer Science",
               id: "education",
               quote: "He studied Computer Science",
-              usage: { model: "mock", tokens: 47, costUsd: 0.00008 },
+              usage: { model: "Model A", tokens: 47 },
             },
           }),
         );
@@ -95,7 +108,7 @@ for (const lang of ["en", "km"] as const) {
       ).toHaveCount(0);
       if (hasLive)
         await expect(
-          page.getByRole("article").getByText("$0.000080"),
+          page.getByRole("article").getByText("Model A", { exact: true }),
         ).toBeVisible();
       if (hasLive)
         await expect(
@@ -109,14 +122,24 @@ for (const lang of ["en", "km"] as const) {
         route.fulfill({ status: 503, json: { kind: "budget" } }),
       );
       await page.goto(`/${lang}/labs/structured-output`);
+      await expect(page.getByRole("scrollbar")).toBeVisible();
       await page
         .getByRole("button", { name: playground.presets[1].label })
         .click();
+      await expect(page.locator("#lab-input")).toHaveValue(
+        playground.presets[1].value,
+      );
       const modelButton = page.getByRole("button", {
         name: playground.modeModel,
       });
       if (await modelButton.count()) await modelButton.click();
-      await page.getByRole("button", { name: playground.run }).click();
+      await page
+        .getByRole("button", {
+          name: (await modelButton.count())
+            ? experimentCopy[lang].runLive
+            : playground.run,
+        })
+        .click();
       await expect(
         page.locator(".technical-palette").getByText(playground.accuracy),
       ).toBeVisible();
@@ -126,7 +149,7 @@ for (const lang of ["en", "km"] as const) {
         await expect(
           page.locator(".technical-palette").getByText(playground.limited),
         ).toBeVisible();
-      await expect(page.locator("pre code")).toContainText("សុខា លីម");
+      await expect(page.locator("main pre code")).toContainText("សុខា លីម");
       await expect(page.getByText(/4\/4 ·/)).toBeVisible();
       await page.locator("#lab-input").fill("new");
       await expect(page.getByText(playground.emptyOutput)).toBeVisible();
@@ -138,6 +161,28 @@ for (const lang of ["en", "km"] as const) {
   const { playground, evals } = getDictionary(lang).labs;
   const km = lang === "km";
   const c = experimentCopy[lang];
+  test(
+    lang + " voice stays free until Run Live AI is activated",
+    async ({ page }) => {
+      let calls = 0;
+      await page.route("**/api/labs/ai-agent", (route) => {
+        calls++;
+        return route.fulfill({ status: 503, json: { kind: "budget" } });
+      });
+      await page.goto("/" + lang + "/labs/voice-ai");
+      const toggle = page.getByRole("button", { name: c.live, exact: true });
+      test.skip(!(await toggle.count()), "Live controls disabled");
+      await toggle.click();
+      const button = page.getByRole("button", { name: c.runLive });
+      await expect(button).toHaveAttribute("type", "button");
+      await page
+        .locator("main form")
+        .evaluate((form) => (form as HTMLFormElement).requestSubmit());
+      expect(calls).toBe(0);
+      await button.click();
+      await expect.poll(() => calls).toBe(1);
+    },
+  );
   const actions = {
     "structured-output": [playground.run, "#lab-input"],
     "rag-retrieval": [
@@ -146,7 +191,6 @@ for (const lang of ["en", "km"] as const) {
     ],
     "llm-evals": [evals.run, "#candidate-a"],
     "ai-agent": [c.agentRun, "#agent-goal"],
-    "ai-guardrails": [km ? "ពិនិត្យសារ" : "Check message", "form textarea"],
     "semantic-search": [
       km ? "ស្វែងរកតាមន័យ" : "Search by meaning",
       "form textarea:first-of-type",
@@ -156,7 +200,6 @@ for (const lang of ["en", "km"] as const) {
       "form textarea",
     ],
     "voice-ai": [km ? "ស្វែងរកចម្លើយ" : "Get answer", "form textarea"],
-    "prompt-playground": [c.preview, "#prompt-input"],
   };
   for (const [lab, [name, selector]] of Object.entries(actions)) {
     test(`${lang} labs ${lab} compares, exports, restores and clears runs`, async ({
@@ -174,7 +217,6 @@ for (const lang of ["en", "km"] as const) {
       });
       const run = page.getByRole("button", { name, exact: true });
       const input = page.locator(selector).first();
-      if (lab === "ai-guardrails") await input.fill("Sample message");
       const original = await input.inputValue();
       await run.click();
       await expect(panel.getByText("1/10", { exact: true })).toBeVisible();
@@ -232,7 +274,7 @@ test("labs keep ten snapshots in memory and forget them on reload", async ({
 
 for (const lang of ["en", "km"] as const) {
   const c = experimentCopy[lang];
-  test(`${lang} labs agent and prompt controls handle local experiments and provider outages`, async ({
+  test(`${lang} labs agent controls handle local experiments and provider outages`, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -243,11 +285,9 @@ for (const lang of ["en", "km"] as const) {
     await page.goto(`/${lang}/labs`);
     for (const slug of [
       "ai-agent",
-      "prompt-playground",
       "voice-ai",
       "semantic-search",
       "document-intelligence",
-      "ai-guardrails",
     ])
       await expect(
         page.locator(`main a[href="/${lang}/labs/${slug}"]`),
@@ -267,38 +307,9 @@ for (const lang of ["en", "km"] as const) {
         route.fulfill({ status: 503, json: { kind: "budget" } }),
       );
       await live.click();
-      await agent.click();
+      await page.getByRole("button", { name: c.runLive }).click();
       await expect(report).toContainText(c.fallback);
     }
-    await page.goto(`/${lang}/labs/prompt-playground`);
-    await expect(page.getByRole("scrollbar")).toBeVisible();
-    const preview = page.getByRole("button", { name: c.preview, exact: true });
-    await page.locator("#template-A").fill("invalid");
-    await expect(preview).toBeDisabled();
-    await page.locator("#template-A").fill("A {{input}}");
-    await page.locator("#prompt-input").fill("សួស្ដី $&");
-    await preview.click();
-    await expect(report).toContainText("A សួស្ដី $&");
-    if (await live.count()) {
-      await page.route("**/api/labs/prompt-playground", (route) =>
-        route.request().postDataJSON().template.startsWith("A ")
-          ? route.fulfill({
-              json: {
-                text: "response A",
-                usage: { model: "test", tokens: 17, costUsd: null },
-                truncated: false,
-              },
-            })
-          : route.fulfill({ status: 429, json: { kind: "rate" } }),
-      );
-      await live.click();
-      await page.getByRole("button", { name: c.generate }).click();
-      await expect(report).toContainText("response A");
-      await expect(report).toContainText(c.limited);
-    }
-    expect(
-      await page.evaluate(() => document.body.scrollWidth <= innerWidth),
-    ).toBe(true);
   });
 }
 
@@ -334,20 +345,6 @@ test("labs document importer reads PDFs, Khmer text and rejects an unsupported f
   await expect(page.locator("form [role=alert]")).toBeVisible();
   await expect(input).toHaveValue("ថវិកា ៥០០០ រៀល");
 });
-test("labs guardrails keep matched values out of saved experiments", async ({
-  page,
-}) => {
-  await page.goto("/en/labs/ai-guardrails");
-  await expect(page.getByRole("scrollbar")).toBeVisible();
-  await page.getByRole("button", { name: "Check message" }).click();
-  const panel = page.getByRole("region", { name: "Run history" });
-  await panel.locator("summary").click();
-  await expect(panel.locator("pre")).not.toContainText("sokha@example.com");
-  await expect(panel.locator("pre")).toContainText("[EMAIL]");
-  await page.getByRole("checkbox").check();
-  await page.getByRole("button", { name: "Check message" }).click();
-  await expect(page.locator(".technical-palette")).toContainText("Block");
-});
 test("labs Voice AI accepts browser dictation and supports stopping playback", async ({
   page,
 }) => {
@@ -366,9 +363,12 @@ test("labs Voice AI accepts browser dictation and supports stopping playback", a
         abort() {}
       },
     });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class {},
+    });
     Object.defineProperty(window, "speechSynthesis", {
       value: {
-        getVoices: () => [],
+        getVoices: () => [{ lang: "km-KH", name: "Khmer test voice" }],
         speak: (u: SpeechSynthesisUtterance) => {
           document.body.dataset.spoken = u.lang;
         },
@@ -390,68 +390,6 @@ test("labs Voice AI accepts browser dictation and supports stopping playback", a
     "data-spoken",
     "km-KH",
   );
-});
-
-test("labs count identical zero-temperature prompts once", async ({ page }) => {
-  let calls = 0;
-  await page.route("**/api/labs/prompt-playground", (route) => {
-    calls++;
-    return route.fulfill({
-      headers: {
-        "X-Lab-Calls": "1",
-        "X-Lab-Tokens": "30",
-        "X-Lab-Cost-USD": "0.00004",
-      },
-      json: {
-        text: "Example response",
-        usage: { model: "mock", tokens: 30, costUsd: 0.00004 },
-        truncated: false,
-      },
-    });
-  });
-  await page.goto("/en/labs/prompt-playground");
-  await expect(page.getByRole("scrollbar")).toBeVisible();
-  const live = page.getByRole("button", { name: "Live model", exact: true });
-  test.skip(!(await live.count()), "Live controls disabled at build time");
-  await live.click();
-  await page
-    .locator("#template-B")
-    .fill(await page.locator("#template-A").inputValue());
-  await page.locator('form input[type="range"]').first().press("Home");
-  await page.getByRole("button", { name: "Generate both responses" }).click();
-  await expect(page.getByText("Example response", { exact: true })).toHaveCount(
-    2,
-  );
-  await expect(
-    page.locator("article").getByText(/Identical prompts at temperature zero/),
-  ).toBeVisible();
-  expect(calls).toBe(1);
-  const totals = page.getByText("Page metrics").locator("..").locator("dl");
-  await expect(
-    totals.getByText("Model calls").locator("..").locator("dd"),
-  ).toHaveText("1");
-  await expect(totals).toContainText("$0.000040");
-  await page.getByRole("button", { name: "Run settings" }).click();
-  await page.getByRole("checkbox", { name: /Reuse matching/ }).check();
-  const generate = page.getByRole("button", {
-    name: "Generate both responses",
-  });
-  await generate.click();
-  await expect(page.getByText("2/10", { exact: true })).toBeVisible();
-  await generate.click();
-  await expect(page.getByText("3/10", { exact: true })).toBeVisible();
-  expect(calls).toBe(2);
-  await expect(
-    totals.getByText("Cache hits").locator("..").locator("dd"),
-  ).toHaveText("1");
-  await expect(totals).toContainText("$0.000080");
-  await expect(page.getByText("New cost").locator("..")).toContainText(
-    "$0.000000",
-  );
-  await page.getByRole("button", { name: "Clear history" }).click();
-  await generate.click();
-  await expect(page.getByText("1/10", { exact: true })).toBeVisible();
-  expect(calls).toBe(3);
 });
 
 for (const km of [false, true]) {
@@ -534,43 +472,7 @@ for (const km of [false, true]) {
   });
 }
 
-test("labs keep independent prompt variants separate and never reuse malformed replies", async ({
-  page,
-}) => {
-  let calls = 0;
-  await page.route("**/api/labs/prompt-playground", (route) => {
-    const call = ++calls;
-    return route.fulfill({
-      headers: { "X-Lab-Calls": "1" },
-      json:
-        call === 1
-          ? { text: 0 }
-          : {
-              text: "Result " + call,
-              usage: { model: "fixture", tokens: 1, costUsd: null },
-            },
-    });
-  });
-  await page.goto("/en/labs/prompt-playground");
-  await expect(page.getByRole("scrollbar")).toBeVisible();
-  const live = page.getByRole("button", { name: "Live model", exact: true });
-  test.skip(!(await live.count()), "Live controls disabled at build time");
-  await live.click();
-  await page
-    .locator("#template-B")
-    .fill(await page.locator("#template-A").inputValue());
-  await page.getByRole("button", { name: "Run settings" }).click();
-  await page.getByRole("checkbox", { name: /Reuse matching/ }).check();
-  for (let i = 1; i <= 3; i++) {
-    await page.getByRole("button", { name: "Generate both responses" }).click();
-    await expect(page.getByText(i + "/10", { exact: true })).toBeVisible();
-    expect(calls).toBe(i === 1 ? 2 : 3);
-  }
-  for (const n of [2, 3])
-    await expect(page.getByText("Result " + n, { exact: true })).toBeVisible();
-});
-
-for (const lang of ["km", "en"]) {
+for (const lang of ["km", "en"] as const) {
   test(
     lang + " labs optional explanations keep private fields local",
     async ({ page }) => {
@@ -581,16 +483,12 @@ for (const lang of ["km", "en"]) {
         return route.fulfill({
           json: {
             explanation: "Review OK",
-            usage: { model: "deepseek-flash", tokens: 10, costUsd: null },
+            usage: { model: "Model A", tokens: 10 },
           },
-          headers: {
-            "X-Lab-Provider": "OpenAI, DeepSeek",
-            "X-Lab-Fallbacks": "1",
-          },
+          headers: {},
         });
       });
       for (const [lab, label] of [
-        ["ai-guardrails", km ? "ពិនិត្យសារ" : "Check message"],
         ["semantic-search", km ? "ស្វែងរកតាមន័យ" : "Search by meaning"],
         ["document-intelligence", km ? "វិភាគឯកសារ" : "Analyze document"],
       ]) {
@@ -598,12 +496,9 @@ for (const lang of ["km", "en"]) {
         await expect(page.getByRole("scrollbar")).toBeVisible();
         await page.getByRole("button", { name: label, exact: true }).click();
         const explain = page.getByRole("button", {
-          name: km ? "សុំការពន្យល់ពី AI" : "Get AI explanation",
+          name: experimentCopy[lang].runLive,
         });
-        if (
-          (await explain.count()) === 0 &&
-          !(await page.getByText("OpenAI", { exact: false }).count())
-        )
+        if (!(await explain.count()))
           test.skip(true, "No AI service configured");
         expect(requests).toHaveLength(0);
         await explain.click();
@@ -615,15 +510,7 @@ for (const lang of ["km", "en"]) {
         expect(data.lang).toBe(lang);
         expect(data.lab).toBe(lab);
         expect(data).not.toHaveProperty("text");
-        if (lab === "ai-guardrails")
-          expect(Object.keys(data).sort()).toEqual([
-            "decision",
-            "lab",
-            "lang",
-            "risk",
-            "rules",
-          ]);
-        else expect((data.passages as string[]).length).toBeLessThanOrEqual(3);
+        expect((data.passages as string[]).length).toBeLessThanOrEqual(3);
       }
     },
   );

@@ -73,7 +73,13 @@ export default async function StructuredOutputPage({
             lang={lang}
             labels={labs.playground}
             liveAvailable={liveAvailable}
-            alternate={comparisonModel()}
+            alternate={
+              comparisonModel("model")
+                ? lang === "km"
+                  ? "ម៉ូដែល B"
+                  : "Model B"
+                : null
+            }
           />
         </AnimateIn>
 

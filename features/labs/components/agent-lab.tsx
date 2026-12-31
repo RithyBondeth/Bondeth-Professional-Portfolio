@@ -126,6 +126,7 @@ export function AgentLab(props: LabProps) {
           className={panel}
           onSubmit={(event) => {
             event.preventDefault();
+            if (live) return;
             if (goal.trim() && !pending) void run();
           }}
         >
@@ -206,16 +207,22 @@ export function AgentLab(props: LabProps) {
             </div>
           )}
           <Controls
+            onLiveRun={run}
+            previewOnly={inputs.approval && !review}
             {...props}
             live={live}
             pending={pending}
             disabled={!goal.trim()}
             submit={
-              review
+              inputs.approval && !review && live
                 ? km
-                  ? "អនុម័ត ហើយដំណើរការ"
-                  : "Approve and run"
-                : c.agentRun
+                  ? "ពិនិត្យផែនការ"
+                  : "Review plan"
+                : review
+                  ? km
+                    ? "អនុម័ត ហើយដំណើរការ"
+                    : "Approve and run"
+                  : c.agentRun
             }
             toggle={(value) => update({ live: value })}
             cancel={() => update({})}

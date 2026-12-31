@@ -180,6 +180,7 @@ export function PromptLab(props: LabProps) {
         className={panel}
         onSubmit={(event) => {
           event.preventDefault();
+          if (live) return;
           if (valid && !pending) void run();
         }}
       >
@@ -328,6 +329,7 @@ export function PromptLab(props: LabProps) {
           </div>
         )}
         <Controls
+          onLiveRun={run}
           {...props}
           live={live}
           pending={pending}
@@ -335,7 +337,15 @@ export function PromptLab(props: LabProps) {
           submit={live ? c.generate : c.preview}
           toggle={(value) => update({ live: value })}
           cancel={() => update({})}
-          description={live ? c.promptLive : c.promptLocal}
+          description={
+            live
+              ? compare
+                ? km
+                  ? "ប្រៀបធៀបចម្លើយពីម៉ូដែលពីរ។"
+                  : "Compare responses from two models."
+                : c.promptLive
+              : c.promptLocal
+          }
         />
       </form>
       <section className={report + " mt-6"} aria-live="polite">

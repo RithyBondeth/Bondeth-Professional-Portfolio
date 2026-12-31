@@ -52,6 +52,8 @@ export function useMascotGaze(
     };
 
     const onPointerLeave = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
       el.style.setProperty("--gaze-x", "0");
       el.style.setProperty("--gaze-y", "0");
     };
@@ -64,7 +66,6 @@ export function useMascotGaze(
         "pointerleave",
         onPointerLeave,
       );
-      if (frame) cancelAnimationFrame(frame);
       onPointerLeave();
     };
   }, [ref, range, enabled, reduceMotion]);

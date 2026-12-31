@@ -125,6 +125,33 @@ export function MascotBuddy({
 
   useEffect(() => () => window.clearTimeout(transientTimer.current), []);
 
+  // Let section commentary, sleep and direct interactions take priority.
+  useEffect(() => {
+    if (
+      reduceMotion ||
+      forcedMood ||
+      running ||
+      transient ||
+      hovered ||
+      asleep ||
+      !quips
+    )
+      return;
+    const timer = window.setTimeout(() => {
+      if (!document.hidden) flash("wink", undefined, 520);
+    }, 13500);
+    return () => window.clearTimeout(timer);
+  }, [
+    reduceMotion,
+    forcedMood,
+    running,
+    transient,
+    hovered,
+    asleep,
+    quips,
+    flash,
+  ]);
+
   useEffect(() => {
     if (reduceMotion) return;
     const timer = window.setTimeout(() => setBooting(false), BOOT_MS);

@@ -24,18 +24,16 @@ const examples = [
 ];
 
 // Keep the benchmark behind the application's normal budgets and validation.
-// A fallback is a failed primary trial, never a second score for DeepSeek.
+// A fallback is a failed primary trial, never a second score for OpenAI.
 export async function benchmark(post) {
   const rows = [];
   for (const lang of ["en", "km"])
     for (const compare of [false, true]) {
-      const provider = compare ? "DeepSeek" : "OpenAI";
+      const provider = compare ? "OpenAI" : "DeepSeek";
       let completed = 0,
         correct = 0,
         ms = 0,
-        cost = 0,
-        fallbacks = 0,
-        priced = 0;
+        fallbacks = 0;
       for (const example of examples) {
         try {
           const response = await post({
@@ -43,23 +41,15 @@ export async function benchmark(post) {
             compare,
             repair: false,
           });
-          if (Number(response.headers.get("X-Lab-Fallbacks")) > 0) {
-            fallbacks++;
+          if (!response.ok) continue;
+          const { data, meta } = await response.json();
+          if (meta?.model !== (compare ? "Model B" : "Model A")) {
+            if (meta?.model) fallbacks++;
             continue;
           }
-          if (
-            !response.ok ||
-            response.headers.get("X-Lab-Provider") !== provider
-          )
-            continue;
-          const { data, meta } = await response.json();
           if (!Number.isFinite(meta?.totalMs)) continue;
           completed++;
           ms += meta.totalMs;
-          if (response.headers.has("X-Lab-Cost-USD")) {
-            cost += Number(response.headers.get("X-Lab-Cost-USD"));
-            priced++;
-          }
           correct += Object.entries(example.expected).filter(
             ([key, value]) => data?.[key] === value,
           ).length;
@@ -76,7 +66,6 @@ export async function benchmark(post) {
           ? Math.round((100 * correct) / (completed * 4)) + "%"
           : null,
         meanMs: completed ? Math.round(ms / completed) : null,
-        estimatedUSD: priced === examples.length ? cost.toFixed(6) : null,
       });
     }
   return rows;
@@ -90,7 +79,7 @@ if (
     fetch("http://127.0.0.1:8888/api/labs/structured-output/model", {
       method: "POST",
       redirect: "error",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-Lab-Live": "1" },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(20000),
     }),

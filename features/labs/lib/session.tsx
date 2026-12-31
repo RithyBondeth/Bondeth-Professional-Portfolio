@@ -7,17 +7,11 @@ import {
   type ReactNode,
 } from "react";
 
-export type Rates = { input: number; output: number };
 const initialStats = {
   requests: 0,
   errors: 0,
   calls: 0,
   tokens: 0,
-  usd: 0,
-  unknown: 0,
-  retries: 0,
-  provider: "",
-  fallbacks: 0,
   hits: 0,
   ms: 0,
   first: 0,
@@ -38,7 +32,7 @@ const defaults: Policy = {
   timeout: 19,
 };
 
-function createSession(rates: Rates | null) {
+function createSession() {
   const entries = new Map<string, { expires: number; value: unknown }>();
   const candidates = new WeakMap<object, () => void>();
   const active = new WeakMap<AbortSignal, Map<string, Promise<unknown>>>();
@@ -75,7 +69,6 @@ function createSession(rates: Rates | null) {
       if (item.expires <= Date.now()) entries.delete(key);
   }
   return {
-    rates,
     expire,
     purge,
     // Only the caller knows whether the domain response passed validation.
@@ -146,6 +139,7 @@ function createSession(rates: Rates | null) {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
+              ...(live ? { "X-Lab-Live": "1" } : {}),
               "X-Lab-Output-Limit": String(cap),
               "X-Lab-Output-Budget": String(budget),
             },
@@ -186,32 +180,23 @@ function createSession(rates: Rates | null) {
             const h = response?.headers;
             const count = (name: string) =>
               Number(h?.get("X-Lab-" + name) ?? 0) || 0;
-            const circuit = h?.get("X-Lab-Circuit") === "open";
             const calls = count("Calls");
             update({
               requests: stats.requests + 1,
               errors: stats.errors + Number(!!issue),
               calls: stats.calls + calls,
               tokens: stats.tokens + count("Tokens"),
-              provider: h?.get("X-Lab-Provider") || stats.provider,
-              fallbacks: stats.fallbacks + count("Fallbacks"),
-              retries: stats.retries + count("Retries"),
-              usd: stats.usd + count("Cost-USD"),
-              unknown:
-                stats.unknown + Number(live && !h?.has("X-Lab-Cost-USD")),
               first,
               ms: performance.now() - start,
               live: !live
                 ? stats.live
-                : circuit && issue
-                  ? "circuit"
-                  : issue
-                    ? issue === "budget" || issue === "rate"
-                      ? "limited"
-                      : "error"
-                    : calls
-                      ? "ok"
-                      : stats.live,
+                : issue
+                  ? issue === "budget" || issue === "rate"
+                    ? "limited"
+                    : "error"
+                  : calls
+                    ? "ok"
+                    : stats.live,
               issue,
             });
           }
@@ -228,14 +213,8 @@ function createSession(rates: Rates | null) {
   };
 }
 const Context = createContext<ReturnType<typeof createSession> | null>(null);
-export function LabSession({
-  children,
-  rates,
-}: {
-  children: ReactNode;
-  rates: Rates | null;
-}) {
-  const [session] = useState(() => createSession(rates));
+export function LabSession({ children }: { children: ReactNode }) {
+  const [session] = useState(createSession);
   useEffect(() => {
     const interval = setInterval(session.expire, 15000);
     return () => {

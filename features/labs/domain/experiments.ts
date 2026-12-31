@@ -7,7 +7,7 @@ import {
 export interface Usage {
   model: string;
   tokens: number;
-  costUsd: number | null;
+  costUsd?: number | null;
 }
 export interface Source {
   id: string;

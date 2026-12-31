@@ -1,5 +1,6 @@
 "use client";
 
+import { isMotionReduced } from "@/shared/lib/motion-preference";
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 
 import { useEffect } from "react";
@@ -45,7 +46,8 @@ export function RevealFallback() {
   }, []);
 
   useEffect(() => {
-    if (reduceMotion) return;
+    // The hook still returns the server snapshot during hydration.
+    if (reduceMotion || isMotionReduced()) return;
 
     const root = document.documentElement;
     const tracked = new WeakSet<Element>();

@@ -206,9 +206,9 @@ export const en = {
   },
   labs: {
     navLabel: "AI Labs",
-    heading: "Interactive AI Labs",
+    heading: "Advanced AI Labs",
     blurb:
-      "Small, transparent experiments that explain practical AI engineering patterns without hiding their limitations. Labs that call a live model say so before you run them.",
+      "Trace how an agent selects sources, test bilingual search, or evaluate answers against evidence. Start with a free local demo. Only Run Live AI sends data to an external AI model.",
     experimental: "Experiment",
     costFree: "No API cost",
     liveModel: "Optional live model",
@@ -258,7 +258,7 @@ export const en = {
       privacy:
         "Processed locally by this site. No external AI provider is called.",
       privacyModel:
-        "Your text is sent to OpenAI or DeepSeek for this run. Don't paste anything private.",
+        "Your text is sent to an external AI service for this run. Don't paste anything private.",
       modeLabel: "Extraction mode",
       modeRules: "Rules only",
       modeRulesHint: "Regex baseline, runs on this site",
@@ -385,7 +385,7 @@ export const en = {
       queryHeading: "Ask the document set",
       queryLabel: "Retrieval query",
       privacy:
-        "Search runs locally on public excerpts. Only the optional answer button sends the question and selected sources to OpenAI or DeepSeek.",
+        "Search runs locally on public excerpts. Only the optional answer button sends the question and selected sources to an external AI service.",
       search: "Retrieve context",
       searching: "Retrieving...",
       resultsHeading: "Ranked context chunks",
@@ -445,7 +445,7 @@ export const en = {
       prompt: "Task prompt",
       candidate: "Candidate",
       privacy:
-        "Scoring runs locally. Only a separate request for a model opinion sends the current pair to OpenAI or DeepSeek.",
+        "Scoring runs locally. Only a separate request for a model opinion sends the current pair to an external AI service.",
       run: "Run evaluation",
       running: "Evaluating...",
       resultsHeading: "Regression report",

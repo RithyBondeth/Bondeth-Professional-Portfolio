@@ -20,6 +20,7 @@ export const CHAT_SECTIONS = [
   "projects",
   "writing",
   "media",
+  "showreel",
   "recommendations",
   "contact",
 ] as const;
@@ -45,7 +46,22 @@ export interface ChatSectionJump {
   href: string;
 }
 
-type ChatTourPath = "hiring" | "product" | "ai";
+// Only these values can cross from a model-selected tool into the UI.
+export const paths = ["ai", "product", "hiring"] as const;
+export const expressions = [
+  "wave",
+  "think",
+  "wink",
+  "happy",
+  "surprised",
+  "idle",
+] as const;
+
+export type ChatTourPath = (typeof paths)[number];
+export type GuideCue = {
+  mood: (typeof expressions)[number];
+  tour?: ChatTourPath;
+};
 
 export interface ChatTourStep {
   title: string;
@@ -62,6 +78,7 @@ export interface ChatTour {
 }
 
 export type ChatStreamEvent =
+  | ({ type: "guide" } & GuideCue)
   | { type: "text"; delta: string }
   | { type: "cards"; cards: ChatCard[] }
   | ({ type: "section" } & ChatSectionJump)

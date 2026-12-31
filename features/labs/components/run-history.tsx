@@ -111,8 +111,6 @@ export function usageMetrics(usage: unknown, l: typeof copy.en): Metric[] {
     metrics.push([l.model, usage.model]);
   if ("tokens" in usage && typeof usage.tokens === "number")
     metrics.push([l.tokens, usage.tokens]);
-  if ("costUsd" in usage && typeof usage.costUsd === "number")
-    metrics.push([l.cost, "$" + usage.costUsd.toFixed(6)]);
   return metrics;
 }
 interface Snapshot<T> {
@@ -125,6 +123,54 @@ interface Snapshot<T> {
   stages: Stage[];
 }
 export type Run<T> = Snapshot<T> & { id: number; timestamp: string };
+
+// Older IndexedDB snapshots included billing fields and deployment IDs.
+// Migrate only the copy loaded into history, preserving user inputs and scores.
+function publicSnapshot<T>(snapshot: Snapshot<T>): Snapshot<T> {
+  const aliases = new Map<string, string>();
+  function clean(value: unknown): unknown {
+    if (!value || typeof value !== "object") return value;
+    if (Array.isArray(value)) return value.map(clean);
+    if (
+      "model" in value &&
+      typeof value.model === "string" &&
+      "costUsd" in value
+    ) {
+      const alias =
+        aliases.get(value.model) ?? (aliases.size ? "Model B" : "Model A");
+      aliases.set(value.model, alias);
+      const result: Record<string, unknown> = { ...value, model: alias };
+      delete result.costUsd;
+      return result;
+    }
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, clean(v)]),
+    );
+  }
+  const output = clean(snapshot.output);
+  const privateLabels = new Set([
+    copy.en.cost,
+    copy.km.cost,
+    "New cost",
+    "ចំណាយថ្មី",
+    "Provider retries",
+    "ការសាកល្បងឡើងវិញ",
+  ]);
+  return {
+    ...snapshot,
+    output,
+    metrics: snapshot.metrics
+      .filter(([key]) => !privateLabels.has(key))
+      .map(([key, value]) => [
+        aliases.get(key) ?? key,
+        typeof value === "string" ? (aliases.get(value) ?? value) : value,
+      ]),
+    stages: snapshot.stages.map((stage) => ({
+      ...stage,
+      label: aliases.get(stage.label) ?? stage.label,
+    })),
+  };
+}
 
 export function useRunHistory<T>(lang: string) {
   const session = useSession();
@@ -141,6 +187,7 @@ export function useRunHistory<T>(lang: string) {
   const [runs, setRuns] = useState<Run<T>[]>([]);
   const next = useRef(0);
   function save(snapshot: Snapshot<T>) {
+    if ("timestamp" in snapshot) snapshot = publicSnapshot(snapshot);
     const latest = session.stats();
     const metrics = [...snapshot.metrics];
     if (!("timestamp" in snapshot)) {
@@ -149,18 +196,6 @@ export function useRunHistory<T>(lang: string) {
         metrics.push([
           km ? "ការប្រើលទ្ធផលដដែល" : "Cache hits",
           latest.hits - stats.hits,
-        ]);
-      if (latest.retries > stats.retries)
-        metrics.push([
-          km ? "ការសាកល្បងឡើងវិញ" : "Provider retries",
-          latest.retries - stats.retries,
-        ]);
-      if (latest.calls > stats.calls || latest.hits > stats.hits)
-        metrics.push([
-          km ? "ចំណាយថ្មី" : "New cost",
-          latest.unknown > stats.unknown || latest.usd < stats.usd
-            ? "—"
-            : "$" + (latest.usd - stats.usd).toFixed(6),
         ]);
     }
     const run = {
@@ -218,10 +253,7 @@ export function RunHistory<T>({
       [km ? "សំណើ API" : "API requests", stats.requests],
       [km ? "សំណើបរាជ័យ" : "Failed requests", stats.errors],
       [km ? "ការហៅម៉ូដែល" : "Model calls", stats.calls],
-      [km ? "សេវា AI ចុងក្រោយ" : "Last AI service", stats.provider || "—"],
-      [km ? "ការប្ដូរទៅសេវាបម្រុង" : "Automatic fallbacks", stats.fallbacks],
       [l.tokens, stats.tokens],
-      [km ? "ការសាកល្បងឡើងវិញ" : "Provider retries", stats.retries],
       [
         km ? "អត្រាសំណើជោគជ័យ" : "API success",
         stats.requests
@@ -248,17 +280,12 @@ export function RunHistory<T>({
             ? km
               ? "ដល់កម្រិត"
               : "Limited"
-            : stats.live === "circuit"
+            : stats.live === "error"
               ? km
-                ? "ផ្អាក ៣០ វិនាទី"
-                : "Paused for 30 s"
-              : stats.live === "error"
-                ? km
-                  ? "បរាជ័យ"
-                  : "Failed"
-                : "—",
+                ? "បរាជ័យ"
+                : "Failed"
+              : "—",
       ],
-      [l.cost, stats.unknown ? "—" : "$" + stats.usd.toFixed(6)],
     );
   const [first, setFirst] = useState(0);
   const [second, setSecond] = useState(0);
@@ -346,16 +373,12 @@ export function RunHistory<T>({
               : "Mean time covers saved runs. Usage counts completed requests since the last reset."}{" "}
             {stats.hits > 0 &&
               (km
-                ? "ការប្រើដដែលបង្ហាញទិន្នន័យដើម ហើយមិនបន្ថែមការចំណាយទេ។ "
-                : "Reused results show original usage and add no new model cost. ")}
+                ? "ការប្រើលទ្ធផលដដែលមិនហៅម៉ូដែលម្ដងទៀតទេ។ "
+                : "Reused results avoid another model call. ")}
             {stats.issue === "timeout" &&
               (km
                 ? "អស់ពេល។ បង្កើនពេលរង់ចាំ ឬកាត់បន្ថយទិន្នន័យ។ "
                 : "Timed out. Increase the timeout or shorten the input. ")}
-            {stats.unknown > 0 &&
-              (km
-                ? "ខ្វះទិន្នន័យតម្លៃ ឬការប្រើប្រាស់។"
-                : "Pricing or usage data is incomplete.")}
           </p>
         </div>
       )}

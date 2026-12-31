@@ -13,16 +13,19 @@ const flash = "deepseek-flash";
 const openAI = () => process.env.OPENAI_API_KEY?.trim();
 const deepSeek = () => process.env.DEEPSEEK_API_KEY?.trim();
 export const hasProvider = () => Boolean(openAI() || deepSeek());
-export const primaryModel = () =>
-  openAI()
-    ? process.env[
-        "OPENAI_MODEL_" + workload().toUpperCase().replaceAll("-", "_")
-      ]?.trim() || "gpt-5.4-mini"
-    : flash;
-export function comparisonModel() {
-  const alt =
-    process.env.LABS_COMPARE_MODEL?.trim() || (openAI() ? flash : null);
-  return deepSeek() && alt && alt !== primaryModel() ? alt : null;
+const openAIModel = (name = workload()) =>
+  process.env[
+    "OPENAI_MODEL_" + name.toUpperCase().replaceAll("-", "_")
+  ]?.trim() || "gpt-5.4-mini";
+
+export const primaryModel = (name = workload()) =>
+  openAI() && (!deepSeek() || name === "judge") ? openAIModel(name) : flash;
+
+export function comparisonModel(name = workload()) {
+  if (!deepSeek()) return null;
+  if (openAI()) return openAIModel(name);
+  const alt = process.env.LABS_COMPARE_MODEL?.trim();
+  return alt && alt !== flash ? alt : null;
 }
 export class ModelExtractionError extends Error {
   constructor(
@@ -44,13 +47,13 @@ function fail(model: string) {
   breakers.set(model, { failures, until });
   if (until) markCircuit();
 }
-export function modelRates(model: string) {
-  const primary = !!openAI() && model === primaryModel();
-  const prefix = primary
-    ? "LABS_OPENAI"
-    : model === flash
-      ? "LABS_DEEPSEEK"
-      : "LABS_COMPARE";
+export function modelRates(model: string, name = workload()) {
+  const prefix =
+    openAI() && model === openAIModel(name)
+      ? "LABS_OPENAI"
+      : model === flash
+        ? "LABS_DEEPSEEK"
+        : "LABS_COMPARE";
   // Use peak uncached rates for Flash, even during discounted hours.
   const defaults =
     model === "gpt-5.4-mini" ? [0.75, 4.5] : model === flash ? [0.3, 1.2] : [];
@@ -67,33 +70,64 @@ async function reserveAttempt(
   maxTokens: number,
   input: number,
   output: number,
+  provider: string,
 ) {
-  const configured = process.env.LABS_DAILY_CALL_LIMIT?.trim();
-  const limit = configured ? Number(configured) : 600;
-  if (
-    !Number.isSafeInteger(limit) ||
-    limit < 1 ||
-    !(await reserve("ai-calls", limit, 86_400_000))
-  )
-    throw new ModelExtractionError("budget");
-
   const usd = process.env.LABS_DAILY_USD_LIMIT?.trim();
-  if (!usd) return;
+  const total = process.env.AI_TOTAL_USD_LIMIT?.trim();
+  const allowance =
+    process.env[`AI_${provider.toUpperCase()}_USD_LIMIT`]?.trim();
+
   // Reserve a conservative estimate up front. Do not refund ambiguous failures.
-  const bytes = new TextEncoder().encode(JSON.stringify(messages)).length;
+  const bytes =
+    usd || total || allowance
+      ? new TextEncoder().encode(JSON.stringify(messages)).length
+      : 0;
   const units = Math.max(
     1,
     Math.ceil((bytes + 256) * input + maxTokens * output),
   );
-  const limitMicros = Math.floor(Number(usd) * 1e6);
   if (
-    ![input, output].every((n) => Number.isFinite(n) && n >= 0) ||
-    !Number.isSafeInteger(limitMicros) ||
-    !Number.isSafeInteger(units) ||
-    units > limitMicros ||
-    !(await reserve("ai-usd", limitMicros, 86400000, units))
+    (usd || total || allowance) &&
+    (![input, output].every((n) => Number.isFinite(n) && n >= 0) ||
+      !Number.isSafeInteger(units))
   )
     throw new ModelExtractionError("budget");
+  // A depleted provider can be skipped. Shared limits always stop the request.
+  const providerKey = `ai-total-${provider}`;
+  const providerLimit = Math.floor(Number(allowance) * 1e6);
+  if (allowance) {
+    if (!Number.isSafeInteger(providerLimit) || providerLimit < 0)
+      throw new ModelExtractionError("budget");
+    if (
+      units > providerLimit ||
+      !(await reserve(providerKey, providerLimit, 0, units, true))
+    )
+      return false;
+  }
+  const configured = process.env.LABS_DAILY_CALL_LIMIT?.trim();
+  const callLimit = configured ? Number(configured) : 600;
+  if (
+    !Number.isSafeInteger(callLimit) ||
+    callLimit < 1 ||
+    !(await reserve("ai-calls", callLimit, 86_400_000))
+  )
+    throw new ModelExtractionError("budget");
+
+  for (const [amount, key, period] of [
+    [usd, "ai-usd", 86_400_000],
+    [total, "ai-total", 0],
+  ] as const) {
+    if (!amount) continue;
+    const limit = Math.floor(Number(amount) * 1e6);
+    if (
+      !Number.isSafeInteger(limit) ||
+      units > limit ||
+      !(await reserve(key, limit, period, units))
+    )
+      throw new ModelExtractionError("budget");
+  }
+  // Recheck at reservation time in case another request took the last slot.
+  return !allowance || reserve(providerKey, providerLimit, 0, units);
 }
 
 type Options = {
@@ -112,17 +146,24 @@ export async function complete<T>(
   read: (response: Response, actual: string, maxTokens: number) => Promise<T>,
   canReplay = () => true,
 ): Promise<T> {
-  const primary = !!openAI() && model === primaryModel();
-  const targets = primary
-    ? ["OpenAI", ...(deepSeek() ? ["DeepSeek"] : [])]
-    : ["DeepSeek"];
+  const isGPT = !!openAI() && model === openAIModel();
+  const targets = [{ provider: isGPT ? "OpenAI" : "DeepSeek", actual: model }];
+  // Explicit comparisons stay on the requested provider. Only the default
+  // branch can fail over, so a failed comparison never reruns the baseline.
+  if (model === primaryModel() && openAI() && deepSeek()) {
+    targets.push(
+      isGPT
+        ? { provider: "DeepSeek", actual: flash }
+        : { provider: "OpenAI", actual: openAIModel() },
+    );
+  }
+  let skippedForBudget = false;
   try {
-    for (const provider of targets) {
-      const first = provider === "OpenAI";
-      const fallback = primary && !first;
-      const alternate = first && targets.length > 1;
-      const actual = fallback ? flash : model;
-      const key = first ? openAI() : deepSeek();
+    for (const [index, { provider, actual }] of targets.entries()) {
+      const isOpenAI = provider === "OpenAI";
+      const fallback = index > 0;
+      const alternate = index + 1 < targets.length;
+      const key = isOpenAI ? openAI() : deepSeek();
       if (!key) throw new ModelExtractionError("not-configured");
       const id = provider + "/" + actual;
       for (let attempt = 0; ; attempt++) {
@@ -134,12 +175,17 @@ export async function complete<T>(
         const maxTokens = Math.min(options.maxTokens, outputCap());
         if (maxTokens < 64) throw new ModelExtractionError("budget");
         const { input, output } = modelRates(actual);
-        await reserveAttempt(
+        const reserved = await reserveAttempt(
           [messages, options.tools],
           maxTokens,
           input,
           output,
+          provider,
         );
+        if (!reserved) {
+          skippedForBudget = true;
+          break;
+        }
         signal.throwIfAborted();
         recordCall(attempt > 0, provider, fallback && attempt === 0);
         const start = performance.now();
@@ -160,7 +206,7 @@ export async function complete<T>(
         let ok = false;
         try {
           response = await fetch(
-            first
+            isOpenAI
               ? "https://api.openai.com/v1/chat/completions"
               : "https://api.deepseek.com/chat/completions",
             {
@@ -176,7 +222,7 @@ export async function complete<T>(
                 model: actual,
                 messages,
                 temperature: options.temperature,
-                ...(first
+                ...(isOpenAI
                   ? {
                       max_completion_tokens: maxTokens,
                       store: false,
@@ -195,7 +241,7 @@ export async function complete<T>(
           if (!response.ok) {
             if (
               response.status < 500 &&
-              ![401, 404, 408, 429].includes(response.status)
+              ![401, 402, 404, 408, 429].includes(response.status)
             )
               throw new ModelExtractionError("upstream");
             throw new Error("unavailable");
@@ -244,5 +290,5 @@ export async function complete<T>(
     if (error instanceof ModelExtractionError) throw error;
     throw new ModelExtractionError(signal.aborted ? "timeout" : "upstream");
   }
-  throw new ModelExtractionError("upstream");
+  throw new ModelExtractionError(skippedForBudget ? "budget" : "upstream");
 }

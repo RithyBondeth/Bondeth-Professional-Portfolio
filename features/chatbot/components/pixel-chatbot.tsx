@@ -1,16 +1,13 @@
 "use client";
+import { interest, localReply } from "../domain/guide";
 import { ProjectPlanner } from "./project-planner";
 
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 import { isMotionReduced } from "@/shared/lib/motion-preference";
 import { MOTION } from "@/shared/lib/motion-timing";
 
-import type {
-  CSSProperties,
-  FormEvent,
-  MouseEvent as ReactMouseEvent,
-  PointerEvent as ReactPointerEvent,
-} from "react";
+import type { FormEvent } from "react";
+import { FULLSCREEN_PANEL_WIDTH, type Launcher } from "./use-launcher";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -33,6 +30,7 @@ import type {
   ChatCard,
   ChatSectionJump,
   ChatTour,
+  ChatTourPath,
   ChatStreamEvent,
 } from "@/features/chatbot/domain/types";
 import styles from "@/features/chatbot/components/pixel-chatbot.module.css";
@@ -46,25 +44,9 @@ type Message = {
   /** A homepage section Byte pointed to with `open_section`. */
   section?: ChatSectionJump;
   tourTitle?: string;
-};
-
-type Position = { x: number; y: number };
-
-type Dock = {
-  horizontal: "left" | "right";
-  vertical: "top" | "bottom";
-};
-
-type DragState = {
-  pointerId: number;
-  startPointerX: number;
-  startPointerY: number;
-  startX: number;
-  startY: number;
-  width: number;
-  height: number;
-  moved: boolean;
-  cleanup?: () => void;
+  mood?: RobotMood;
+  tour?: ChatTourPath;
+  local?: boolean;
 };
 
 const copy = {
@@ -98,7 +80,7 @@ const copy = {
     stopTour: "Exit tour",
     step: "Stop",
     of: "of",
-    note: "OPENAI / DEEPSEEK · AI CAN ERR · AVOID PRIVATE DATA",
+    note: "BYTE · EXTERNAL AI CAN ERR · AVOID PRIVATE DATA",
     privacy: "PRIVACY",
   },
   km: {
@@ -131,15 +113,13 @@ const copy = {
     stopTour: "ចាកចេញពីការណែនាំ",
     step: "ជំហាន",
     of: "នៃ",
-    note: "OpenAI / DeepSeek · AI អាចឆ្លើយខុស · សូមកុំចែករំលែកព័ត៌មានរសើប",
+    note: "Byte · AI ខាងក្រៅអាចឆ្លើយខុស · សូមកុំចែករំលែកព័ត៌មានរសើប",
     privacy: "ឯកជនភាព",
   },
 } as const;
 
-const MAX_API_MESSAGES = 12;
+const MAX_API_MESSAGES = 6;
 const MAX_MESSAGE_LENGTH = 1_000;
-/** Below this the panel covers the page, so scrolling behind it is pointless. */
-const FULLSCREEN_PANEL_WIDTH = 768;
 
 /** Same-tab navigation for the site's own pages; new tab for everything else. */
 function isInternalHref(href: string | undefined): href is string {
@@ -171,53 +151,15 @@ async function* readChatEvents(body: ReadableStream<Uint8Array>) {
   }
 }
 
-function calculateDocking(
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  viewportWidth: number,
-  viewportHeight: number,
-): { dock: Dock; shift: Position } {
-  const dock: Dock = {
-    horizontal: x + width / 2 < viewportWidth / 2 ? "left" : "right",
-    vertical: y + height / 2 < viewportHeight / 2 ? "top" : "bottom",
-  };
-
-  if (viewportWidth < FULLSCREEN_PANEL_WIDTH) {
-    return { dock, shift: { x: 0, y: 0 } };
-  }
-
-  const margin = 12;
-  const panelWidth = Math.min(388, viewportWidth - 32);
-  const panelHeight = Math.min(540, viewportHeight - 112);
-  const naturalLeft = dock.horizontal === "left" ? x : x + width - panelWidth;
-  const naturalTop = dock.vertical === "top" ? y : y + height - panelHeight;
-  const naturalRight = naturalLeft + panelWidth;
-  const naturalBottom = naturalTop + panelHeight;
-  const shiftX =
-    naturalLeft < margin
-      ? margin - naturalLeft
-      : naturalRight > viewportWidth - margin
-        ? viewportWidth - margin - naturalRight
-        : 0;
-  const shiftY =
-    naturalTop < margin
-      ? margin - naturalTop
-      : naturalBottom > viewportHeight - margin
-        ? viewportHeight - margin - naturalBottom
-        : 0;
-
-  return { dock, shift: { x: shiftX, y: shiftY } };
-}
-
 export default function PixelChatbot({
+  launcher: { attach, ...launcher },
   lang,
   tours,
   isOpen,
   onOpenChange,
 }: {
   lang: string;
+  launcher: Launcher;
   tours: ChatTour[];
   isOpen: boolean;
   onOpenChange: (open: boolean, restoreFocus?: boolean) => void;
@@ -241,30 +183,26 @@ export default function PixelChatbot({
   const tourNextRef = useRef<HTMLButtonElement>(null);
   const tourPickerRef = useRef<HTMLElement>(null);
   const tourStopRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState<Position | null>(null);
-  const [dock, setDock] = useState<Dock>({
-    horizontal: "right",
-    vertical: "bottom",
-  });
-  const [panelShift, setPanelShift] = useState<Position>({ x: 0, y: 0 });
-  const chatbotRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
   const nextMessageId = useRef(2);
-  const dragState = useRef<DragState | null>(null);
-  const suppressClick = useRef(false);
   const sendInFlight = useRef(false);
   // Byte's face follows the request: thinking until the first token, talking
   // while it streams, a beat of delight when he pulls up cards, then idle.
   const reduceMotion = useReducedMotion();
+  // Intentionally scoped to this conversation. Never persist visitor interests.
+  const [topic, setTopic] = useState<ChatTourPath>();
   const [reaction, setReaction] = useState<RobotMood | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [speechBeat, setSpeechBeat] = useState(false);
+  const speechTimer = useRef<number | undefined>(undefined);
   const reactionTimer = useRef<number | undefined>(undefined);
   const requestController = useRef<AbortController | null>(null);
 
   useEffect(
     () => () => {
       window.clearTimeout(reactionTimer.current);
+      window.clearTimeout(speechTimer.current);
       requestController.current?.abort();
     },
     [],
@@ -303,10 +241,6 @@ export default function PixelChatbot({
   }, [isOpen, onOpenChange]);
 
   useEffect(() => {
-    return () => dragState.current?.cleanup?.();
-  }, []);
-
-  useEffect(() => {
     if (!isOpen) return;
 
     const messageList = messagesRef.current;
@@ -329,185 +263,54 @@ export default function PixelChatbot({
     else if (activeTour) tourNextRef.current?.focus({ preventScroll: true });
   }, [activeTour, choosingTour, isOpen]);
 
-  useEffect(() => {
-    if (!position) return;
-
-    const keepInViewport = () => {
-      const rect = chatbotRef.current?.getBoundingClientRect();
-      const width = rect?.width ?? 78;
-      const height = rect?.height ?? 82;
-      const margin = 12;
-      const nextPosition = {
-        x: Math.min(
-          Math.max(position.x, margin),
-          window.innerWidth - width - margin,
-        ),
-        y: Math.min(
-          Math.max(position.y, margin),
-          window.innerHeight - height - margin,
-        ),
-      };
-      const docking = calculateDocking(
-        nextPosition.x,
-        nextPosition.y,
-        width,
-        height,
-        window.innerWidth,
-        window.innerHeight,
-      );
-
-      setPosition(nextPosition);
-      setDock(docking.dock);
-      setPanelShift(docking.shift);
-    };
-
-    window.addEventListener("resize", keepInViewport);
-    return () => window.removeEventListener("resize", keepInViewport);
-  }, [position]);
-
-  const handlePointerDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0 || event.pointerType === "mouse") return;
-
-    const rect = chatbotRef.current?.getBoundingClientRect();
-    if (!rect) return;
-
-    event.currentTarget.setPointerCapture(event.pointerId);
-    suppressClick.current = false;
-    dragState.current = {
-      pointerId: event.pointerId,
-      startPointerX: event.clientX,
-      startPointerY: event.clientY,
-      startX: rect.left,
-      startY: rect.top,
-      width: rect.width,
-      height: rect.height,
-      moved: false,
-    };
-  };
-
-  const updateDocking = (
-    x: number,
-    y: number,
-    width: number,
-    height: number,
-  ) => {
-    const docking = calculateDocking(
-      x,
-      y,
-      width,
-      height,
-      window.innerWidth,
-      window.innerHeight,
-    );
-
-    setDock(docking.dock);
-    setPanelShift(docking.shift);
-  };
-
-  const moveDraggedBot = (
-    clientX: number,
-    clientY: number,
-    drag: DragState,
-  ) => {
-    const deltaX = clientX - drag.startPointerX;
-    const deltaY = clientY - drag.startPointerY;
-
-    if (!drag.moved && Math.hypot(deltaX, deltaY) < 5) return false;
-    drag.moved = true;
-
-    const margin = 12;
-    const x = Math.min(
-      Math.max(drag.startX + deltaX, margin),
-      window.innerWidth - drag.width - margin,
-    );
-    const y = Math.min(
-      Math.max(drag.startY + deltaY, margin),
-      window.innerHeight - drag.height - margin,
-    );
-
-    setPosition({ x, y });
-    updateDocking(x, y, drag.width, drag.height);
-
-    return true;
-  };
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragState.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-
-    if (moveDraggedBot(event.clientX, event.clientY, drag)) {
-      event.preventDefault();
-    }
-  };
-
-  const handlePointerEnd = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const drag = dragState.current;
-    if (!drag || drag.pointerId !== event.pointerId) return;
-
-    suppressClick.current = drag.moved;
-    dragState.current = null;
-
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-  };
-
-  const handleMouseDown = (event: ReactMouseEvent<HTMLButtonElement>) => {
-    if (event.button !== 0) return;
-
-    const rect = chatbotRef.current?.getBoundingClientRect();
-    if (!rect) return;
-
-    suppressClick.current = false;
-    const drag: DragState = {
-      pointerId: -2,
-      startPointerX: event.clientX,
-      startPointerY: event.clientY,
-      startX: rect.left,
-      startY: rect.top,
-      width: rect.width,
-      height: rect.height,
-      moved: false,
-    };
-
-    const stopTracking = () => {
-      window.removeEventListener("mousemove", onMouseMove);
-      window.removeEventListener("mouseup", onMouseUp);
-    };
-    const onMouseMove = (nativeEvent: MouseEvent) => {
-      if (moveDraggedBot(nativeEvent.clientX, nativeEvent.clientY, drag)) {
-        nativeEvent.preventDefault();
-      }
-    };
-    const onMouseUp = () => {
-      suppressClick.current = drag.moved;
-      if (dragState.current === drag) dragState.current = null;
-      stopTracking();
-    };
-
-    drag.cleanup = stopTracking;
-    dragState.current = drag;
-    window.addEventListener("mousemove", onMouseMove, { passive: false });
-    window.addEventListener("mouseup", onMouseUp, { once: true });
-  };
-
   const sendMessage = async (content: string) => {
     const question = content.trim();
     if (!question || sendInFlight.current) return;
 
+    window.clearTimeout(speechTimer.current);
+    window.clearTimeout(reactionTimer.current);
+    setSpeechBeat(false);
+    setReaction(null);
     const userId = nextMessageId.current++;
     const userMessage: Message = {
       id: userId,
       role: "user",
       content: question,
     };
+    const inferred = interest(question);
+    if (inferred) setTopic(inferred);
+    const suggested = inferred ?? topic;
+    const local = localReply(question, locale === "km");
+    if (local) {
+      const localId = nextMessageId.current++;
+      setMessages((current) => [
+        ...current,
+        { ...userMessage, local: true },
+        {
+          id: localId,
+          role: "assistant",
+          ...local,
+          local: true,
+          tour: suggested,
+        },
+      ]);
+      setDraft("");
+      setError("");
+      setActiveTour(null);
+      setChoosingTour(false);
+      react(local.mood);
+      return;
+    }
     const conversation = messages
       // The greeting is local copy, and a cards-only turn has no text to send.
-      .filter((message) => message.id !== 1 && message.content.trim())
+      .filter(
+        (message) =>
+          message.id !== 1 && !message.local && message.content.trim(),
+      )
       .slice(-(MAX_API_MESSAGES - 1))
       .map(({ role, content: messageContent }) => ({
         role,
-        content: messageContent,
+        content: messageContent.slice(0, MAX_MESSAGE_LENGTH),
       }));
 
     setMessages((current) => [...current, userMessage]);
@@ -522,6 +325,9 @@ export default function PixelChatbot({
     requestController.current = controller;
     const answerId = nextMessageId.current++;
     let answerStarted = false;
+    let receivedText = false;
+    let responseMood: RobotMood = "happy";
+    let responseTour = suggested;
     let pendingText = "";
     let frame = 0;
 
@@ -578,8 +384,26 @@ export default function PixelChatbot({
 
       let streamError = "";
       for await (const event of readChatEvents(response.body)) {
-        if (event.type === "text") {
-          setIsStreaming(true);
+        if (event.type === "guide") {
+          responseMood = event.mood;
+          if (event.tour) {
+            responseTour = event.tour;
+            setTopic(event.tour);
+          }
+        } else if (event.type === "text") {
+          // A tool reply can arrive with "done" in one render. Keep speech
+          // visible for a short beat without delaying navigation or input.
+          if (!receivedText && event.delta) {
+            receivedText = true;
+            setIsStreaming(true);
+            if (!isMotionReduced()) {
+              setSpeechBeat(true);
+              speechTimer.current = window.setTimeout(
+                () => setSpeechBeat(false),
+                550,
+              );
+            }
+          }
           pendingText += event.delta;
           if (!frame) frame = window.requestAnimationFrame(flushText);
         } else if (event.type === "cards") {
@@ -594,7 +418,8 @@ export default function PixelChatbot({
             ...message,
             section: { section, label, href },
           }));
-          react("wink");
+          responseMood = "wink";
+          react(responseMood);
           jumpToSection(section, false);
         } else if (event.type === "error") {
           streamError = event.message;
@@ -605,11 +430,27 @@ export default function PixelChatbot({
       flushText();
       if (streamError) throw new Error(streamError);
       if (!answerStarted) throw new Error("Invalid response");
-      react("happy");
+      const mood = responseMood;
+      const tour = responseTour;
+      updateAnswer((message) => ({ ...message, mood, tour }));
+      react(mood);
     } catch (requestError) {
       window.cancelAnimationFrame(frame);
       flushText();
       if (controller.signal.aborted) return;
+      react("surprised");
+      // Curated routes stay available even if the provider or budget is unavailable.
+      if (suggested && !answerStarted) {
+        updateAnswer((message) => ({
+          ...message,
+          local: true,
+          tour: suggested,
+          content:
+            locale === "km"
+              ? "អ្នកនៅតែអាចមើលការណែនាំនេះបាន។"
+              : "You can still explore this guided tour.",
+        }));
+      }
       setError(
         requestError instanceof Error &&
           requestError.message !== "Invalid response"
@@ -648,6 +489,9 @@ export default function PixelChatbot({
       block: "start",
     });
     window.history.replaceState(null, "", `#${section}`);
+    target
+      .querySelector("[data-section-mascot]")
+      ?.dispatchEvent(new Event("byte:guide"));
     return true;
   };
 
@@ -679,9 +523,11 @@ export default function PixelChatbot({
       cards: step.cards,
       section: step.section,
       tourTitle: step.title,
+      mood: step.cards?.length ? "happy" : "wink",
     };
     setMessages((current) => [...current, ...(choice ? [choice] : []), answer]);
     setChoosingTour(false);
+    setTopic(tour.id);
     setActiveTour({ tour, step: stepIndex });
     setError("");
     react(step.cards?.length ? "happy" : "wink");
@@ -698,31 +544,19 @@ export default function PixelChatbot({
     if (window.innerWidth < FULLSCREEN_PANEL_WIDTH) onOpenChange(false);
   };
 
-  const handleLauncherClick = () => {
-    if (suppressClick.current) {
-      suppressClick.current = false;
-      return;
-    }
-
-    onOpenChange(!isOpen);
-  };
-
-  const positionStyle: CSSProperties | undefined = position
-    ? ({
-        left: position.x,
-        top: position.y,
-        right: "auto",
-        bottom: "auto",
-        "--panel-shift-x": `${panelShift.x}px`,
-        "--panel-shift-y": `${panelShift.y}px`,
-      } as CSSProperties)
-    : undefined;
-
+  const lastMessage = messages.at(-1);
+  const recommended =
+    !choosingTour &&
+    !activeTour &&
+    !isSending &&
+    lastMessage?.role === "assistant"
+      ? tours.find((t) => t.id === lastMessage.tour)
+      : undefined;
   return (
     <aside
-      ref={chatbotRef}
+      ref={attach}
       className={styles.chatbot}
-      style={positionStyle}
+      style={launcher.style}
       aria-label={text.launcher}
     >
       <span id="pixel-chat-drag-hint" className="sr-only">
@@ -731,15 +565,22 @@ export default function PixelChatbot({
       <section
         id="pixel-chat-panel"
         className={`${styles.panel} ${isOpen ? styles.panelOpen : ""} ${
-          dock.horizontal === "left" ? styles.panelDockLeft : ""
-        } ${dock.vertical === "top" ? styles.panelDockTop : ""}`}
+          launcher.dock.horizontal === "left" ? styles.panelDockLeft : ""
+        } ${launcher.dock.vertical === "top" ? styles.panelDockTop : ""}`}
         aria-hidden={!isOpen}
         aria-label={text.title}
         inert={!isOpen}
       >
         <header className={styles.header}>
           <span className={styles.avatar}>
-            <RobotArt mood={headerMood} float className={styles.avatarRobot} />
+            <RobotArt
+              action={
+                !reduceMotion && (isStreaming || speechBeat) ? "talk" : "listen"
+              }
+              mood={headerMood}
+              float
+              className={styles.avatarRobot}
+            />
           </span>
           <span className={styles.headerCopy}>
             <span className={styles.eyebrow}>{text.eyebrow}</span>
@@ -812,7 +653,11 @@ export default function PixelChatbot({
                 >
                   {message.role === "assistant" && (
                     <span className={styles.botAvatar}>
-                      <RobotArt variant="head" className={styles.headIcon} />
+                      <RobotArt
+                        variant="head"
+                        mood={message.mood}
+                        className={styles.headIcon}
+                      />
                     </span>
                   )}
                   {message.role === "assistant" ? (
@@ -904,6 +749,24 @@ export default function PixelChatbot({
                   )}
                 </div>
               ))}
+
+              {recommended && (
+                <button
+                  className={styles.recommendation}
+                  type="button"
+                  onClick={() => showTourStep(recommended, 0)}
+                >
+                  <Compass aria-hidden="true" />
+                  <span>
+                    <strong>
+                      {locale === "km" ? "ចាប់ផ្ដើមការណែនាំ" : "Take the tour"}{" "}
+                      · {recommended.label}
+                    </strong>
+                    <span>{recommended.description}</span>
+                  </span>
+                  <ArrowRight aria-hidden="true" />
+                </button>
+              )}
 
               {messages.length === 1 && !choosingTour && (
                 <div className={styles.suggestions}>
@@ -1073,12 +936,7 @@ export default function PixelChatbot({
         aria-describedby="pixel-chat-drag-hint"
         aria-expanded={isOpen}
         aria-controls="pixel-chat-panel"
-        onClick={handleLauncherClick}
-        onMouseDown={handleMouseDown}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerEnd}
-        onPointerCancel={handlePointerEnd}
+        {...launcher.events}
       >
         <span className={styles.launcherGlow} />
         <MascotBuddy
@@ -1086,7 +944,9 @@ export default function PixelChatbot({
           bubble={text.bubble}
           bubbleClassName={styles.speechBubble}
           className={styles.buddy}
-          mood={isSending ? "think" : undefined}
+          mood={
+            launcher.dragging ? "surprised" : isSending ? "think" : undefined
+          }
           quips={!isOpen}
         />
         <span className={styles.launcherStatus} aria-hidden="true" />

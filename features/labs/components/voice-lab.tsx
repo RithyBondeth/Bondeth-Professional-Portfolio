@@ -1,6 +1,8 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, Volume2, Square } from "lucide-react";
+import { playKhmer } from "../lib/khmer-speech";
+import { localVoiceAnswer } from "../domain/voice-answers";
 import { track } from "@vercel/analytics";
 import {
   localResearch,
@@ -31,10 +33,11 @@ interface Recognition {
   continuous: boolean;
   start: () => void;
   abort: () => void;
+  stop?: () => void;
   onresult: (e: {
     results: ArrayLike<ArrayLike<{ transcript: string }>>;
   }) => void;
-  onerror: () => void;
+  onerror: (event: { error: string }) => void;
   onend: () => void;
 }
 type SpeechWindow = Window & {
@@ -48,11 +51,13 @@ export function VoiceLab(props: LabProps) {
     locale = km ? "km-KH" : "en-US";
   const c = experimentCopy[lang];
   const { inputs, result, pending, update, start, finish, postLab } =
-    useExperiment<Inputs, { answer: string; fallback: boolean }>({
-      text: c.agentPresets[0][1],
-      rate: 1,
-      live: false,
-    });
+    useExperiment<Inputs, { answer: string; fallback: boolean; clip?: string }>(
+      {
+        text: c.agentPresets[0][1],
+        rate: 1,
+        live: false,
+      },
+    );
   const history = useRunHistory<Inputs>(lang);
   const [firstSpeech, setFirstSpeech] = useState<number>();
   const [firstAudio, setFirstAudio] = useState<number>();
@@ -64,6 +69,11 @@ export function VoiceLab(props: LabProps) {
     clearTimeout(deadline.current);
   }, []);
   const recorder = useRef<Recognition | null>(null);
+  const lastNarration = useRef<{ answer: string; clips: Blob[] } | null>(null);
+  const cancelKhmer = useRef<(() => void) | null>(null);
+  const [voiceStatus, setVoiceStatus] = useState("");
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const finishListening = useRef<() => void>(() => {});
   const playback = useRef<SpeechSynthesisUtterance | null>(null);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -72,13 +82,18 @@ export function VoiceLab(props: LabProps) {
     ? "មិនអាចស្ដាប់បាន។ សូមពិនិត្យសិទ្ធិមីក្រូហ្វូន ឬវាយសំណួរ។"
     : "Speech input unavailable. Check microphone permission or type a question.";
   const voiceError = km
-    ? "មិនមានសំឡេងខ្មែរដែលអាចប្រើបាន។ សូមអានអត្ថបទ។"
+    ? "មិនអាចអានចម្លើយនេះបានទេ។ សូមប្ដូរទៅរបៀបក្នុងទំព័រ ឬអានអត្ថបទ។"
     : "No usable English voice was found. The text is still available.";
   const stop = useCallback(() => {
     clearTimers();
     const active = recorder.current;
     recorder.current = null;
     active?.abort();
+    cancelKhmer.current?.();
+    cancelKhmer.current = null;
+    const clip = audio.current;
+    audio.current = null;
+    clip?.pause();
     if (playback.current) {
       playback.current = null;
       window.speechSynthesis?.cancel();
@@ -89,10 +104,14 @@ export function VoiceLab(props: LabProps) {
     stop();
     setListening(false);
     setSpeaking(false);
+    setVoiceStatus("");
     setMessage("");
     setAnswerMs(undefined);
     setFirstAudio(undefined);
-    if (patch.text !== undefined) setFirstSpeech(undefined);
+    if (patch.text !== undefined) {
+      lastNarration.current = null;
+      setFirstSpeech(undefined);
+    }
     update(patch);
   }
   function listen() {
@@ -112,14 +131,29 @@ export function VoiceLab(props: LabProps) {
       setFirstSpeech(undefined);
       const started = performance.now();
       let heard = false;
+      let ending = false;
       const end = () => {
         if (recorder.current !== speech) return;
         stop();
         setListening(false);
         if (!heard) setMessage(micError);
       };
-      silence.current = window.setTimeout(end, 10000);
-      deadline.current = window.setTimeout(end, 30000);
+      // Request a final transcript before disconnecting the microphone.
+      const finalize = () => {
+        if (ending || recorder.current !== speech) return;
+        ending = true;
+        clearTimers();
+        if (!speech.stop) return end();
+        deadline.current = window.setTimeout(end, 1500);
+        try {
+          speech.stop();
+        } catch {
+          end();
+        }
+      };
+      finishListening.current = finalize;
+      silence.current = window.setTimeout(finalize, 10000);
+      deadline.current = window.setTimeout(finalize, 30000);
       speech.onresult = (e) => {
         if (recorder.current !== speech) return;
         const text = Array.from(e.results, (r) => r[0]?.transcript ?? "")
@@ -129,16 +163,28 @@ export function VoiceLab(props: LabProps) {
           if (!heard) setFirstSpeech(Math.round(performance.now() - started));
           heard = true;
           clearTimeout(silence.current);
-          silence.current = window.setTimeout(end, 2500);
+          if (!ending) silence.current = window.setTimeout(finalize, 2500);
           update({ text: text.slice(0, 300) });
         } else setMessage(micError);
       };
-      speech.onerror = () => {
+      speech.onerror = (event) => {
         if (recorder.current === speech) {
           clearTimers();
           recorder.current = null;
           setListening(false);
-          setMessage(micError);
+          if (event.error === "network")
+            setMessage(
+              km
+                ? "មិនអាចភ្ជាប់សេវាសម្គាល់សំឡេងបានទេ។ សូមវាយសំណួរ។"
+                : "Speech recognition could not connect. Type your question or try again.",
+            );
+          else if (event.error === "no-speech" && !heard)
+            setMessage(
+              km
+                ? "មិនបានឮសំឡេងទេ។ សូមនិយាយម្ដងទៀត។"
+                : "No speech detected. Please try again.",
+            );
+          else if (!heard) setMessage(micError);
         }
       };
       speech.onend = () => {
@@ -163,17 +209,67 @@ export function VoiceLab(props: LabProps) {
     setMessage("");
     try {
       const synth = window.speechSynthesis;
-      const utterance = new SpeechSynthesisUtterance(
-        result.answer.replace(/\[[\w-]+\]/g, ""),
-      );
-      const voices = synth.getVoices();
-      const voice = voices.find(
-        (v) => v.lang.toLowerCase().split(/[-_]/)[0] === lang,
-      );
+      const voices = synth?.getVoices() ?? [];
+      const voice =
+        voices.find(
+          (v) =>
+            v.lang.replace("_", "-").toLowerCase() === locale.toLowerCase(),
+        ) ?? voices.find((v) => v.lang.toLowerCase().split(/[-_]/)[0] === lang);
+      setFirstAudio(undefined);
+      if (!voice && result.clip) {
+        const clip = new Audio(result.clip);
+        audio.current = clip;
+        clip.playbackRate = inputs.rate;
+        const started = performance.now();
+        const finishClip = (failed: boolean) => {
+          if (audio.current !== clip) return;
+          audio.current = null;
+          setSpeaking(false);
+          if (failed) setMessage(voiceError);
+        };
+        clip.onplaying = () => {
+          if (audio.current === clip)
+            setFirstAudio(Math.round(performance.now() - started));
+        };
+        clip.onended = () => finishClip(false);
+        clip.onerror = () => finishClip(true);
+        setSpeaking(true);
+        void clip.play().catch(() => finishClip(true));
+        return;
+      }
+      if (km && !voice) {
+        const started = performance.now();
+        setSpeaking(true);
+        cancelKhmer.current = playKhmer(
+          result.answer,
+          inputs.rate,
+          lastNarration,
+          {
+            status: setVoiceStatus,
+            started: () => {
+              setFirstAudio(Math.round(performance.now() - started));
+              setVoiceStatus("");
+            },
+            finish: (failed) => {
+              cancelKhmer.current = null;
+              setSpeaking(false);
+              setVoiceStatus(
+                failed
+                  ? "មិនអាចផ្ទុកសំឡេងខ្មែរបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត រួចសាកម្ដងទៀត។"
+                  : "",
+              );
+            },
+          },
+        );
+        return;
+      }
       if (!voice && voices.length) {
         setMessage(voiceError);
         return;
       }
+      const utterance = new SpeechSynthesisUtterance(
+        result.answer.replace(/\[[\w-]+\]/g, ""),
+      );
       utterance.lang = locale;
       utterance.rate = inputs.rate;
       if (voice) utterance.voice = voice;
@@ -207,6 +303,7 @@ export function VoiceLab(props: LabProps) {
   async function run() {
     stop();
     setSpeaking(false);
+    setVoiceStatus("");
     setMessage("");
     const signal = start(),
       trace = startTrace();
@@ -233,10 +330,13 @@ export function VoiceLab(props: LabProps) {
     data ??= history.session.local(JSON.stringify(["local", inputs.text]), () =>
       localResearch(inputs.text, 1, (key) => trace.mark(c[key])),
     );
-    const answer = data.answer ?? c.empty;
+    const { answer, clip } =
+      inputs.live && !fallback
+        ? { answer: data.answer ?? c.empty, clip: undefined }
+        : localVoiceAnswer(data.sources[0]?.id, km, c.empty);
     trace.mark(c.answer);
     setAnswerMs(Math.round(performance.now() - trace.started));
-    finish({ answer, fallback });
+    finish({ answer, fallback, clip });
     history.save({
       title: fallback
         ? history.labels.fallback
@@ -245,7 +345,7 @@ export function VoiceLab(props: LabProps) {
           : c.local,
       inputs,
       summary: answer,
-      output: data,
+      output: data.answer ? { ...data, answer } : data,
       metrics: [
         ...(firstSpeech !== undefined
           ? [
@@ -271,6 +371,7 @@ export function VoiceLab(props: LabProps) {
           className={panel}
           onSubmit={(e) => {
             e.preventDefault();
+            if (inputs.live) return;
             if (!pending && !listening && inputs.text.trim()) void run();
           }}
         >
@@ -279,14 +380,14 @@ export function VoiceLab(props: LabProps) {
           </h2>
           <p className="my-4 text-xs leading-6 text-muted-foreground">
             {km
-              ? "កម្មវិធីរុករកអាចផ្ញើសំឡេង ឬអត្ថបទទៅសេវាសំឡេង។ ការគាំទ្រភាសាខ្មែរអាស្រ័យលើឧបករណ៍។ អ្នកអាចវាយសំណួរជំនួស។"
+              ? "កម្មវិធីរុករកអាចផ្ញើសំឡេង ឬអត្ថបទទៅសេវាសំឡេង។ របៀបក្នុងទំព័រមានសំឡេងខ្មែរជាស្រេច។ បើឧបករណ៍គ្មានសំឡេងខ្មែរ កម្មវិធីនឹងបង្កើតសំឡេងសម្រាប់ចម្លើយ AI ផ្ទាល់នៅលើឧបករណ៍របស់អ្នក។ អ្នកអាចវាយសំណួរជំនួស។"
               : "Your browser may send audio or text to a speech service. Language support varies by device. You can always type instead."}
           </p>
           <button
             type="button"
             className={chip + " inline-flex items-center gap-2"}
             disabled={pending}
-            onClick={() => (listening ? edit({}) : listen())}
+            onClick={() => (listening ? finishListening.current() : listen())}
           >
             {listening ? <Square size={16} /> : <Mic size={16} />}
             {listening ? halt : km ? "ចាប់ផ្ដើមនិយាយ" : "Start speaking"} ·{" "}
@@ -340,6 +441,7 @@ export function VoiceLab(props: LabProps) {
             </details>
           )}
           <Controls
+            onLiveRun={run}
             {...props}
             live={inputs.live}
             pending={pending}
@@ -390,6 +492,18 @@ export function VoiceLab(props: LabProps) {
               }}
             />
           </label>
+          {km && result && !result.clip && (
+            <p className="mt-3 text-xs leading-6 text-muted-foreground">
+              បើគ្មានសំឡេងខ្មែរលើឧបករណ៍ ការចុច «អានចម្លើយ»
+              លើកដំបូងនឹងទាញយកឯកសារសំឡេងប្រហែល ១៣៧ MB។
+              ចម្លើយត្រូវបានបម្លែងទៅជាសំឡេងក្នុងកម្មវិធីរុករក។
+            </p>
+          )}
+          {voiceStatus && (
+            <p role="status" className="mt-2 text-xs text-primary">
+              {voiceStatus}
+            </p>
+          )}
           <button
             disabled={!result}
             type="button"
@@ -399,6 +513,7 @@ export function VoiceLab(props: LabProps) {
             onClick={() => {
               if (speaking) {
                 stop();
+                setVoiceStatus("");
                 setSpeaking(false);
               } else speak();
             }}
@@ -406,6 +521,14 @@ export function VoiceLab(props: LabProps) {
             {speaking ? <Square size={16} /> : <Volume2 size={16} />}
             {speaking ? halt : km ? "អានចម្លើយ" : "Read aloud"}
           </button>
+          {km && (
+            <a
+              href="/voice/km/credits.txt"
+              className="mt-3 block text-xs text-muted-foreground underline"
+            >
+              ប្រភពសំឡេងខ្មែរ · CC BY-SA 4.0
+            </a>
+          )}
         </section>
       </div>
       <RunHistory

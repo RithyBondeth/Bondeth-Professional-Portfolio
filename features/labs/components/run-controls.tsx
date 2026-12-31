@@ -4,9 +4,7 @@ import { chip } from "./experiment-controls";
 
 export function RunControls({ km, policy }: { km: boolean; policy: Policy }) {
   const [open, setOpen] = useState(false);
-  const [inputTokens, setInputTokens] = useState(1000);
   const session = useSession();
-  const rates = session.rates;
   return (
     <div className="mt-4 text-xs leading-6">
       <button
@@ -86,41 +84,6 @@ export function RunControls({ km, policy }: { km: boolean; policy: Policy }) {
               />
             </label>
           </div>
-          {rates && (
-            <label className="block">
-              {km
-                ? "ប៉ាន់ស្មានថូខិនបញ្ចូលក្នុងមួយការហៅ"
-                : "Estimated input tokens per call"}{" "}
-              · {inputTokens}
-              <input
-                className="block min-h-11 w-full accent-primary"
-                type="range"
-                min={100}
-                max={12000}
-                step={100}
-                value={inputTokens}
-                onChange={(e) => setInputTokens(Number(e.target.value))}
-              />
-            </label>
-          )}
-          <p className="text-muted-foreground">
-            {rates
-              ? (km
-                  ? "តម្លៃប៉ាន់ស្មានសម្រាប់ម៉ូដែលចម្បង ប្រសិនបើឆ្លើយពេញកម្រិតក្នុងមួយការហៅ"
-                  : "Primary model estimate per call at the full output limit") +
-                " · $" +
-                (
-                  (rates.input * inputTokens +
-                    Math.min(policy.budget, policy.cap) * rates.output) /
-                  1e6
-                ).toFixed(6)
-              : km
-                ? "មិនទាន់កំណត់តម្លៃថូខិនទេ។"
-                : "Token pricing is unavailable."}{" "}
-            {km
-              ? "ការសាកល្បងម្ដងទៀតអាចចំណាយបន្ថែម។"
-              : "Retries and additional steps can cost extra."}
-          </p>
         </div>
       )}
     </div>
