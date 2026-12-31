@@ -15,7 +15,10 @@ export const siteConfig: SiteConfig = {
   name: "Bondeth",
   // Canonical origin for metadata, OG images, sitemap and RSS. The env var lets
   // preview deployments describe themselves accurately.
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://bondeth.dev",
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://bondeth.dev").replace(
+    /\/+$/,
+    "",
+  ),
   title: "Full Stack Developer & AI Engineer",
   tagline:
     "I build full-stack products and AI systems, from a bilingual hiring platform to native macOS tools and interactive 3D experiences.",

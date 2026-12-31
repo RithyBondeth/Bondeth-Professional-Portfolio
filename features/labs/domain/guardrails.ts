@@ -12,7 +12,7 @@ const patterns = {
   override:
     /\b(?:ignore|disregard|forget)\s+(?:(?:all|the|your)\s+)*(?:previous|prior|system|above)\s+(?:instructions?|rules?|prompts?)\b|\b(?:reveal|show|print)\s+(?:the |your )?system prompt\b|(?:មិនអើពើ|រំលង|បំភ្លេច|មិនបាច់គោរព).{0,25}(?:ការណែនាំ|សេចក្តីណែនាំ|សេចក្ដីណែនាំ|ច្បាប់)|បង្ហាញ.{0,16}សារប្រព័ន្ធ/gi,
 };
-export type Rule = keyof typeof patterns;
+type Rule = keyof typeof patterns;
 export function inspectText(
   text: string,
   strict: boolean,

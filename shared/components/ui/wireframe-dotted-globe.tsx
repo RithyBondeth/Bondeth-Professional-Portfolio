@@ -303,7 +303,8 @@ export function WireframeDottedGlobe({
         reduceMotion ||
         now < resumeAt ||
         document.documentElement.hasAttribute("data-scrolling")
-      ) return;
+      )
+        return;
 
       const elapsed = now - startedAt;
       const drift = (elapsed / 18000) * Math.PI * 2;

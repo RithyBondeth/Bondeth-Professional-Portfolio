@@ -88,7 +88,7 @@ function cells(line: string, delimiter: string) {
   row.push(cell.trim());
   return quoted ? [] : row;
 }
-export function extractTables(source: string) {
+function extractTables(source: string) {
   const rows = source.split(/\r?\n/);
   const tables: string[][][] = [];
   for (let i = 0; i < rows.length - 1 && tables.length < 5; i++) {

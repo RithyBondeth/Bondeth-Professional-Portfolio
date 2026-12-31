@@ -59,9 +59,6 @@ instrumental, with English and Khmer captions.
 - `soundtrack-v7.py`: generates the cue aligned to the seven projects.
 - `portrait-v7.png`: transparent source portrait supplied for this cut.
 - `portfolio-showreel-v7-source.zip`: complete native project and inputs.
-- `../../public/videos/portfolio-showreel-v7.mp4`: optimized H.264/AAC export.
-- `../../public/videos/portfolio-showreel-v7.en.vtt` and `.km.vtt`: captions.
-- `../../public/thumbnails/portfolio-showreel-v7-poster.png`: homepage poster.
 
 To render from the source archive, extract it into a separate directory and run
 `higgsedit render . --out renders/master.mp4 --quality final`. To rebuild

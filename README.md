@@ -44,7 +44,7 @@ This is the source of [bondeth.dev](https://bondeth.dev), the personal portfolio
 | Styling               | Tailwind CSS 4, shadcn/ui styles                                          |
 | Content               | MDX (next-mdx-remote, gray-matter, remark-gfm, rehype-pretty-code, Shiki) |
 | Animation             | GSAP, CSS motion, d3-geo globe                                            |
-| AI                    | OpenAI and DeepSeek for Byte and live labs, local deterministic tests                               |
+| AI                    | OpenAI and DeepSeek for Byte and live labs, local deterministic tests     |
 | Email                 | Resend                                                                    |
 | Analytics and hosting | Vercel Analytics, Speed Insights, Vercel                                  |
 
@@ -68,13 +68,13 @@ Open [http://localhost:8888](http://localhost:8888).
 
 ### Environment Variables
 
-| Variable               | Purpose                          |
-| ---------------------- | -------------------------------- |
-| `OPENAI_API_KEY`       | Primary for Byte and live labs   |
-| `DEEPSEEK_API_KEY`         | Automatic fallback and comparisons |
-| `RESEND_API_KEY`       | Contact-form email               |
-| `CONTACT_FROM_EMAIL`   | Optional verified sender address |
-| `NEXT_PUBLIC_SITE_URL` | Optional canonical URL for SEO   |
+| Variable               | Purpose                            |
+| ---------------------- | ---------------------------------- |
+| `OPENAI_API_KEY`       | Primary for Byte and live labs     |
+| `DEEPSEEK_API_KEY`     | Automatic fallback and comparisons |
+| `RESEND_API_KEY`       | Contact-form email                 |
+| `CONTACT_FROM_EMAIL`   | Optional verified sender address   |
+| `NEXT_PUBLIC_SITE_URL` | Optional canonical URL for SEO     |
 
 ### Byte and live AI requests
 
@@ -84,7 +84,7 @@ Paste the two server keys into the existing assignments in the Git-ignored `.env
 - `npm run ai:vercel` performs the same checks and creates or replaces only those two secrets in the **production** environment of `rithybondeths-projects/bondeth` using the signed-in Vercel CLI. It does not push source code, deploy, or enable paid requests on previews. After syncing, deploy the updated code from `main`. An existing deployment does not receive new values.
 - The example settings enable metadata logging and target 100 attempts and $0.50 estimated usage daily per server instance. A shared limit requires Redis.
 
- Byte and all nine labs use [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) first. With one key, only that provider runs. With neither key, local lab modes remain available and Byte reports that chat is unavailable.
+Byte and all nine labs use [GPT-5.4 mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) first. With one key, only that provider runs. With neither key, local lab modes remain available and Byte reports that chat is unavailable.
 
 - [DeepSeek V4.1 Flash](https://api-docs.deepseek.com/quick_start/pricing/) (`deepseek-flash`) takes over on connection failures, provider timeouts, HTTP 401, 404, 408, 429 or 5xx, and empty completions. A live request may reach both services. Cancellation, explicit refusals, content filtering and exhausted spending limits stop the request. Byte can switch during a tool follow-up and never restarts a round after streaming its text.
 - The OpenAI deadline with fallback is six seconds per lab call and nine seconds for Byte to start streaming. The original overall deadlines still apply. Three consecutive transient failures pause that provider and model for 30 seconds per server instance. The final provider can retry server errors twice with backoff unless it sends Retry-After.
@@ -125,22 +125,22 @@ All nine labs have local modes. Use the server keys in `.env` to expose live con
 
 ### Scripts
 
-| Command                    | Description                                              |
-| -------------------------- | -------------------------------------------------------- |
-| `npm run dev`              | Start the development server on port 8888                |
-| `npm run build`            | Create a production build                                |
-| `npm run start`            | Serve the production build                               |
-| `npm run lint`             | Check code and architectural import boundaries           |
-| `npm run typecheck`        | Check TypeScript, including unused locals and parameters |
-| `npm run format`           | Format maintained source and configuration               |
-| `npm run format:check`     | Verify formatting                                        |
-| `npm run check:unused`     | Detect unused files, exports, and dependencies           |
-| `npm test`                 | Run unit and regression tests                            |
-| `npm run test:blog-browser` | Run blog and portfolio browser tests after building       |
-| `npm run test:rag`         | Test the RAG retrieval lab                               |
-| `npm run test:motion`      | Test the reduced-motion preferences                      |
-| `npm run generate:globe`   | Regenerate the globe land-dot lattice                    |
-| `npm run generate:profile` | Regenerate GitHub profile SVG artwork                    |
+| Command                     | Description                                              |
+| --------------------------- | -------------------------------------------------------- |
+| `npm run dev`               | Start the development server on port 8888                |
+| `npm run build`             | Create a production build                                |
+| `npm run start`             | Serve the production build                               |
+| `npm run lint`              | Check code and architectural import boundaries           |
+| `npm run typecheck`         | Check TypeScript, including unused locals and parameters |
+| `npm run format`            | Format maintained source and configuration               |
+| `npm run format:check`      | Verify formatting                                        |
+| `npm run check:unused`      | Detect unused files, exports, and dependencies           |
+| `npm test`                  | Run unit and regression tests                            |
+| `npm run test:blog-browser` | Run blog and portfolio browser tests after building      |
+| `npm run test:rag`          | Test the RAG retrieval lab                               |
+| `npm run test:motion`       | Test the reduced-motion preferences                      |
+| `npm run generate:globe`    | Regenerate the globe land-dot lattice                    |
+| `npm run generate:profile`  | Regenerate GitHub profile SVG artwork                    |
 
 For browser tests, run `npx playwright install --only-shell chromium` once or use `PLAYWRIGHT_CHANNEL=chrome npm run test:blog-browser` with an installed Chrome browser. The contact test intercepts the request locally.
 

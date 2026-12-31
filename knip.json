@@ -9,5 +9,10 @@
     "tests/*.mjs",
     "motion/portfolio-showreel/*.js"
   ],
-  "ignoreDependencies": ["@fontsource-variable/kantumruy-pro"]
+  "ignoreDependencies": [
+    "@fontsource-variable/kantumruy-pro",
+    "@huggingface/transformers",
+    "@tesseract.js-data/eng",
+    "@tesseract.js-data/khm"
+  ]
 }

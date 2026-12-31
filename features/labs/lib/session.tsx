@@ -8,7 +8,7 @@ import {
 } from "react";
 
 export type Rates = { input: number; output: number };
-export const initialStats = {
+const initialStats = {
   requests: 0,
   errors: 0,
   calls: 0,
@@ -24,14 +24,14 @@ export const initialStats = {
   live: "",
   issue: "",
 };
-export type Stats = typeof initialStats;
+type Stats = typeof initialStats;
 export type Policy = {
   cache: boolean;
   budget: number;
   cap: number;
   timeout: number;
 };
-export const defaults: Policy = {
+const defaults: Policy = {
   cache: false,
   budget: 2400,
   cap: 600,

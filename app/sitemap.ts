@@ -24,7 +24,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const locale of locales) {
     entries.push({
       url: `${siteConfig.url}/${locale}`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
       alternates: { languages: languageAlternates("") },
@@ -32,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     entries.push({
       url: `${siteConfig.url}/${locale}/projects`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
       alternates: { languages: languageAlternates("/projects") },
@@ -52,7 +50,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
     entries.push({
       url: `${siteConfig.url}/${locale}/resume`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
       alternates: { languages: languageAlternates("/resume") },
@@ -79,7 +76,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const path of ["/labs", ...labs.map((lab) => lab.path)]) {
       entries.push({
         url: `${siteConfig.url}/${locale}${path}`,
-        lastModified: new Date(),
         changeFrequency: "monthly",
         priority: 0.7,
         alternates: { languages: languageAlternates(path) },
@@ -91,7 +87,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .filter((project) => project.visibility !== "confidential")
         .map((project) => ({
           url: `${siteConfig.url}/${locale}/projects/${project.slug}`,
-          lastModified: new Date(),
           changeFrequency: "monthly" as const,
           // Practice work sinks below everything else: a Tesla clone built to
           // learn scroll animations was ranking level with a national
@@ -113,7 +108,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const { locale, posts } of postsByLocale) {
     entries.push({
       url: `${siteConfig.url}/${locale}/blog`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
       alternates: { languages: languageAlternates("/blog") },
