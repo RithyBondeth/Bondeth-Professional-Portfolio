@@ -1,5 +1,7 @@
 "use client";
 
+import { useSyncExternalStore } from "react";
+import { copyrightYear, subscribeToYearChange } from "./copyright-year";
 import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -31,14 +33,19 @@ function navKeyFromHref(href: string): keyof Dictionary["nav"] {
   return href.replace("/#", "").replace("/", "") as keyof Dictionary["nav"];
 }
 
-export default function Footer(props: { lang: Locale }) {
+export default function Footer(props: { lang: Locale; initialYear: number }) {
   const { lang } = props;
   const dict = getDictionary(lang);
   const localized = getSiteConfig(lang);
 
   const pathname = usePathname();
   const onHome = pathname === `/${lang}`;
-  const year = new Date().getFullYear();
+  // Hydrate with the exact year in the HTML, even on cached pages.
+  const year = useSyncExternalStore(
+    subscribeToYearChange,
+    copyrightYear,
+    () => props.initialYear,
+  );
 
   // Match the navbar's animated same-page section navigation.
   function handleNavClick(e: React.MouseEvent, href: string) {
