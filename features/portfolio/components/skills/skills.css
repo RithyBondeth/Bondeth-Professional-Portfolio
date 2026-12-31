@@ -65,7 +65,7 @@
     & .marquee-track {
       max-width: none;
     }
-    & .technology-row {
+    & [data-draggable] .technology-row {
       touch-action: pan-y pinch-zoom;
       cursor: grab;
       -webkit-user-select: none;
