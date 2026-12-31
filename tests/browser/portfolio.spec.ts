@@ -451,23 +451,35 @@ test("technology drag follows the pointer, glides and resumes under the mouse", 
   );
   const before = await phase();
   const box = (await row.boundingBox())!;
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 - 180, box.y + box.height / 2, {
-    steps: 8,
-  });
+  // Use Chromium's input clock so a slow CI round trip cannot turn a flick
+  // into a hold. The browser still hit-tests and captures the real pointer.
+  const cdp = await page.context().newCDPSession(page);
+  // Move 20px per 16ms frame, then release 8ms after the final move.
+  let timestamp = Date.now() - 200;
+  const mouse = (
+    type: "mousePressed" | "mouseMoved" | "mouseReleased",
+    distance: number,
+  ) => {
+    if (type === "mouseMoved") timestamp += 16;
+    if (type === "mouseReleased") timestamp += 8;
+    return cdp.send("Input.dispatchMouseEvent", {
+      type,
+      x: box.x + box.width / 2 - distance,
+      y: box.y + box.height / 2,
+      button: "left",
+      buttons: type === "mouseReleased" ? 0 : 1,
+      clickCount: type === "mouseMoved" ? 0 : 1,
+      timestamp: timestamp / 1000,
+    });
+  };
+  await mouse("mousePressed", 0);
+  for (let dx = 20; dx <= 180; dx += 20) await mouse("mouseMoved", dx);
   const dragged = await phase();
   expect((before - dragged + width) % width).toBeCloseTo(180, 0);
-  // Reading the phase can stall the pointer long enough to cancel momentum.
-  // Finish with an uninterrupted flick and count only travel after release.
   const flick = 60;
-  await page.mouse.move(
-    box.x + box.width / 2 - 180 - flick,
-    box.y + box.height / 2,
-    {
-      steps: 3,
-    },
-  );
-  await page.mouse.up();
+  for (let dx = 20; dx <= flick; dx += 20) await mouse("mouseMoved", 180 + dx);
+  await mouse("mouseReleased", 180 + flick);
+  await cdp.detach();
   await expect
     .poll(
       async () =>
