@@ -9,7 +9,11 @@ import { track } from "@vercel/analytics";
  * that matters.
  */
 export type CvDownloadSource =
-  "hero" | "quick-profile" | "navbar-mobile" | "command-palette" | "resume-page";
+  | "hero"
+  | "quick-profile"
+  | "navbar-mobile"
+  | "command-palette"
+  | "resume-page";
 
 /**
  * One event name, one shape, for every route to the PDF.

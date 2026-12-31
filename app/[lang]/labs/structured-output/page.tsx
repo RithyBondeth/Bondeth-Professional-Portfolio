@@ -1,3 +1,6 @@
+import { connection } from "next/server";
+import { hasProvider } from "@/shared/server/ai/gateway";
+import { comparisonModel } from "@/features/labs/server/provider";
 import { DetailProgress } from "@/shared/components/reading/detail-progress";
 import { LabCover } from "@/features/labs/components/lab-cover";
 import type { Metadata } from "next";
@@ -35,10 +38,11 @@ export async function generateMetadata({
 export default async function StructuredOutputPage({
   params,
 }: StructuredOutputPageProps) {
+  await connection();
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const { labs } = getDictionary(lang);
-  const liveAvailable = Boolean(process.env.GROQ_API_KEY);
+  const liveAvailable = hasProvider();
 
   return (
     <main
@@ -66,8 +70,10 @@ export default async function StructuredOutputPage({
 
         <AnimateIn from="up" delay={0.08} className="mt-10">
           <StructuredOutputLab
+            lang={lang}
             labels={labs.playground}
             liveAvailable={liveAvailable}
+            alternate={comparisonModel()}
           />
         </AnimateIn>
 

@@ -488,7 +488,9 @@ export function FocusCity({
             {icon ?? <Timer size={17} strokeWidth={1.7} aria-hidden="true" />}
           </span>
           <div>
-            <h2><GlyphHeading>{title}</GlyphHeading></h2>
+            <h2>
+              <GlyphHeading>{title}</GlyphHeading>
+            </h2>
             <p>{description}</p>
           </div>
         </div>

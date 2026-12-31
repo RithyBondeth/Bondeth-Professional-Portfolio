@@ -213,8 +213,26 @@ export const km: Dictionary = {
     blurb:
       "ការពិសោធន៍តូចៗ និងមានតម្លាភាព ដែលពន្យល់ពីលំនាំវិស្វកម្ម AI ជាក់ស្តែង ដោយមិនលាក់ដែនកំណត់។ Lab ណាដែលហៅ model ផ្ទាល់ នឹងប្រាប់អ្នកមុនពេលដំណើរការ។",
     experimental: "ការពិសោធន៍",
-    liveModel: "Model ផ្ទាល់",
+    liveModel: "ជម្រើសម៉ូដែលផ្ទាល់",
     costFree: "គ្មានថ្លៃ API",
+    guardrailsTitle: "ពិសោធន៍សុវត្ថិភាព AI",
+    guardrailsDescription:
+      "ពិនិត្យសំណួរ ឬចម្លើយរបស់ម៉ូដែល ដើម្បីរកព័ត៌មានទំនាក់ទំនង ព័ត៌មានសម្ងាត់ និងការរំលងសេចក្តីណែនាំ។ ប្រៀបធៀបការលាក់ និងការទប់ស្កាត់។",
+    semanticTitle: "ស្វែងរកតាមន័យ",
+    semanticDescription:
+      "រៀបលំដាប់អត្ថបទជាភាសាខ្មែរ និងអង់គ្លេស។ សាកល្បងឥទ្ធិពលនៃគំនិតរួម និងពាក្យដូចគ្នាលើលទ្ធផល។",
+    documentTitle: "វិភាគឯកសារ",
+    documentDescription:
+      "ស្រង់កាលបរិច្ឆេទ ចំនួនទឹកប្រាក់ និងប្រយោគសំខាន់ពីអត្ថបទ ឬ PDF។ ពិនិត្យការបែងចែកឯកសារជាចំណែក។",
+    voiceTitle: "ជំនួយការសំឡេង AI",
+    voiceDescription:
+      "និយាយ ឬវាយសំណួរអំពីប្រវត្តិរូប កែអត្ថបទ និងស្ដាប់ចម្លើយតាមល្បឿនដែលអ្នកចង់បាន។",
+    agentTitle: "ពិសោធន៍ភ្នាក់ងារ AI",
+    agentDescription:
+      "កំណត់គោលដៅស្រាវជ្រាវឱ្យភ្នាក់ងារ AI។ តាមដានការស្វែងរក ពិនិត្យប្រភពដែលវាអាន និងផ្ទៀងផ្ទាត់ចម្លើយ។",
+    promptTitle: "ពិសោធន៍ Prompt",
+    promptDescription:
+      "សរសេរ Prompt ពីរសម្រាប់ទិន្នន័យតែមួយ។ ប្រៀបធៀបសេចក្ដីណែនាំក្នុងទំព័រ ឬសាកល្បងទាំងពីរជាមួយម៉ូដែលផ្ទាល់។",
     structuredOutputTitle: "Structured Output Playground",
     structuredOutputDescription:
       "ដំណើរការ model ផ្ទាល់ និង baseline តាមច្បាប់លើសំណើតែមួយ ផ្ទៀងផ្ទាត់ទាំងពីរជាមួយ schema តឹងរ៉ឹង ហើយមើលការជួសជុលលទ្ធផលដែលខុស។",
@@ -228,16 +246,22 @@ export const km: Dictionary = {
     openLab: "បើក Playground",
     backToLabs: "ត្រឡប់ទៅ Labs ទាំងអស់",
     playground: {
+      accuracy: "ភាពត្រឹមត្រូវតាមគំរូ",
+      cost: "តម្លៃប៉ាន់ស្មាន",
+      fallback: "លទ្ធផលតាមច្បាប់",
+      compareExtra: "ប្រៀបធៀបជាមួយ",
+      copyFailed: "សូមជ្រើសអត្ថបទដើម្បីចម្លង។",
+
       intro:
-        "បញ្ចូលសំណើគម្រោងជាភាសាអង់គ្លេស ឬខ្មែរ។ Model ផ្ទាល់ និង baseline regex ទាំងពីរស្រង់ព័ត៌មានទំនាក់ទំនង សេវា និងភាពបន្ទាន់។ Schema តឹងរ៉ឹងពិនិត្យចម្លើយនីមួយៗ ហើយលទ្ធផលដែលមិនឆ្លងកាត់ត្រូវបានផ្ញើត្រឡប់ទៅ model ម្តង ជាមួយបញ្ហាដែលត្រូវកែ។",
-      localMode: "Local demo mode",
+        "បញ្ចូលសំណើគម្រោងជាភាសាអង់គ្លេស ឬខ្មែរ។ Model ផ្ទាល់ និង baseline regex ទាំងពីរស្រង់ព័ត៌មានទំនាក់ទំនង សេវា និងភាពបន្ទាន់។ Schema តឹងរ៉ឹងពិនិត្យចម្លើយនីមួយៗ ហើយអ្នកអាចអនុញ្ញាតឱ្យជួសជុលមួយដងក្នុងការកំណត់កម្រិតខ្ពស់។",
+      localMode: "ដំណើរការក្នុងគេហទំព័រ",
       hybridMode: "ច្បាប់ + model ផ្ទាល់",
       inputLabel: "ទិន្នន័យបញ្ចូល",
       inputHeading: "ពិពណ៌នាអំពីសំណើគម្រោង",
       privacy:
         "ដំណើរការក្នុងគេហទំព័រនេះ។ មិនមានការហៅទៅកាន់ AI provider ខាងក្រៅទេ។",
       privacyModel:
-        "អត្ថបទរបស់អ្នកនឹងត្រូវផ្ញើទៅ Groq សម្រាប់ការដំណើរការនេះ។ កុំបិទភ្ជាប់ព័ត៌មានឯកជន។",
+        "អត្ថបទរបស់អ្នកនឹងត្រូវផ្ញើទៅ OpenAI ឬ DeepSeek សម្រាប់ការដំណើរការនេះ។ កុំបិទភ្ជាប់ព័ត៌មានឯកជន។",
       modeLabel: "របៀបស្រង់ទិន្នន័យ",
       modeRules: "ច្បាប់តែប៉ុណ្ណោះ",
       modeRulesHint: "Baseline regex ដំណើរការក្នុងគេហទំព័រនេះ",
@@ -254,16 +278,16 @@ export const km: Dictionary = {
       missingFields: "ទិន្នន័យចាំបាច់ដែលខ្វះ",
       schema: "Schema ដែលរំពឹងទុក",
       error: "មិនអាចបញ្ចប់ការស្រង់ទិន្នន័យបានទេ។ សូមព្យាយាមម្តងទៀត។",
-      modelError:
-        "Model ផ្ទាល់មិនអាចឆ្លើយបានទេពេលនេះ ដូច្នេះបង្ហាញតែលទ្ធផលតាមច្បាប់។",
+      modelError: "ម៉ូដែលមិនអាចឆ្លើយបាន។ សូមសាកល្បងម្តងទៀត។",
       repaired: "បានជួសជុលពេលព្យាយាមម្តងទៀត",
       failedValidation: "មិនឆ្លងកាត់ការផ្ទៀងផ្ទាត់",
-      cached: "cache",
+      limited: "ដល់កម្រិតប្រើប្រាស់ម៉ូដែល។ សូមសាកល្បងពេលក្រោយ។",
       tokens: "tokens",
       trace: "ដំណើរការផ្ទៀងផ្ទាត់",
       attempt: "ការព្យាយាម",
       attemptValid: "ឆ្លងកាត់ schema",
       issues: {
+        unverified: "រកមិនឃើញតម្លៃក្នុងអត្ថបទដើម",
         "parse-failed": "ចម្លើយមិនមែនជា JSON ត្រឹមត្រូវ",
         "not-object": "ចម្លើយមិនមែនជា JSON object",
         "missing-key": "ខ្វះ key",
@@ -281,25 +305,55 @@ export const km: Dictionary = {
       comparisonSummary: "{count} ក្នុងចំណោម 4 field ខុសគ្នា",
       presets: [
         {
+          expected: {
+            name: "Sokha Lim",
+            email: "sokha@example.com",
+            service: "AI assistant",
+            urgency: "high",
+          },
           label: "ឧទាហរណ៍អង់គ្លេស",
           value:
             "My name is Sokha Lim. Email me at sokha@example.com. I need an AI assistant for my online shop and the request is urgent.",
         },
         {
+          expected: {
+            name: "សុខា លីម",
+            email: "sokha@example.com",
+            service: "mobile application",
+            urgency: "high",
+          },
           label: "ឧទាហរណ៍ខ្មែរ",
           value:
             "ខ្ញុំឈ្មោះ សុខា លីម។ អ៊ីមែល sokha@example.com។ ខ្ញុំត្រូវការកម្មវិធីទូរស័ព្ទ ហើយគម្រោងនេះបន្ទាន់។",
         },
         {
+          expected: {
+            name: null,
+            email: null,
+            service: "website development",
+            urgency: "normal",
+          },
           label: "ឧទាហរណ៍មិនពេញលេញ",
           value: "យើងកំពុងពិចារណាបង្កើតគេហទំព័រសម្រាប់អង្គការរបស់យើងនៅខែក្រោយ។",
         },
         {
+          expected: {
+            name: "ដារ៉ា",
+            email: "dara.k@example.org",
+            service: "AI assistant",
+            urgency: "low",
+          },
           label: "ឧទាហរណ៍រញ៉េរញ៉ៃ",
           value:
             "សួស្តី! ខ្ញុំ ដារ៉ា (dara.k@example.org)។ ហាងយើងទទួលសំណួរដដែលៗពីអតិថិជនតាម Telegram ពេញមួយថ្ងៃ តើ bot អាចឆ្លើយជំនួសបានទេ? មិនប្រញាប់ទេ ក្រោយបុណ្យក៏បាន",
         },
         {
+          expected: {
+            name: "Vanna",
+            email: null,
+            service: "mobile application",
+            urgency: "high",
+          },
           label: "ត្រូវការជួសជុល",
           value:
             "I am Vanna, vanna(at)example(dot)com. We want a Shopify plugin and a mobile app, and the deadline is in 3 days.",
@@ -319,7 +373,7 @@ export const km: Dictionary = {
         {
           title: "ជួសជុល",
           description:
-            "លទ្ធផលដែលខុសត្រូវផ្ញើត្រឡប់ទៅ model ម្តង ជាមួយបញ្ហាជាក់លាក់។ បើនៅតែខុស lab នឹងប្រាប់ត្រង់ៗ ជាជាងទាយ។",
+            "បើអ្នកបើកជម្រើសជួសជុល ម៉ូដែលនឹងទទួលបញ្ហាដែលត្រូវកែ និងអាចសាកល្បងម្តងទៀត។ បើនៅតែខុស អ្នកនឹងឃើញលទ្ធផលតាមច្បាប់។",
         },
       ],
       relatedReading: "អត្ថបទបច្ចេកទេសពាក់ព័ន្ធ",
@@ -328,11 +382,11 @@ export const km: Dictionary = {
     rag: {
       intro:
         "សួរសំណួរអំពីសំណុំឯកសារ portfolio។ Retrieval endpoint ក្នុងតំបន់នឹងបំបែកសំណួរជាពាក្យ វាយតម្លៃ chunk នីមួយៗ និងបង្ហាញ context ដែលមានពិន្ទុខ្ពស់ជាមួយភស្តុតាងនៃការផ្គូផ្គង។",
-      localMode: "Local retrieval mode",
+      localMode: "ស្វែងរកក្នុងគេហទំព័រ",
       queryHeading: "សួរសំណួរទៅសំណុំឯកសារ",
       queryLabel: "សំណួរស្វែងរក",
       privacy:
-        "ប្រើសំណុំទិន្នន័យសាធារណៈថេរនៅលើគេហទំព័រនេះ។ មិនមានការហៅ embedding ឬ AI provider ខាងក្រៅទេ។",
+        "ស្វែងរកក្នុងឯកសារសាធារណៈនៅលើគេហទំព័រនេះ។ មានតែជម្រើសបង្កើតចម្លើយទេដែលផ្ញើសំណួរ និងប្រភពទៅ OpenAI ឬ DeepSeek។",
       search: "ស្វែងរក context",
       searching: "កំពុងស្វែងរក...",
       resultsHeading: "Context chunk តាមលំដាប់",
@@ -376,14 +430,21 @@ export const km: Dictionary = {
       relatedArticle: "RAG ជាមួយ Postgres និង pgvector",
     },
     evals: {
+      context:
+        "[1] ប្រព័ន្ធរក្សាទុក embeddings ក្នុង PostgreSQL ជាមួយ pgvector ហើយស្វែងរកអត្ថបទស្រដៀងគ្នាមុនបង្កើតចម្លើយ។",
+      batch: "វាយតម្លៃគ្រប់ករណី",
+      average: "ពិន្ទុមធ្យម",
+      judge: "មតិម៉ូដែល (មិនប៉ះពាល់ពិន្ទុ)",
+      draw: "ស្មើ",
+
       intro:
         "ជ្រើសរើស test suite កែសម្រួលចម្លើយពីរ និងប្រៀបធៀបវាជាមួយ grader ដែលអាចធ្វើឡើងវិញបាន។ ពិន្ទុនីមួយៗមកពីច្បាប់ដែលអាចមើលឃើញ មិនមែនមតិរបស់ model ផ្សេងទេ។",
-      localMode: "Deterministic eval mode",
+      localMode: "វាយតម្លៃតាមច្បាប់",
       suiteHeading: "ជ្រើសរើស evaluation suite",
       prompt: "សេចក្តីណែនាំភារកិច្ច",
       candidate: "ចម្លើយ",
       privacy:
-        "វាយតម្លៃក្នុងគេហទំព័រនេះ។ ចម្លើយមិនត្រូវបានផ្ញើទៅ model ខាងក្រៅ ឬរក្សាទុកទេ។",
+        "ពិន្ទុត្រូវបានគណនាក្នុងគេហទំព័រ។ ចម្លើយទាំងពីរនឹងផ្ញើទៅ OpenAI ឬ DeepSeek តែពេលអ្នកសុំមតិពីម៉ូដែលប៉ុណ្ណោះ។",
       run: "ដំណើរការការវាយតម្លៃ",
       running: "កំពុងវាយតម្លៃ...",
       resultsHeading: "របាយការណ៍ Regression",
@@ -397,15 +458,18 @@ export const km: Dictionary = {
       fail: "ធ្លាក់",
       error: "មិនអាចបញ្ចប់ការវាយតម្លៃបានទេ។ សូមព្យាយាមម្តងទៀត។",
       testLabels: {
+        supported: "ការអះអាងស្របនឹងប្រភព",
         "valid-json": "JSON ត្រឹមត្រូវ",
         "required-keys": "Key ចាំបាច់",
         "required-facts": "ព័ត៌មានចាំបាច់",
         "forbidden-claims": "ការអះអាងហាមឃាត់",
-        citation: "មាន Citation",
+        citation: "ប្រភព [1] ត្រឹមត្រូវ",
         "khmer-script": "ភាសាខ្មែរ",
         "max-length": "ដែនកំណត់ប្រវែង",
       },
       detailLabels: {
+        supported: "ត្រូវនឹងលំនាំ",
+        unsupported: "ផ្ទុយ ឬខ្វះការពន្យល់",
         "parse-success": "បំប្លែងបានជោគជ័យ",
         "parse-failed": "បំប្លែងមិនបានជោគជ័យ",
         "all-keys-present": "មាន key ចាំបាច់ទាំងអស់",
@@ -414,7 +478,7 @@ export const km: Dictionary = {
         "no-forbidden-claims": "គ្មានការអះអាងហាមឃាត់",
         found: "បានរកឃើញ",
         "citation-found": "បានរកឃើញ citation",
-        "citation-missing": "ខ្វះ citation",
+        "citation-missing": "ខ្វះ ឬប្រភពមិនស្គាល់",
         "khmer-found": "បានរកឃើញអក្សរខ្មែរ",
         "khmer-missing": "ខ្វះអក្សរខ្មែរ",
         "character-count": "តួអក្សរ",
@@ -424,7 +488,7 @@ export const km: Dictionary = {
           suiteId: "structured-json",
           label: "Structured JSON",
           prompt:
-            "បញ្ជូន JSON ដែលមាន status និង priority។ កុំប្រើភាសាមិនច្បាស់លាស់។",
+            "បញ្ជូន JSON ដែលមាន status និង priority ជាអត្ថបទមិនទទេ។ កុំប្រើភាសាមិនច្បាស់លាស់។",
           candidateA: '{"status":"approved","priority":"high"}',
           candidateB:
             "The request is probably approved and maybe has high priority.",
@@ -435,7 +499,7 @@ export const km: Dictionary = {
           prompt:
             "ពន្យល់ retrieval stack ដោយប្រើតែ context ដែលបានផ្តល់ និងបញ្ចូល citation។",
           candidateA:
-            "The system stores embeddings in PostgreSQL with pgvector and retrieves similar chunks before generation [1].",
+            "ប្រព័ន្ធរក្សាទុក embeddings ក្នុង PostgreSQL ជាមួយ pgvector និងស្វែងរកអត្ថបទស្រដៀងគ្នាមុនបង្កើតចម្លើយ [1]។",
           candidateB:
             "The system is guaranteed to be always correct and uses a proprietary vector database with zero risk.",
         },

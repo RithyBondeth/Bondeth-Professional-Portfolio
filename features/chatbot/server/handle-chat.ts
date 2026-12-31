@@ -1,4 +1,10 @@
 import "server-only";
+import {
+  complete,
+  primaryModel,
+  hasProvider,
+  ModelExtractionError,
+} from "@/shared/server/ai/gateway";
 
 import { NextResponse } from "next/server";
 import { buildChatbotSystemPrompt } from "@/features/chatbot/server/knowledge";
@@ -18,22 +24,24 @@ type ChatMessage = {
   content: string;
 };
 
-type GroqContentChunk = {
+type CompletionContentChunk = {
   text?: unknown;
   content?: unknown;
 };
 
-type GroqToolCallDelta = {
+type CompletionToolCallDelta = {
   id?: unknown;
   index?: unknown;
   function?: { name?: unknown; arguments?: unknown };
 };
 
-type GroqStreamChunk = {
+type CompletionStreamChunk = {
   choices?: Array<{
+    finish_reason?: string;
     delta?: {
+      refusal?: unknown;
       content?: unknown;
-      tool_calls?: GroqToolCallDelta[];
+      tool_calls?: CompletionToolCallDelta[];
     };
   }>;
 };
@@ -53,8 +61,6 @@ type UpstreamMessage =
     }
   | { role: "tool"; tool_call_id: string; name: string; content: string };
 
-const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
-const DEFAULT_MODEL = "qwen/qwen3.8-27b";
 const MAX_MESSAGES = 12;
 const MAX_MESSAGE_LENGTH = 1_000;
 const MAX_TOTAL_LENGTH = 6_000;
@@ -63,10 +69,6 @@ const RATE_WINDOW_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 25_000;
 /** Round one may call tools; round two must answer in prose. */
 const MAX_ROUNDS = 2;
-const UPSTREAM_ATTEMPTS = 2;
-const RETRY_DELAY_MS = 450;
-const RETRYABLE_UPSTREAM_STATUSES = new Set([429, 500, 502, 503, 504]);
-
 function parseMessages(value: unknown): ChatMessage[] | null {
   if (
     !Array.isArray(value) ||
@@ -112,7 +114,7 @@ function contentToText(content: unknown): string {
       if (typeof chunk === "string") return chunk;
       if (typeof chunk !== "object" || chunk === null) return "";
 
-      const typedChunk = chunk as GroqContentChunk;
+      const typedChunk = chunk as CompletionContentChunk;
       if (typeof typedChunk.text === "string") return typedChunk.text;
       return typeof typedChunk.content === "string" ? typedChunk.content : "";
     })
@@ -128,7 +130,7 @@ async function* readServerSentEvents(body: ReadableStream<Uint8Array>) {
   try {
     for (;;) {
       const { value, done } = await reader.read();
-      if (done) return;
+      if (done) throw new Error("Incomplete stream");
       buffer += decoder.decode(value, { stream: true });
 
       let newline = buffer.indexOf("\n");
@@ -142,7 +144,7 @@ async function* readServerSentEvents(body: ReadableStream<Uint8Array>) {
         if (data === "[DONE]") return;
 
         try {
-          yield JSON.parse(data) as GroqStreamChunk;
+          yield JSON.parse(data) as CompletionStreamChunk;
         } catch {
           // A malformed keep-alive or partial frame; the next one carries on.
         }
@@ -168,6 +170,11 @@ async function relayCompletion(
 
   for await (const chunk of readServerSentEvents(response.body)) {
     const delta = chunk.choices?.[0]?.delta;
+    if (
+      delta?.refusal ||
+      chunk.choices?.[0]?.finish_reason === "content_filter"
+    )
+      throw new ModelExtractionError("upstream");
     if (!delta) continue;
 
     const piece = contentToText(delta.content);
@@ -206,37 +213,6 @@ function noStoreJson(body: Record<string, unknown>, status = 200) {
     status,
     headers: { "Cache-Control": "no-store" },
   });
-}
-
-async function requestGroq(apiKey: string, body: string, signal: AbortSignal) {
-  let response: Response | null = null;
-
-  for (let attempt = 1; attempt <= UPSTREAM_ATTEMPTS; attempt += 1) {
-    response = await fetch(GROQ_CHAT_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body,
-      cache: "no-store",
-      signal,
-    });
-
-    const shouldRetry =
-      attempt < UPSTREAM_ATTEMPTS &&
-      RETRYABLE_UPSTREAM_STATUSES.has(response.status);
-    if (!shouldRetry) return response;
-
-    await response.body?.cancel();
-    await wait(RETRY_DELAY_MS);
-  }
-
-  return response;
-}
-
-function wait(delay: number) {
-  return new Promise<void>((resolve) => setTimeout(resolve, delay));
 }
 
 export async function POST(request: Request) {
@@ -281,10 +257,7 @@ export async function POST(request: Request) {
   }
 
   const lang = "lang" in payload && payload.lang === "km" ? "km" : "en";
-  const apiKey = process.env.GROQ_API_KEY;
-
-  if (!apiKey) {
-    console.error("GROQ_API_KEY is not set — portfolio chat cannot answer.");
+  if (!hasProvider()) {
     return noStoreJson(
       { error: "The AI assistant is not configured yet." },
       503,
@@ -301,77 +274,52 @@ export async function POST(request: Request) {
     },
     ...messages,
   ];
-  const requestBody = (round: number) =>
-    JSON.stringify({
-      model: process.env.GROQ_CHAT_MODEL ?? DEFAULT_MODEL,
-      messages: conversation,
-      tools: CHAT_TOOLS,
-      tool_choice: round < MAX_ROUNDS ? "auto" : "none",
-      temperature: 0.25,
-      max_completion_tokens: 450,
-      stream: true,
-    });
 
-  // The first upstream call happens before the stream opens, so a refusal or
-  // an outage still reaches the client as a status code it can explain.
-  let firstResponse: Response | null;
-  try {
-    firstResponse = await requestGroq(
-      apiKey,
-      requestBody(1),
-      controller.signal,
-    );
-    if (!firstResponse) throw new Error("Groq did not return a response.");
-  } catch (error) {
-    clearTimeout(timeout);
-    const timedOut = error instanceof Error && error.name === "AbortError";
-    console.error(
-      timedOut ? "Groq chat request timed out." : "Groq chat request failed.",
-    );
-    return noStoreJson(
-      {
-        error: timedOut
-          ? "Byte took too long to answer. Please try again."
-          : "Byte could not connect right now. Please try again.",
-      },
-      502,
-    );
-  }
-
-  if (!firstResponse.ok) {
-    clearTimeout(timeout);
-    console.error(
-      `Groq chat request failed with status ${firstResponse.status}.`,
-    );
-    await firstResponse.body?.cancel();
-
-    return noStoreJson(
-      {
-        error:
-          firstResponse.status === 429
-            ? "The AI service is busy right now. Please try again shortly."
-            : "Byte could not answer right now. Please try again.",
-      },
-      firstResponse.status === 429 ? 503 : 502,
-    );
-  }
-
+  const signal = AbortSignal.any([controller.signal, request.signal]);
+  let ready!: (status: number) => void;
+  const opened = new Promise<number>((resolve) => {
+    ready = resolve;
+  });
+  let cancelled = false;
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(stream) {
       let closed = false;
       const send = (event: ChatStreamEvent) => {
-        if (!closed)
+        if (!closed && !cancelled) {
+          ready(200);
           stream.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+        }
       };
-      let shownSomething = false;
 
       try {
-        let response: Response = firstResponse;
-
         for (let round = 1; round <= MAX_ROUNDS; round += 1) {
-          const { text, toolCalls } = await relayCompletion(response, send);
-          if (text.trim()) shownSomething = true;
+          let emitted = false;
+          const { text, toolCalls } = await complete(
+            primaryModel(),
+            conversation,
+            signal,
+            {
+              tools: CHAT_TOOLS,
+              tool_choice: round < MAX_ROUNDS ? "auto" : "none",
+              temperature: 0.25,
+              maxTokens: 450,
+              stream: true,
+            },
+            async (response) => {
+              const result = await relayCompletion(response, (event) => {
+                emitted = true;
+                send(event);
+              });
+              if (
+                !result.text.trim() &&
+                (!result.toolCalls.length || round === MAX_ROUNDS)
+              )
+                throw new Error("empty");
+              return result;
+            },
+            () => !emitted,
+          );
           if (toolCalls.length === 0 || round === MAX_ROUNDS) break;
 
           conversation.push({
@@ -393,7 +341,6 @@ export async function POST(request: Request) {
             );
             if (outcome.event) {
               send(outcome.event);
-              shownSomething = true;
             }
             conversation.push({
               role: "tool",
@@ -402,60 +349,43 @@ export async function POST(request: Request) {
               content: outcome.result,
             });
           }
-
-          const next = await requestGroq(
-            apiKey,
-            requestBody(round + 1),
-            controller.signal,
-          );
-          if (!next?.ok) {
-            console.error(
-              `Groq follow-up request failed with status ${next?.status}.`,
-            );
-            await next?.body?.cancel();
-            // Cards may already be on screen; only complain if they are not.
-            if (!shownSomething) {
-              send({
-                type: "error",
-                message: "Byte could not answer right now. Please try again.",
-              });
-            }
-            return;
-          }
-          response = next;
-        }
-
-        if (!shownSomething) {
-          console.error("Groq chat stream did not contain an answer.");
-          send({
-            type: "error",
-            message: "Byte returned an empty answer. Please try again.",
-          });
         }
       } catch (error) {
-        const timedOut = error instanceof Error && error.name === "AbortError";
-        console.error(
-          timedOut ? "Groq chat stream timed out." : "Groq chat stream failed.",
+        ready(
+          error instanceof ModelExtractionError && error.kind === "budget"
+            ? 503
+            : 502,
         );
         send({
           type: "error",
-          message: timedOut
-            ? "Byte took too long to answer. Please try again."
-            : "Byte lost the connection. Please try again.",
+          message:
+            lang === "km"
+              ? "សូមសាកល្បងម្តងទៀត។"
+              : "Byte could not answer. Please try again.",
         });
       } finally {
         clearTimeout(timeout);
         send({ type: "done" });
         closed = true;
-        stream.close();
+        if (!cancelled) stream.close();
       }
     },
     cancel() {
-      // The visitor closed the tab or sent nothing more: stop paying for tokens.
+      cancelled = true;
       controller.abort();
     },
   });
-
+  const status = await opened;
+  if (status !== 200)
+    return noStoreJson(
+      {
+        error:
+          lang === "km"
+            ? "សូមសាកល្បងម្តងទៀត។"
+            : "Byte could not answer. Please try again.",
+      },
+      status,
+    );
   return new Response(stream, {
     headers: {
       "Content-Type": "application/x-ndjson; charset=utf-8",

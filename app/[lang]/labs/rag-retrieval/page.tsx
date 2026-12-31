@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+import { hasProvider } from "@/shared/server/ai/gateway";
 import { DetailProgress } from "@/shared/components/reading/detail-progress";
 import { LabCover } from "@/features/labs/components/lab-cover";
 import { ragExperienceCopy } from "@/features/labs/components/rag-experience-copy";
@@ -37,6 +39,7 @@ export async function generateMetadata({
 export default async function RagRetrievalPage({
   params,
 }: RagRetrievalPageProps) {
+  await connection();
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const { labs } = getDictionary(lang);
@@ -66,6 +69,7 @@ export default async function RagRetrievalPage({
 
         <AnimateIn from="up" delay={0.08} className="mt-10">
           <RagRetrievalLab
+            liveAvailable={hasProvider()}
             labels={labs.rag}
             lang={lang}
             initialResult={retrievePortfolioContext(labs.rag.presets[0].value)}

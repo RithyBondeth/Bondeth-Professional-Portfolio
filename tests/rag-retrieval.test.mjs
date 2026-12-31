@@ -119,3 +119,14 @@ test("ranking and decisions are deterministic apart from measured timing", () =>
     JSON.stringify(assemble(second.candidates, defaults)),
   );
 });
+
+test("concept vectors recover synonyms and cross-language sources without forcing an answer", () => {
+  const search = (q) =>
+    assemble(api.rerankHybrid(retrieve(q)), defaults).chunks;
+  assert.equal(retrieve("university").chunks.length, 0);
+  assert.equal(search("university")[0].id, "education");
+  assert.ok(search("university").some((c) => c.id === "khmer-education"));
+  assert.equal(search("ការសិក្សា")[0].id, "khmer-education");
+  assert.equal(search("តើគាត់ធ្វើការនៅស្ថាប័នណា?")[0].id, "current-work");
+  assert.equal(search("What are the hourly consulting rates?").length, 0);
+});

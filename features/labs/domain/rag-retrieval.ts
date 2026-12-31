@@ -3,6 +3,7 @@ export interface RetrievalChunk {
   title: string;
   content: string;
   score: number;
+  similarity?: number;
   matchedTerms: string[];
   coverage: number;
   occurrences: number;
@@ -92,6 +93,10 @@ const CORPUS = [
   },
 ] as const;
 
+export function portfolioSource(id: string) {
+  return CORPUS.find((source) => source.id === id);
+}
+
 const STOP_WORDS = new Set([
   "a",
   "an",
@@ -165,7 +170,7 @@ export function assembleRetrievalContext(
     const part = `[${chunk.id}] ${chunk.title}\n${chunk.content}`;
     const cost = Array.from(part).length + (parts.length ? 2 : 0);
     let reason: RetrievalDecision;
-    if (chunk.matchedTerms.length === 0) reason = "no-match";
+    if (chunk.score === 0) reason = "no-match";
     else if (chunk.score < settings.minScore) reason = "threshold";
     else if (chunks.length >= settings.topK) reason = "top-k";
     else if (usedCharacters + cost > settings.budget) reason = "budget";
@@ -208,4 +213,60 @@ export function retrievePortfolioContext(
       processingMs: Math.max(1, Math.round(performance.now() - startedAt)),
     },
   };
+}
+
+// Each dimension represents a portfolio topic. Both languages share the
+// same axes, so query and document vectors can match without shared tokens.
+const concepts = [
+  /\b(education|university|college|school|academic|degree|stud(y|ied|ies)|graduate[ds]?)\b|សិក្សា|សាលា|សាកលវិទ្យាល័យ|បរិញ្ញាបត្រ/i,
+  /\b(scholarships?|scholar|merit|grant|tuition)\b|អាហារូបករណ៍/i,
+  /\b(location|based|reside[sd]?|lives?|city|phnom|penh)\b|រស់នៅ|ភ្នំពេញ|ទីក្រុង|មូលដ្ឋាន/i,
+  /\b(profession|profile|developer|full stack|occupation)\b|ប្រវត្តិរូប|វិស្វករ|មុខរបរ/i,
+  /\b(employer|employed|job|works?|committee|government|public services)\b|ការងារ|ធ្វើការ|ស្ថាប័ន|គណៈកម្មាធិការ/i,
+  /\b(tools|technologies|stack|frameworks?|languages?|databases?|postgresql|python|typescript|redis|docker|flutter|react)\b|បច្ចេកវិទ្យា|ឧបករណ៍|មូលដ្ឋានទិន្នន័យ/i,
+  /\b(ai|artificial intelligence|llms?|machine learning|agentic|agents?)\b|បញ្ញាសិប្បនិម្មិត/i,
+  /\b(retrieval|rag|generation|evaluations?|evals|pipelines?|embeddings?)\b|ស្វែងរក|វាយតម្លៃ/i,
+];
+function embed(text: string) {
+  const vector = concepts.map((pattern) =>
+    Number(pattern.test(text.normalize("NFC"))),
+  );
+  const norm = Math.hypot(...vector) || 1;
+  return vector.map((v) => v / norm);
+}
+const vectors = new Map<string, number[]>(
+  CORPUS.map((c) => [c.id, embed(c.title + " " + c.content)]),
+);
+export function rerankHybrid(result: RetrievalResult) {
+  const query = embed(result.query);
+  const km = /[\u1780-\u17ff]/.test(result.query);
+  return result.candidates
+    .map((chunk) => {
+      const vector = vectors.get(chunk.id)!;
+      const similarity = query.reduce((sum, v, i) => sum + v * vector[i], 0);
+      const languageBonus =
+        similarity > 0 && km === chunk.id.startsWith("khmer-") ? 0.05 : 0;
+      // Preserve exact matches when the query falls outside the concept vocabulary.
+      const score = Math.min(
+        0.99,
+        Math.max(
+          chunk.score,
+          chunk.score * 0.45 + similarity * 0.55 + languageBonus,
+        ),
+      );
+      return { ...chunk, similarity, score };
+    })
+    .sort((a, b) => b.score - a.score);
+}
+
+// The browser supplies only weights. The server still selects canonical
+// source text and verifies the returned citation against that exact text.
+export function denseRanking(result: RetrievalResult, scores: number[]) {
+  return result.candidates
+    .map((chunk, index) => ({
+      ...chunk,
+      similarity: scores[index],
+      score: 0.7 * scores[index] + 0.3 * chunk.score,
+    }))
+    .sort((a, b) => b.score - a.score);
 }

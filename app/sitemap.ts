@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
 import { getAllPosts } from "@/features/blog/server";
 import { projects, siteConfig } from "@/features/portfolio/data/portfolio";
-import { locales } from "@/shared/i18n";
+import { getLabDefinitions } from "@/features/labs/domain/catalog";
+import { getDictionary, locales } from "@/shared/i18n";
 
 function languageAlternates(path: string): Record<string, string> {
   return Object.fromEntries(
@@ -23,7 +24,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const locale of locales) {
     entries.push({
       url: `${siteConfig.url}/${locale}`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 1,
       alternates: { languages: languageAlternates("") },
@@ -31,7 +31,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     entries.push({
       url: `${siteConfig.url}/${locale}/projects`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
       alternates: { languages: languageAlternates("/projects") },
@@ -51,7 +50,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
     entries.push({
       url: `${siteConfig.url}/${locale}/resume`,
-      lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.8,
       alternates: { languages: languageAlternates("/resume") },
@@ -74,49 +72,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
     );
 
-    entries.push(
-      {
-        url: `${siteConfig.url}/${locale}/labs`,
-        lastModified: new Date(),
+    const labs = Object.values(getLabDefinitions(getDictionary(locale).labs));
+    for (const path of ["/labs", ...labs.map((lab) => lab.path)]) {
+      entries.push({
+        url: `${siteConfig.url}/${locale}${path}`,
         changeFrequency: "monthly",
         priority: 0.7,
-        alternates: { languages: languageAlternates("/labs") },
-      },
-      {
-        url: `${siteConfig.url}/${locale}/labs/structured-output`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.7,
-        alternates: {
-          languages: languageAlternates("/labs/structured-output"),
-        },
-      },
-      {
-        url: `${siteConfig.url}/${locale}/labs/rag-retrieval`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.7,
-        alternates: {
-          languages: languageAlternates("/labs/rag-retrieval"),
-        },
-      },
-      {
-        url: `${siteConfig.url}/${locale}/labs/llm-evals`,
-        lastModified: new Date(),
-        changeFrequency: "monthly",
-        priority: 0.7,
-        alternates: {
-          languages: languageAlternates("/labs/llm-evals"),
-        },
-      },
-    );
+        alternates: { languages: languageAlternates(path) },
+      });
+    }
 
     entries.push(
       ...projects
         .filter((project) => project.visibility !== "confidential")
         .map((project) => ({
           url: `${siteConfig.url}/${locale}/projects/${project.slug}`,
-          lastModified: new Date(),
           changeFrequency: "monthly" as const,
           // Practice work sinks below everything else: a Tesla clone built to
           // learn scroll animations was ranking level with a national
@@ -138,7 +108,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   for (const { locale, posts } of postsByLocale) {
     entries.push({
       url: `${siteConfig.url}/${locale}/blog`,
-      lastModified: new Date(),
       changeFrequency: "weekly",
       priority: 0.8,
       alternates: { languages: languageAlternates("/blog") },

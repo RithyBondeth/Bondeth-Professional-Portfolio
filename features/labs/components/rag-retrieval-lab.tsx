@@ -1,4 +1,12 @@
 "use client";
+import { VectorPanel } from "./vector-panel";
+import {
+  RunHistory,
+  startTrace,
+  useRunHistory,
+  usageMetrics,
+  type Metric,
+} from "./run-history";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -9,9 +17,14 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react";
+import { LiveReview } from "./live-review";
+import { useLabRequest } from "../lib/use-lab-request";
 import { track } from "@vercel/analytics";
 import {
   assembleRetrievalContext,
+  retrievePortfolioContext,
+  denseRanking,
+  rerankHybrid,
   BASELINE_RETRIEVAL_SETTINGS,
   DEFAULT_RETRIEVAL_SETTINGS,
   type RetrievalResult,
@@ -75,10 +88,12 @@ export function RagRetrievalLab({
   labels,
   lang,
   initialResult,
+  liveAvailable,
 }: {
   labels: Dictionary["labs"]["rag"];
   lang: string;
   initialResult: RetrievalResult;
+  liveAvailable: boolean;
 }) {
   const copy = lang === "km" ? ragExperienceCopy.km : ragExperienceCopy.en;
   const [query, setQuery] = useState(initialResult.query);
@@ -91,20 +106,43 @@ export function RagRetrievalLab({
   const [error, setError] = useState<string | null>(null);
   const [copiedContext, setCopiedContext] = useState<string | null>(null);
   const [copyError, setCopyError] = useState(false);
-  const request = useRef<AbortController | null>(null);
-  const requestId = useRef(0);
+  const history = useRunHistory<{
+    query: string;
+    hybrid: boolean;
+    settings: RetrievalSettings;
+    dense?: number[];
+    groups?: number[];
+  }>(lang);
+  const l = history.labels;
+  const request = useLabRequest();
+  const [hybrid, setHybrid] = useState(true);
+  const [vectors, setVectors] = useState<{
+    query: string;
+    scores: number[];
+    groups: number[];
+  }>();
+  const dense =
+    vectors?.query === result.query && hybrid ? vectors.scores : undefined;
+  const ranked = useMemo(
+    () =>
+      dense
+        ? denseRanking(result, dense)
+        : hybrid
+          ? rerankHybrid(result)
+          : result.candidates,
+    [result, hybrid, dense],
+  );
   const scrollFrame = useRef(0);
   useEffect(
     () => () => {
-      request.current?.abort();
       cancelAnimationFrame(scrollFrame.current);
     },
     [],
   );
 
   const selection = useMemo(
-    () => assembleRetrievalContext(result.candidates, settings),
-    [result, settings],
+    () => assembleRetrievalContext(ranked, settings),
+    [ranked, settings],
   );
   const baseline = useMemo(
     () =>
@@ -114,9 +152,7 @@ export function RagRetrievalLab({
   const inspected =
     selection.decisions.find(({ chunk }) => chunk.id === selectedId) ??
     selection.decisions[0];
-  const matches = result.candidates.filter(
-    (chunk) => chunk.matchedTerms.length > 0,
-  ).length;
+  const matches = ranked.filter((chunk) => chunk.score > 0).length;
   const removed = baseline.chunks.filter(
     (chunk) => !selection.chunks.some((source) => source.id === chunk.id),
   ).length;
@@ -134,32 +170,91 @@ export function RagRetrievalLab({
   const setPolicy = (key: keyof RetrievalSettings, value: number) =>
     setSettings((current) => ({ ...current, [key]: value }));
 
+  function record(
+    body: RetrievalResult,
+    trace: ReturnType<typeof startTrace>,
+    title: string,
+    answer?: Record<string, unknown>,
+  ) {
+    const weights = body.query === result.query ? dense : undefined;
+    const candidates = weights
+      ? denseRanking(body, weights)
+      : hybrid
+        ? rerankHybrid(body)
+        : body.candidates;
+    if (!answer) trace.mark(l.ranking);
+    const context = assembleRetrievalContext(candidates, settings);
+    if (!answer) trace.mark(l.pack);
+    const metrics: Metric[] = [
+      [l.mode, weights ? "E5" : hybrid ? copy.hybrid : copy.keyword],
+      [copy.topK, settings.topK],
+      [copy.threshold, Math.round(settings.minScore * 100) + "%"],
+      [copy.budget, context.usedCharacters + "/" + settings.budget],
+      [l.sources, context.chunks.map((c) => c.id).join(", ") || "—"],
+      ...usageMetrics(answer?.usage, l),
+    ];
+    history.save({
+      title,
+      inputs: {
+        query: body.query,
+        settings,
+        hybrid,
+        dense: weights,
+        groups: weights ? vectors?.groups : undefined,
+      },
+      summary: answer
+        ? body.query +
+          "\n" +
+          (answer.answer === null
+            ? copy.abstain
+            : answer.answer + " [" + answer.id + "]")
+        : body.query,
+      output: { queryTerms: body.queryTerms, context, answer },
+      metrics,
+      stages: trace.stages,
+    });
+  }
   async function runRetrieval(value = query) {
     const nextQuery = value.trim();
     if (!nextQuery) return;
-    request.current?.abort();
-    const controller = new AbortController();
-    request.current = controller;
-    const id = ++requestId.current;
+    const signal = request.start();
+    const trace = startTrace();
     setQuery(value);
     setStatus("loading");
     setError(null);
     try {
-      const response = await fetch("/api/labs/rag-retrieval", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: nextQuery }),
-        signal: controller.signal,
-      });
-      if (!response.ok) throw new Error(labels.error);
-      const body: RetrievalResult = await response.json();
-      if (id !== requestId.current || controller.signal.aborted) return;
+      const body = await request
+        .postLab<RetrievalResult>("rag-retrieval", { query: nextQuery }, signal)
+        .catch((error) => {
+          signal.throwIfAborted();
+          if (error instanceof Error && error.message === "invalid")
+            throw error;
+          return retrievePortfolioContext(nextQuery);
+        });
+      if (signal.aborted) return;
+      if (
+        body.query !== nextQuery ||
+        !Array.isArray(body.queryTerms) ||
+        !Array.isArray(body.candidates) ||
+        body.candidates.length !== initialResult.candidates.length ||
+        !body.candidates.every(
+          (c) =>
+            initialResult.candidates.some((src) => src.id === c.id) &&
+            Array.isArray(c.matchedTerms) &&
+            Number.isFinite(c.score),
+        ) ||
+        !body.meta
+      )
+        throw new Error();
+      request.accept(body);
+      trace.mark(l.search);
+      record(body, trace, l.search);
       setResult(body);
-      setSelectedId(body.candidates[0]?.id);
+      setSelectedId((hybrid ? rerankHybrid(body) : body.candidates)[0]?.id);
       setStatus("idle");
       track("lab_run", { lab: "rag-retrieval" });
     } catch {
-      if (controller.signal.aborted || id !== requestId.current) return;
+      if (signal.aborted) return;
       setError(labels.error);
       setStatus("error");
     }
@@ -231,7 +326,12 @@ export function RagRetrievalLab({
             value={query}
             maxLength={300}
             rows={3}
-            onChange={(event) => setQuery(event.currentTarget.value)}
+            onChange={(event) => {
+              request.cancel();
+              setStatus("idle");
+              setError(null);
+              setQuery(event.currentTarget.value);
+            }}
             className="mt-2 w-full resize-y rounded-xl border border-border/60 bg-background p-3 text-sm leading-6 text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
           <div className="mt-3 flex items-center justify-between gap-3">
@@ -247,6 +347,18 @@ export function RagRetrievalLab({
               {status === "loading" ? labels.searching : labels.search}
             </button>
           </div>
+          {status === "loading" && (
+            <button
+              type="button"
+              className="mt-2 min-h-11 text-sm text-primary"
+              onClick={() => {
+                request.cancel();
+                setStatus("idle");
+              }}
+            >
+              {lang === "km" ? "បោះបង់" : "Cancel"}
+            </button>
+          )}
           {dirty && status !== "loading" && (
             <p className="mt-3 text-xs text-status-warning">{copy.pending}</p>
           )}
@@ -257,8 +369,9 @@ export function RagRetrievalLab({
           )}
         </form>
 
-        <section
-          className="rounded-2xl border border-border/60 bg-card p-5 sm:p-6"
+        <fieldset
+          disabled={status === "loading"}
+          className="min-w-0 rounded-2xl border border-border/60 bg-card p-5 sm:p-6"
           aria-labelledby="retrieval-policy"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -271,7 +384,11 @@ export function RagRetrievalLab({
             </h2>
             <button
               type="button"
-              onClick={() => setSettings(DEFAULT_RETRIEVAL_SETTINGS)}
+              onClick={() => {
+                setVectors(undefined);
+                setHybrid(true);
+                setSettings(DEFAULT_RETRIEVAL_SETTINGS);
+              }}
               className="min-h-11 text-xs text-primary underline-offset-4 hover:underline"
             >
               {copy.reset}
@@ -280,6 +397,25 @@ export function RagRetrievalLab({
           <p className="mt-1 text-xs leading-5 text-muted-foreground">
             {copy.live}
           </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {[true, false].map((value) => (
+              <button
+                type="button"
+                key={String(value)}
+                aria-pressed={hybrid === value}
+                className="min-h-11 rounded-lg border border-border/60 px-3 text-xs aria-pressed:border-primary/50 aria-pressed:bg-primary/5 aria-pressed:text-primary"
+                onClick={() => {
+                  setVectors(undefined);
+                  setHybrid(value);
+                  setSelectedId(
+                    (value ? rerankHybrid(result) : result.candidates)[0]?.id,
+                  );
+                }}
+              >
+                {value ? copy.hybrid : copy.keyword}
+              </button>
+            ))}
+          </div>
           <div className="mt-6 space-y-5">
             <PolicyControl
               id="retrieval-top-k"
@@ -312,7 +448,15 @@ export function RagRetrievalLab({
               onChange={(value) => setPolicy("budget", value)}
             />
           </div>
-        </section>
+          <button
+            type="button"
+            className="mt-3 min-h-11 rounded-lg border border-border/60 px-3 text-xs text-primary disabled:opacity-50"
+            disabled={dirty || status !== "idle"}
+            onClick={() => record(result, startTrace(), l.policy)}
+          >
+            {l.snapshot}
+          </button>
+        </fieldset>
       </div>
 
       <p className="text-xs leading-6 text-muted-foreground">
@@ -505,7 +649,14 @@ export function RagRetrievalLab({
                       </div>
                     </dl>
                     <p className="mt-3 text-[11px] leading-6 text-muted-foreground">
-                      {copy.formula}
+                      {copy.formula}{" "}
+                      {hybrid && (
+                        <span className="block">
+                          {copy.similarity}{" "}
+                          {Math.round((inspected.chunk.similarity ?? 0) * 100)}%
+                          · {copy.hybridFormula}
+                        </span>
+                      )}
                     </p>
                   </div>
                 )}
@@ -597,6 +748,32 @@ export function RagRetrievalLab({
               ))}
             </ol>
           )}
+          {liveAvailable &&
+            !dirty &&
+            status === "idle" &&
+            selection.chunks.length > 0 && (
+              <LiveReview
+                key={JSON.stringify([result.query, settings, hybrid, dense])}
+                onComplete={(answer, trace) =>
+                  record(result, trace, l.answer, answer)
+                }
+                path="rag-retrieval/answer"
+                lang={lang}
+                payload={{ query: result.query, ...settings, hybrid, dense }}
+                format={({ answer, quote, id }) => {
+                  if (answer === null) return copy.abstain;
+                  if (
+                    typeof answer !== "string" ||
+                    typeof quote !== "string" ||
+                    !selection.chunks.some(
+                      (c) => c.id === id && c.content.includes(quote),
+                    )
+                  )
+                    throw new Error();
+                  return answer + " [" + id + "] · “" + quote + "”";
+                }}
+              />
+            )}
           <details className="mt-6 rounded-xl border border-border/60 bg-background/50 p-4">
             <summary className="cursor-pointer text-xs font-medium text-foreground">
               {copy.prompt}
@@ -636,6 +813,52 @@ export function RagRetrievalLab({
         </section>
       </div>
 
+      {!dirty && (
+        <VectorPanel
+          km={lang === "km"}
+          key={result.query + String(!!vectors && !hybrid)}
+          query={result.query}
+          k={settings.topK}
+          rows={result.candidates.map((row) => ({
+            text: row.title + " · " + row.content,
+            lexical: row.score,
+          }))}
+          result={dense ? vectors : undefined}
+          apply={(output) => {
+            setHybrid(true);
+            setVectors(output ? { query: result.query, ...output } : undefined);
+          }}
+        />
+      )}
+      <RunHistory
+        key={history.runs[0]?.id}
+        lab="rag-retrieval"
+        history={history}
+        restore={(saved) => {
+          request.cancel();
+          setError(null);
+          setStatus("idle");
+          setSettings(saved.settings);
+          setVectors(
+            saved.dense
+              ? {
+                  query: saved.query,
+                  scores: saved.dense,
+                  groups: saved.groups ?? [],
+                }
+              : undefined,
+          );
+          setHybrid(saved.hybrid);
+          const restored = retrievePortfolioContext(saved.query);
+          setQuery(saved.query);
+          setResult(restored);
+          setSelectedId(
+            (saved.hybrid ? rerankHybrid(restored) : restored.candidates)[0]
+              ?.id,
+          );
+          document.getElementById("retrieval-query")?.focus();
+        }}
+      />
       <section
         className="border-t border-border/60 pt-8"
         aria-labelledby="retrieval-decisions"

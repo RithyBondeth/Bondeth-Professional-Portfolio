@@ -78,9 +78,13 @@ const en: LegalDocuments = {
         id: "chatbot",
         title: "4. AI chatbot",
         paragraphs: [
-          "When you send a message to Byte, the message and limited recent conversation history are transmitted to Groq to generate a response. The portfolio does not intentionally save a separate, permanent chat history database.",
+          "Depending on the lab, live runs send your inquiry, question, agent goal, selected public sources, evaluation candidates, task or completed prompt templates to OpenAI or DeepSeek. Local lab runs do not send your text to OpenAI or DeepSeek.",
+          "Lab history stays in page memory by default. Saving a version stores the selected inputs and results in this browser’s IndexedDB until you delete the version or clear site data. Optional result reuse keeps recent inputs and responses in page memory for up to five minutes.",
+          "Choosing E5 in either search lab downloads model files from Hugging Face. Your browser computes embeddings locally. Document OCR runs in the browser using language files served by this site.",
+          "AI Guardrails, Semantic Search and Document Intelligence process inputs in your browser. Optional explanations send only guardrail decisions, scores and rule names or a query and up to three excerpts. Live requests can reach both providers if OpenAI fails and DeepSeek takes over. Voice AI may use your browser’s speech services for audio recognition and playback. Choosing a live answer sends the edited transcript to OpenAI or DeepSeek.",
+          "When you send a message to Byte, the message and limited recent conversation history are transmitted to OpenAI or DeepSeek to generate a response. The portfolio does not intentionally save a separate, permanent chat history database.",
           "AI responses can be inaccurate. Do not submit passwords, payment information, confidential business material, health information, government identifiers, or other sensitive personal data.",
-          "Groq states that inference inputs and outputs are not retained by default. They may be temporarily logged for troubleshooting or abuse monitoring, subject to Groq's data controls and legal requirements. Usage metadata is collected separately.",
+          "OpenAI and DeepSeek process live requests under their respective data policies. During automatic fallback or a model comparison, both providers may receive the same input.",
         ],
       },
       {
@@ -102,7 +106,7 @@ const en: LegalDocuments = {
         id: "providers",
         title: "7. Service providers and disclosure",
         paragraphs: [
-          "Information is shared only as needed with infrastructure and service providers that operate the website: Vercel for hosting, analytics, and performance monitoring; Groq for chatbot responses; and Resend for contact-form email delivery. Information may also be disclosed when reasonably necessary to comply with law, enforce rights, investigate abuse, or protect safety.",
+          "Information is shared only as needed with infrastructure and service providers that operate the website: Vercel for hosting, analytics, and performance monitoring; OpenAI or DeepSeek for chatbot and live lab responses; and Resend for contact-form email delivery. Information may also be disclosed when reasonably necessary to comply with law, enforce rights, investigate abuse, or protect safety.",
           "Personal information is not sold, and it is not used for third-party advertising by this portfolio.",
         ],
       },
@@ -150,10 +154,13 @@ const en: LegalDocuments = {
       },
     ],
     resources: [
-      { label: "Groq privacy policy", href: "https://groq.com/privacy-policy" },
       {
-        label: "Groq data controls",
-        href: "https://console.groq.com/docs/your-data",
+        label: "OpenAI API data controls",
+        href: "https://developers.openai.com/api/docs/guides/your-data",
+      },
+      {
+        label: "DeepSeek privacy policy",
+        href: "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
       },
       {
         label: "Resend privacy policy",
@@ -201,7 +208,7 @@ const en: LegalDocuments = {
         id: "ai",
         title: "3. AI-generated responses",
         paragraphs: [
-          "Byte is an AI assistant powered by Groq. Its responses are automatically generated and may be incomplete, outdated, biased, or incorrect. Responses do not represent a binding statement, offer, guarantee, or commitment by Rithy Bondeth.",
+          "Byte is an AI assistant powered by OpenAI or DeepSeek. Its responses are automatically generated and may be incomplete, outdated, biased, or incorrect. Responses do not represent a binding statement, offer, guarantee, or commitment by Rithy Bondeth.",
           "Do not rely on chatbot output as legal, medical, financial, security, or other professional advice. Verify important information independently and contact Rithy Bondeth directly for authoritative information about availability, pricing, project scope, or professional arrangements.",
         ],
       },
@@ -231,7 +238,7 @@ const en: LegalDocuments = {
         id: "third-parties",
         title: "7. Third-party services and links",
         paragraphs: [
-          "The website links to or uses third-party services, including Groq, Vercel, Resend, GitHub, LinkedIn, and YouTube. Their availability, content, and data practices are controlled by those providers. A link does not imply endorsement of every statement, product, or policy on the destination website.",
+          "The website links to or uses third-party services, including OpenAI or DeepSeek, Vercel, Resend, GitHub, LinkedIn, and YouTube. Their availability, content, and data practices are controlled by those providers. A link does not imply endorsement of every statement, product, or policy on the destination website.",
         ],
       },
       {
@@ -266,7 +273,10 @@ const en: LegalDocuments = {
     ],
     resources: [
       { label: "Privacy Policy", href: "/privacy" },
-      { label: "Groq usage policy", href: "https://groq.com/terms-of-use" },
+      {
+        label: "DeepSeek terms of use",
+        href: "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
+      },
     ],
   },
 };
@@ -317,9 +327,13 @@ const km: LegalDocuments = {
         id: "chatbot",
         title: "៤. ជំនួយការ AI",
         paragraphs: [
-          "នៅពេលអ្នកផ្ញើសារទៅ Byte សារ និងប្រវត្តិសន្ទនាថ្មីៗដែលមានកម្រិត នឹងត្រូវបញ្ជូនទៅ Groq ដើម្បីបង្កើតចម្លើយ។ គេហទំព័រនេះមិនមានបំណងរក្សាទុកមូលដ្ឋានទិន្នន័យប្រវត្តិសន្ទនាអចិន្ត្រៃយ៍ដាច់ដោយឡែកទេ។",
+          "តាមប្រភេទ Lab មុខងារ AI ផ្ទាល់ផ្ញើសំណើ សំណួរ គោលដៅភ្នាក់ងារ ប្រភពសាធារណៈដែលបានជ្រើស ចម្លើយនិងកិច្ចការវាយតម្លៃ ឬ Prompt ពេញលេញទៅ OpenAI ឬ DeepSeek។ ការដំណើរការក្នុងគេហទំព័រមិនផ្ញើអត្ថបទទៅ OpenAI ឬ DeepSeek ទេ។",
+          "តាមលំនាំដើម ប្រវត្តិ Lab ស្ថិតក្នុងអង្គចងចាំរបស់ទំព័រ។ ការរក្សាទុកកំណែនឹងផ្ទុកទិន្នន័យបញ្ចូល និងលទ្ធផលក្នុង IndexedDB របស់កម្មវិធីរុករក រហូតដល់អ្នកលុបកំណែ ឬសម្អាតទិន្នន័យគេហទំព័រ។ ជម្រើសប្រើលទ្ធផលដដែលអាចរក្សាទិន្នន័យក្នុងអង្គចងចាំរហូតដល់ ៥ នាទី។",
+          "ការជ្រើស E5 ក្នុង Lab ស្វែងរកនឹងទាញយកម៉ូដែលពី Hugging Face។ ការគណនាវ៉ិចទ័រ និងការអានអក្សរពីរូបភាពធ្វើឡើងក្នុងកម្មវិធីរុករក។ ឯកសារភាសាសម្រាប់ OCR ទាញយកពីគេហទំព័រនេះ។",
+          "ការត្រួតពិនិត្យ AI ការស្វែងរកតាមន័យ និងការវិភាគឯកសារ ដំណើរការក្នុងកម្មវិធីរុករក។ ជម្រើសសុំការពន្យល់ផ្ញើតែសេចក្ដីសម្រេច ពិន្ទុ និងឈ្មោះច្បាប់ ឬសំណួរ និងអត្ថបទដកស្រង់រហូតដល់ ៣។ សំណើអាចទៅដល់សេវាទាំងពីរ ប្រសិនបើ OpenAI បរាជ័យ ហើយប្ដូរទៅ DeepSeek។ Voice AI អាចប្រើសេវាសំឡេងរបស់កម្មវិធីរុករកដើម្បីបម្លែងសំឡេងទៅជាអត្ថបទ និងអានចម្លើយ។ ការជ្រើសរើសចម្លើយផ្ទាល់នឹងផ្ញើអត្ថបទដែលអ្នកបានកែសម្រួលទៅ OpenAI ឬ DeepSeek។",
+          "នៅពេលអ្នកផ្ញើសារទៅ Byte សារ និងប្រវត្តិសន្ទនាថ្មីៗដែលមានកម្រិត នឹងត្រូវបញ្ជូនទៅ OpenAI ឬ DeepSeek ដើម្បីបង្កើតចម្លើយ។ គេហទំព័រនេះមិនមានបំណងរក្សាទុកមូលដ្ឋានទិន្នន័យប្រវត្តិសន្ទនាអចិន្ត្រៃយ៍ដាច់ដោយឡែកទេ។",
           "ចម្លើយរបស់ AI អាចមិនត្រឹមត្រូវ។ សូមកុំផ្ញើពាក្យសម្ងាត់ ព័ត៌មានទូទាត់ ឯកសារអាជីវកម្មសម្ងាត់ ព័ត៌មានសុខភាព លេខសម្គាល់រដ្ឋាភិបាល ឬទិន្នន័យផ្ទាល់ខ្លួនរសើបផ្សេងទៀត។",
-          "Groq បញ្ជាក់ថា តាមលំនាំដើម input និង output នៃសំណើ AI មិនត្រូវបានរក្សាទុកទេ។ ទិន្នន័យអាចត្រូវបានកត់ត្រាបណ្តោះអាសន្នសម្រាប់ដោះស្រាយបញ្ហា ឬតាមដានការរំលោភបំពាន អាស្រ័យលើការគ្រប់គ្រងទិន្នន័យរបស់ Groq និងតម្រូវការច្បាប់។ ទិន្នន័យអំពីការប្រើប្រាស់ត្រូវបានប្រមូលដាច់ដោយឡែក។",
+          "OpenAI និង DeepSeek ដំណើរការសំណើផ្ទាល់តាមគោលការណ៍ទិន្នន័យរៀងៗខ្លួន។ នៅពេលប្ដូរទៅសេវាបម្រុងដោយស្វ័យប្រវត្តិ ឬប្រៀបធៀបម៉ូដែល សេវាទាំងពីរអាចទទួលបានទិន្នន័យដូចគ្នា។",
         ],
       },
       {
@@ -341,7 +355,7 @@ const km: LegalDocuments = {
         id: "providers",
         title: "៧. អ្នកផ្តល់សេវា និងការបង្ហាញព័ត៌មាន",
         paragraphs: [
-          "ព័ត៌មានត្រូវបានចែករំលែកតែក្នុងកម្រិតចាំបាច់ជាមួយអ្នកផ្តល់សេវា៖ Vercel សម្រាប់ការបង្ហោះ ការវិភាគ និងតាមដានដំណើរការ; Groq សម្រាប់ចម្លើយជំនួយការ; និង Resend សម្រាប់ការផ្ញើអ៊ីមែលពីទម្រង់ទំនាក់ទំនង។ ព័ត៌មានក៏អាចត្រូវបានបង្ហាញនៅពេលចាំបាច់សមហេតុផល ដើម្បីអនុវត្តច្បាប់ ការពារសិទ្ធិ ស៊ើបអង្កេតការរំលោភបំពាន ឬការពារសុវត្ថិភាព។",
+          "ព័ត៌មានត្រូវបានចែករំលែកតែក្នុងកម្រិតចាំបាច់ជាមួយអ្នកផ្តល់សេវា៖ Vercel សម្រាប់ការបង្ហោះ ការវិភាគ និងតាមដានដំណើរការ; OpenAI ឬ DeepSeek សម្រាប់ចម្លើយជំនួយការ និង Labs ផ្ទាល់; និង Resend សម្រាប់ការផ្ញើអ៊ីមែលពីទម្រង់ទំនាក់ទំនង។ ព័ត៌មានក៏អាចត្រូវបានបង្ហាញនៅពេលចាំបាច់សមហេតុផល ដើម្បីអនុវត្តច្បាប់ ការពារសិទ្ធិ ស៊ើបអង្កេតការរំលោភបំពាន ឬការពារសុវត្ថិភាព។",
           "គេហទំព័រនេះមិនលក់ព័ត៌មានផ្ទាល់ខ្លួន និងមិនប្រើវាសម្រាប់ការផ្សាយពាណិជ្ជកម្មរបស់ភាគីទីបីទេ។",
         ],
       },
@@ -390,12 +404,12 @@ const km: LegalDocuments = {
     ],
     resources: [
       {
-        label: "គោលការណ៍ឯកជនភាព Groq",
-        href: "https://groq.com/privacy-policy",
+        label: "ការគ្រប់គ្រងទិន្នន័យ OpenAI API",
+        href: "https://developers.openai.com/api/docs/guides/your-data",
       },
       {
-        label: "ការគ្រប់គ្រងការប្រើទិន្នន័យរបស់ Groq",
-        href: "https://console.groq.com/docs/your-data",
+        label: "គោលការណ៍ឯកជនភាព DeepSeek",
+        href: "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html",
       },
       {
         label: "គោលការណ៍ឯកជនភាព Resend",
@@ -443,7 +457,7 @@ const km: LegalDocuments = {
         id: "ai",
         title: "៣. ចម្លើយដែលបង្កើតដោយ AI",
         paragraphs: [
-          "Byte ជាជំនួយការ AI ដែលប្រើ Groq។ ចម្លើយត្រូវបានបង្កើតដោយស្វ័យប្រវត្តិ ហើយអាចមិនពេញលេញ ហួសសម័យ លម្អៀង ឬខុស។ ចម្លើយមិនមែនជាសេចក្តីថ្លែងការណ៍ ការផ្តល់ជូន ការធានា ឬការប្តេជ្ញាចិត្តដែលមានកាតព្វកិច្ចពី ហែម ឫទ្ធីបណ្ឌិត ទេ។",
+          "Byte ជាជំនួយការ AI ដែលប្រើ OpenAI ឬ DeepSeek។ ចម្លើយត្រូវបានបង្កើតដោយស្វ័យប្រវត្តិ ហើយអាចមិនពេញលេញ ហួសសម័យ លម្អៀង ឬខុស។ ចម្លើយមិនមែនជាសេចក្តីថ្លែងការណ៍ ការផ្តល់ជូន ការធានា ឬការប្តេជ្ញាចិត្តដែលមានកាតព្វកិច្ចពី ហែម ឫទ្ធីបណ្ឌិត ទេ។",
           "កុំពឹងផ្អែកលើចម្លើយ AI ជាដំបូន្មានផ្នែកច្បាប់ វេជ្ជសាស្ត្រ ហិរញ្ញវត្ថុ សុវត្ថិភាព ឬវិជ្ជាជីវៈផ្សេងទៀត។ សូមផ្ទៀងផ្ទាត់ព័ត៌មានសំខាន់ដោយឯករាជ្យ និងទាក់ទង ហែម ឫទ្ធីបណ្ឌិត ដោយផ្ទាល់សម្រាប់ព័ត៌មានផ្លូវការអំពីភាពទំនេរ តម្លៃ វិសាលភាពគម្រោង ឬកិច្ចព្រមព្រៀងវិជ្ជាជីវៈ។",
         ],
       },
@@ -473,7 +487,7 @@ const km: LegalDocuments = {
         id: "third-parties",
         title: "៧. សេវា និងតំណភាគីទីបី",
         paragraphs: [
-          "គេហទំព័រភ្ជាប់ ឬប្រើសេវាភាគីទីបី រួមមាន Groq, Vercel, Resend, GitHub, LinkedIn និង YouTube។ ភាពអាចប្រើបាន មាតិកា និងការអនុវត្តទិន្នន័យរបស់ពួកគេ គ្រប់គ្រងដោយអ្នកផ្តល់សេវានីមួយៗ។ តំណមិនមានន័យថាគាំទ្ររាល់សេចក្តីថ្លែងការណ៍ ផលិតផល ឬគោលការណ៍នៅគេហទំព័រគោលដៅទេ។",
+          "គេហទំព័រភ្ជាប់ ឬប្រើសេវាភាគីទីបី រួមមាន OpenAI ឬ DeepSeek, Vercel, Resend, GitHub, LinkedIn និង YouTube។ ភាពអាចប្រើបាន មាតិកា និងការអនុវត្តទិន្នន័យរបស់ពួកគេ គ្រប់គ្រងដោយអ្នកផ្តល់សេវានីមួយៗ។ តំណមិនមានន័យថាគាំទ្ររាល់សេចក្តីថ្លែងការណ៍ ផលិតផល ឬគោលការណ៍នៅគេហទំព័រគោលដៅទេ។",
         ],
       },
       {
@@ -509,8 +523,8 @@ const km: LegalDocuments = {
     resources: [
       { label: "គោលការណ៍ឯកជនភាព", href: "/privacy" },
       {
-        label: "គោលការណ៍ប្រើប្រាស់ Groq",
-        href: "https://groq.com/terms-of-use",
+        label: "លក្ខខណ្ឌប្រើប្រាស់ DeepSeek",
+        href: "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html",
       },
     ],
   },

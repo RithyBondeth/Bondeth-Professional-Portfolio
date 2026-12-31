@@ -75,6 +75,12 @@ for (const path of [
   "labs/structured-output",
   "labs/rag-retrieval",
   "labs/llm-evals",
+  "labs/ai-agent",
+  "labs/prompt-playground",
+  "labs/ai-guardrails",
+  "labs/semantic-search",
+  "labs/document-intelligence",
+  "labs/voice-ai",
 ]) {
   test(`${path} has a section rail outside the working area`, async ({
     page,

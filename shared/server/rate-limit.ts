@@ -31,6 +31,7 @@ export function rateLimit(
   key: string,
   limit: number,
   windowMs: number,
+  units = 1,
 ): RateLimitResult {
   const now = Date.now();
   const existing = buckets.get(key);
@@ -43,11 +44,11 @@ export function rateLimit(
         if (now >= window.resetAt) buckets.delete(bucketKey);
       }
     }
-    buckets.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, retryAfter: 0 };
+    buckets.set(key, { count: units, resetAt: now + windowMs });
+    return { allowed: units <= limit, retryAfter: 0 };
   }
 
-  existing.count += 1;
+  existing.count += units;
 
   if (existing.count > limit) {
     return {
@@ -56,7 +57,7 @@ export function rateLimit(
     };
   }
 
-  return { allowed: true, retryAfter: 0 };
+  return { allowed: units <= limit, retryAfter: 0 };
 }
 
 /**

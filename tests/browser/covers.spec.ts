@@ -159,7 +159,17 @@ for (const [lang, width] of [
     await page.emulateMedia({
       reducedMotion: lang === "en" ? "no-preference" : "reduce",
     });
-    for (const slug of ["llm-evals", "rag-retrieval", "structured-output"]) {
+    for (const slug of [
+      "llm-evals",
+      "rag-retrieval",
+      "structured-output",
+      "ai-agent",
+      "prompt-playground",
+      "ai-guardrails",
+      "semantic-search",
+      "document-intelligence",
+      "voice-ai",
+    ]) {
       await page.goto(`/${lang}/labs/${slug}`);
       const hero = page.locator("[data-cover]");
       await expect(hero).toHaveAttribute("data-cover", slug);
