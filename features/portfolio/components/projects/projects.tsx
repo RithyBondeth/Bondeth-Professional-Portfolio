@@ -1,6 +1,6 @@
 import { selectFeatured } from "@/features/portfolio/data/featured";
 import Link from "next/link";
-import { ArrowUpRight, Box } from "lucide-react";
+import { ArrowUpRight, Box, Monitor } from "lucide-react";
 import { SkillIconSprite } from "@/features/portfolio/components/skills/skill-icon-sprite";
 import { techIconKeys } from "@/features/portfolio/components/projects/tech-icon-map";
 import { AnimateIn } from "@/shared/components/motion/animate-in";
@@ -70,6 +70,16 @@ export default function LandingProjects(props: { lang: Locale }) {
               {formatCount(profileCount, lang)} {dict.projects.projectProfiles}
             </span>
           </div>
+          <a
+            href={`${siteConfig.bondethOS}/${lang}`}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-field-muted-foreground underline decoration-primary/50 underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+          >
+            <Monitor size={14} aria-hidden="true" />
+            BondethOS
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
           <a
             href={siteConfig.world3d}
             target="_blank"

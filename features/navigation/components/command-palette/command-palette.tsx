@@ -1,5 +1,6 @@
 "use client";
 
+import { Monitor } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -247,6 +248,15 @@ export default function CommandPalette(props: {
           trackCvDownload("command-palette");
           window.open(siteConfig.resume, "_blank", "noopener");
         },
+      },
+      {
+        id: "bondethOS",
+        group: "general",
+        label: "BondethOS",
+        keywords: "desktop terminal interactive កុំព្យូទ័រ",
+        icon: <Monitor size={16} aria-hidden />,
+        run: () =>
+          window.open(`${siteConfig.bondethOS}/${lang}`, "_blank", "noopener"),
       },
       {
         id: "world3d",

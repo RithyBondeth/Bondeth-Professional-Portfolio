@@ -33,6 +33,12 @@ export const siteConfig: SiteConfig = {
   facebook: "https://www.facebook.com/profile.php?id=100094498908703",
   instagram: "https://www.instagram.com/r.bondeth/",
   youtube: "https://www.youtube.com/@rithybondeth6588",
+  bondethOS: (
+    process.env.NEXT_PUBLIC_BONDETH_OS_URL ||
+    (process.env.NODE_ENV === "development"
+      ? "http://127.0.0.1:8889"
+      : "https://os.bondeth.dev")
+  ).replace(/\/+$/, ""),
   world3d: "https://3d.bondeth.dev",
   resume: "/files/bondeth-resume.pdf",
 };
