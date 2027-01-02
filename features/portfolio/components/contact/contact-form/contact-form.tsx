@@ -65,6 +65,7 @@ export default function ContactForm(props: { lang: Locale }) {
         body: JSON.stringify(data),
         headers: {
           "Content-Type": "application/json",
+          "Accept-Language": lang,
         },
       });
 

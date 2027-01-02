@@ -1,4 +1,4 @@
-import { skillGroups } from "@/features/portfolio/data/portfolio";
+import { projects, skillGroups } from "@/features/portfolio/data/portfolio";
 import { getDictionary, type Locale } from "@/shared/i18n";
 import { Plus } from "lucide-react";
 import {
@@ -12,6 +12,7 @@ import { SkillBadge } from "@/features/portfolio/components/skills/skill-badge";
 export default function LandingSkills({ lang }: { lang: Locale }) {
   const dict = getDictionary(lang);
   const skills = skillGroups.flatMap((group) => group.skills);
+  const tags = new Set(projects.flatMap((project) => project.tags));
   const count = Math.ceil(skills.length / 3);
 
   return (
@@ -39,9 +40,21 @@ export default function LandingSkills({ lang }: { lang: Locale }) {
           />
           <MarqueeRegion draggable>
             {[0, 1, 2].map((row) => {
-              const logos = skills
-                .slice(row * count, (row + 1) * count)
-                .map((skill) => <SkillBadge key={skill.name} skill={skill} />);
+              const logos = (duplicate: boolean) =>
+                skills
+                  .slice(row * count, (row + 1) * count)
+                  .map((skill) => (
+                    <SkillBadge
+                      key={skill.name}
+                      skill={skill}
+                      duplicate={duplicate}
+                      href={
+                        tags.has(skill.name)
+                          ? `/${lang}/projects?skill=${encodeURIComponent(skill.name)}`
+                          : undefined
+                      }
+                    />
+                  ));
               return (
                 <MarqueeTrack
                   key={row}
@@ -50,8 +63,8 @@ export default function LandingSkills({ lang }: { lang: Locale }) {
                   gap={0}
                   className="technology-row"
                 >
-                  <ul>{logos}</ul>
-                  <ul aria-hidden="true">{logos}</ul>
+                  <ul>{logos(false)}</ul>
+                  <ul aria-hidden="true">{logos(true)}</ul>
                 </MarqueeTrack>
               );
             })}

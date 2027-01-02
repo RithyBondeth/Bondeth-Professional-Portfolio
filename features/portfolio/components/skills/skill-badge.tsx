@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import type { Skill } from "@/features/portfolio/domain";
 import {
@@ -33,7 +34,15 @@ const artwork: Record<string, string> = {
   SiVuedotjs: "vue",
 };
 
-export function SkillBadge({ skill }: { skill: Skill }) {
+export function SkillBadge({
+  skill,
+  href,
+  duplicate,
+}: {
+  skill: Skill;
+  href?: string;
+  duplicate?: boolean;
+}) {
   const logo = artwork[skill.icon];
   return (
     <li
@@ -61,7 +70,19 @@ export function SkillBadge({ skill }: { skill: Skill }) {
           </svg>
         )
       )}
-      <span className="skill-badge-name">{skill.name}</span>
+      {href ? (
+        <Link
+          prefetch={false}
+          draggable={false}
+          href={href}
+          tabIndex={duplicate ? -1 : undefined}
+          className="skill-badge-name underline decoration-primary/40 underline-offset-4 after:absolute after:inset-0 hover:text-primary"
+        >
+          {skill.name}
+        </Link>
+      ) : (
+        <span className="skill-badge-name">{skill.name}</span>
+      )}
     </li>
   );
 }

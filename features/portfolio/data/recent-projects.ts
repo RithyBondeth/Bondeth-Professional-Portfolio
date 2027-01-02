@@ -3,6 +3,8 @@ import type { Project } from "@/features/portfolio/domain";
 export const recentProjects: Project[] = [
   {
     slug: "askdb",
+    relatedLab: "/labs/llm-evals",
+    relatedPost: "designing-llm-evals-that-catch-regressions",
     group: "ai-data",
     title: "AskDB",
     featuredResult:
@@ -40,6 +42,11 @@ export const recentProjects: Project[] = [
           tradeoff:
             "The bundled evaluation covers 35 Chinook questions. It provides a repeatable check on that dataset, not evidence of accuracy across arbitrary business databases.",
         },
+      ],
+      metrics: [
+        { value: "35", label: "Chinook evaluation questions" },
+        { value: "2", label: "read-only enforcement layers" },
+        { value: "2", label: "repair attempts allowed by default" },
       ],
       outcome:
         "The implemented workflow takes a question through schema selection, SQL generation, validation, execution, and table or chart presentation. Users can inspect attempts, edit and rerun SQL, ask follow-up questions, and upload SQLite or CSV data. The repository includes an evaluation harness; comparative model accuracy has not yet been published.",
@@ -269,6 +276,7 @@ export const recentProjects: Project[] = [
   },
   {
     slug: "bondeth-ai",
+    relatedLab: "/labs/voice-ai",
     group: "ai-data",
     title: "Bondeth AI",
     description:

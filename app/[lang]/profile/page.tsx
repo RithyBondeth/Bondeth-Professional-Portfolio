@@ -50,16 +50,16 @@ export default async function QuickProfile({ params }: Props) {
   const site = getSiteConfig(lang);
   const dict = getDictionary(lang);
   const roles = getExperiences(lang);
-  const projects = selectFeatured(getProjects(lang)).slice(0, 3);
+  const catalog = getProjects(lang);
+  const tags = new Set(catalog.flatMap((project) => project.tags));
+  const projects = selectFeatured(catalog).slice(0, 3);
   const awards = getRecognitions(lang);
   const skills = Array.from(
     new Set([
       ...(roles[0]?.tags ?? []),
       ...projects.flatMap((project) => project.tags),
     ]),
-  )
-
-    .slice(0, 13);
+  ).slice(0, 13);
   return (
     <main
       id="main-content"
@@ -73,6 +73,9 @@ export default async function QuickProfile({ params }: Props) {
         >
           ← {lang === "km" ? "ស្នាដៃទាំងអស់" : "Full portfolio"}
         </Link>
+        <p className="mt-4 mb-2 text-sm font-semibold text-field-muted-foreground">
+          {dict.hero.profile}
+        </p>
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
           {lang === "km" ? "ហែម ឫទ្ធីបណ្ឌិត" : "Rithy Bondeth"}
         </h1>
@@ -80,6 +83,22 @@ export default async function QuickProfile({ params }: Props) {
         <p className="mt-3 max-w-2xl leading-7 text-field-muted-foreground">
           {site.tagline}
         </p>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <span>{dict.footer.location}</span>
+          <span className="inline-flex items-center gap-2 font-medium">
+            <span
+              aria-hidden
+              className="size-2 shrink-0 rounded-full bg-status-success"
+            />
+            {dict.contact.availability}
+          </span>
+          <a href={site.linkedin} className="text-primary hover:underline">
+            LinkedIn ↗
+          </a>
+          <a href={site.github} className="text-primary hover:underline">
+            GitHub ↗
+          </a>
+        </div>
         <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
           <ResumeActions
             source="quick-profile"
@@ -106,7 +125,23 @@ export default async function QuickProfile({ params }: Props) {
             <SectionHeading section="skills" className="text-xl font-bold">
               {dict.nav.skills}
             </SectionHeading>
-            <p className="mt-3 text-sm leading-7">{skills.join(" · ")}</p>
+            <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+              {skills.map((skill) => (
+                <li key={skill}>
+                  {tags.has(skill) ? (
+                    <Link
+                      prefetch={false}
+                      href={`/${lang}/projects?skill=${encodeURIComponent(skill)}`}
+                      className="inline-flex rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-1.5 text-primary hover:underline"
+                    >
+                      {skill} ↗
+                    </Link>
+                  ) : (
+                    <span className="inline-flex px-1 py-1.5">{skill}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </section>
           <section>
             <SectionHeading section="experience" className="text-xl font-bold">
@@ -123,6 +158,12 @@ export default async function QuickProfile({ params }: Props) {
                   </span>
                   <p className="font-semibold">{role.role}</p>
                   <p className="text-field-muted-foreground">{role.company}</p>
+                  <details className="mt-1 print:hidden">
+                    <summary className="cursor-pointer text-primary hover:underline">
+                      {lang === "km" ? "ការទទួលខុសត្រូវ" : "Responsibilities"}
+                    </summary>
+                    <p className="mt-1">{role.description}</p>
+                  </details>
                 </li>
               ))}
             </ol>
@@ -141,6 +182,11 @@ export default async function QuickProfile({ params }: Props) {
                     href={`/${lang}/projects/${project.slug}`}
                   >
                     <strong className="text-primary">{project.title} →</strong>
+                    <p className="mt-1 text-xs leading-5 text-field-muted-foreground">
+                      {[project.role, ...project.tags.slice(0, 3)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
                     <p className="mt-1 text-sm leading-6 text-field-muted-foreground print:hidden">
                       {project.description}
                     </p>

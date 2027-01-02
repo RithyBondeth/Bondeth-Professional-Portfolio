@@ -53,7 +53,9 @@ for (const lang of ["en", "km"]) {
       "/files/bondeth-resume.pdf",
     );
     await page.locator('main a[href$="/projects/askdb"]').click();
-    const steps = page.locator("main button[aria-pressed]");
+    const steps = page.locator(
+      'section[aria-labelledby="workflow-title"] button[aria-pressed]',
+    );
     await steps.nth(2).click();
     await expect(steps.nth(2)).toHaveAttribute("aria-pressed", "true");
     await expect(
