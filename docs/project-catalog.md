@@ -6,7 +6,7 @@ Each card uses the same pattern: a real preview, the project mark, a short descr
 
 ## Featured work and case-study evidence
 
-The homepage places three projects immediately after the hero: The Ghost Debt (បំណុលខ្មោច), Apsara Talent, and Bondex Notch. Keep the rest of the catalog on the projects page. Featured work uses a responsive grid rather than a pinned horizontal strip. The organizations marquee uses Apsara Talent's current blue AT monogram, shared with its project card.
+The homepage places four projects immediately after the hero: Apsara Talent, AskDB, Bondex Notch, and The Ghost Debt (បំណុលខ្មោច). Keep the rest of the catalog on the projects page. Featured work uses a responsive grid rather than a pinned horizontal strip. The organizations marquee uses Apsara Talent's current blue AT monogram, shared with its project card.
 
 The expanded English and Khmer case studies were checked against these repository revisions (Nov–Dec 2026):
 

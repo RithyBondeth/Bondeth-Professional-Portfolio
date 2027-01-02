@@ -4,6 +4,7 @@ import { GlyphCover } from "@/shared/components/covers/glyph-cover";
 import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
 import { CoverHero } from "@/shared/components/covers/cover-transition";
 import { InquiryLink } from "@/features/portfolio/components/contact/inquiry-link";
+import { ArchitectureDiagram } from "@/features/portfolio/components/projects/architecture";
 import { Workflow } from "@/features/portfolio/components/projects/workflow";
 import { ProjectVisit } from "@/features/portfolio/components/projects/project-visit";
 import type { Metadata } from "next";
@@ -272,6 +273,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
               </section>
             )}
 
+            {project.visibility === "public" && (
+              <ArchitectureDiagram
+                slug={project.slug}
+                lang={lang}
+                repo={project.links.find((link) => link.kind === "repo")?.url}
+              />
+            )}
             <CaseStudy
               caseStudy={caseStudy}
               lang={lang}

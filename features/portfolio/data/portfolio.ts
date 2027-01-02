@@ -601,6 +601,8 @@ export const projects: Project[] = [
   },
   {
     slug: "apsara-talent",
+    relatedLab: "/labs/semantic-search",
+    relatedPost: "rag-pgvector-postgres",
     group: "products",
     title: "Apsara Talent",
     description:
@@ -685,6 +687,8 @@ export const projects: Project[] = [
   },
   {
     slug: "apsara-assistant",
+    relatedLab: "/labs/ai-agent",
+    relatedPost: "background-jobs-idempotency-retries",
     group: "products",
     title: "Apsara Assistant",
     description:
@@ -769,6 +773,8 @@ export const projects: Project[] = [
   },
   {
     slug: "apsara-agentic",
+    relatedLab: "/labs/ai-agent",
+    relatedPost: "structured-outputs-tool-calling-llms",
     group: "ai-data",
     title: "Apsara Agentic",
     description:
@@ -916,6 +922,7 @@ export const projects: Project[] = [
   },
   {
     slug: "apsara-wallet",
+    relatedLab: "/labs/document-intelligence",
     group: "products",
     title: "Apsara Wallet",
     description:

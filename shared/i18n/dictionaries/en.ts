@@ -23,7 +23,7 @@ export const en = {
     skipToContent: "Skip to content",
   },
   hero: {
-    profile: "Quick profile",
+    profile: "Recruiter view",
     titles: ["Full Stack Developer", "AI Engineer", "Mobile App Developer"],
     viewWork: "View selected work",
     resume: "View resume",
@@ -536,9 +536,8 @@ export const en = {
     },
   },
   cluster: {
-    heading: "// this topic, in every format",
-    blurb:
-      "The same idea at three depths — a 60-second explainer, the full write-up, and something you can actually run.",
+    heading: "Related work",
+    blurb: "Explore the same technique in another format.",
     formats: {
       note: "60-second note",
       post: "Deep dive",

@@ -1,6 +1,8 @@
+import { getLabDefinitions } from "@/features/labs/domain/catalog";
 import Link from "next/link";
 import { Boxes, FileText, FlaskConical, Play, StickyNote } from "lucide-react";
 import { getPostBySlug } from "@/features/blog/server";
+import { getProjects } from "@/features/portfolio/data/localized-content";
 import { videos } from "@/features/portfolio/data/portfolio";
 import { getDictionary, type Locale, type Dictionary } from "@/shared/i18n";
 
@@ -17,6 +19,8 @@ interface TopicClusterProps {
    * get the whole cluster back — no caller repeats the map.
    */
   hubSlug?: string | null;
+  /** Match projects that reference the current article. */
+  articleSlug?: string;
   /**
    * Direct links, for surfaces that aren't anchored by a note — a project
    * points at the post and lab covering its techniques without a note existing
@@ -28,11 +32,10 @@ interface TopicClusterProps {
 
 /** Lab paths are stable ids, so their titles come from the dictionary. */
 function labTitle(path: string, dict: Dictionary): string | null {
-  if (path.endsWith("/rag-retrieval")) return dict.labs.ragTitle;
-  if (path.endsWith("/structured-output"))
-    return dict.labs.structuredOutputTitle;
-  if (path.endsWith("/llm-evals")) return dict.labs.evalTitle;
-  return null;
+  return (
+    Object.values(getLabDefinitions(dict.labs)).find((lab) => lab.path === path)
+      ?.title ?? null
+  );
 }
 
 /**
@@ -48,7 +51,6 @@ export async function TopicCluster(props: TopicClusterProps) {
   const { cluster } = dict;
 
   const hub = hubSlug ? await getPostBySlug(hubSlug, lang) : null;
-  if (!hub && !relatedPostSlug && !relatedLabPath) return null;
 
   // Each entry is resolved from its own source of truth so a renamed post or a
   // deleted lab drops out of the strip instead of rendering a dead link.
@@ -92,6 +94,20 @@ export async function TopicCluster(props: TopicClusterProps) {
         href: `https://www.youtube.com/watch?v=${video.id}`,
         title: lang === "km" ? (video.titleKm ?? video.title) : video.title,
       });
+    }
+  }
+
+  if (current === "post" && props.articleSlug) {
+    for (const project of getProjects(lang)) {
+      if (
+        project.visibility === "public" &&
+        project.relatedPost === props.articleSlug
+      )
+        entries.push({
+          format: "project",
+          href: `/${lang}/projects/${project.slug}`,
+          title: project.title,
+        });
     }
   }
 
