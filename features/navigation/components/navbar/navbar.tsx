@@ -8,7 +8,7 @@ import { MOTION } from "@/shared/lib/motion-timing";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, Box, FileText, Languages } from "lucide-react";
+import { ArrowUpRight, Box, FileText, Languages, Monitor } from "lucide-react";
 import { NAV_ICON_BUTTON } from "@/shared/lib/utils";
 import { trackCvDownload } from "@/features/portfolio/lib/track-cv-download";
 import { scrollToSection } from "@/shared/components/motion/smooth-scroll";
@@ -468,6 +468,18 @@ export default function Navbar(props: { lang: Locale }) {
           </li>
           <li>
             <a
+              target="_blank"
+              rel="noopener"
+              href={`${siteConfig.bondethOS}/${lang}`}
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center gap-1.5 rounded-lg px-2 py-2 font-mono text-xs text-primary hover:bg-primary/10"
+            >
+              <Monitor size={15} aria-hidden />
+              BondethOS
+            </a>
+          </li>
+          <li>
+            <a
               href={siteConfig.world3d}
               target="_blank"
               rel="noopener"
@@ -603,6 +615,19 @@ export default function Navbar(props: { lang: Locale }) {
                   </li>
                 );
               })}
+            <li>
+              <a
+                target="_blank"
+                rel="noopener"
+                href={`${siteConfig.bondethOS}/${lang}`}
+                onClick={() => setMenuOpen(false)}
+                className="flex min-h-11 items-center gap-2 px-3 text-xs font-mono text-primary"
+              >
+                <Monitor size={15} aria-hidden />
+                BondethOS
+                <ArrowUpRight className="w-3 h-3" aria-hidden />
+              </a>
+            </li>
             <li>
               <a
                 href={siteConfig.world3d}

@@ -25,6 +25,7 @@ This is the source of [bondeth.dev](https://bondeth.dev), the personal portfolio
 
 - **Landing page:** hero, about, skills, experience, education, services, projects, recommendations, media, a showreel, and contact.
 - **Projects** with filterable cards, detailed case studies, and interactive walkthroughs for the four featured projects.
+- **[BondethOS](https://os.bondeth.dev)** opens in a new tab from the navigation, projects section, and command palette. The standalone desktop reads public content from `/api/desktop/en` and `/api/desktop/km`. Set `NEXT_PUBLIC_BONDETH_OS_URL` to override its origin. Development defaults to `http://127.0.0.1:8889`.
 - **Quick profile** at `/en/profile` and `/km/profile` with a printable overview, PDF download, and contact links. The first three public projects in `features/portfolio/data/featured.ts` appear here.
 - **Bilingual MDX blog** with tags, reading progress, a table of contents, syntax highlighting, sharing, related posts, and an RSS feed.
 - **AI labs:** interactive demos of LLM evaluation, RAG retrieval, structured output, agent tools, semantic search, document analysis and voice interaction.

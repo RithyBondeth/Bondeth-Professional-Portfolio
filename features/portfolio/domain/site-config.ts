@@ -12,5 +12,6 @@ export interface SiteConfig {
   youtube: string;
   /** The interactive 3D companion site — linked out, never embedded. */
   world3d: string;
+  bondethOS: string;
   resume: string;
 }

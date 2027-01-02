@@ -51,8 +51,17 @@ export default function DeferredPixelChatbot({
       ).detail;
       setIsOpen(true);
     };
+    // Open Byte for visitors arriving from the standalone desktop.
+    const openFromHash = () => {
+      if (window.location.hash === "#byte") setIsOpen(true);
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
     window.addEventListener(OPEN_CHATBOT, openFromMenu);
-    return () => window.removeEventListener(OPEN_CHATBOT, openFromMenu);
+    return () => {
+      window.removeEventListener("hashchange", openFromHash);
+      window.removeEventListener(OPEN_CHATBOT, openFromMenu);
+    };
   }, []);
 
   const handleOpenChange = useCallback(
