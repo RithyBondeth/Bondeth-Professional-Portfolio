@@ -25,7 +25,7 @@ export const km: Dictionary = {
     skipToContent: "រំលងទៅមាតិកា",
   },
   hero: {
-    profile: "ប្រវត្តិរូបសង្ខេប",
+    profile: "សម្រាប់អ្នកជ្រើសរើសបុគ្គលិក",
     // Personal brand titles stay in English in every locale.
     titles: ["Full Stack Developer", "AI Engineer", "Mobile App Developer"],
     viewWork: "មើលស្នាដៃ",
@@ -533,9 +533,8 @@ export const km: Dictionary = {
     },
   },
   cluster: {
-    heading: "// ប្រធានបទនេះ ក្នុងគ្រប់ទម្រង់",
-    blurb:
-      "គំនិតតែមួយ ក្នុងកម្រិតបីផ្សេងគ្នា — ការពន្យល់ ៦០ វិនាទី អត្ថបទពេញលេញ និងអ្វីដែលអ្នកអាចសាកល្បងដោយផ្ទាល់។",
+    heading: "ស្នាដៃពាក់ព័ន្ធ",
+    blurb: "ស្វែងយល់ពីបច្ចេកទេសនេះតាមទម្រង់ផ្សេងទៀត។",
     formats: {
       note: "កំណត់ត្រា ៦០ វិនាទី",
       post: "អត្ថបទលម្អិត",

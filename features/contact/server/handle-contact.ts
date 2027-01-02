@@ -12,6 +12,9 @@ const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 60_000;
 
 export async function POST(request: Request) {
+  const km =
+    request.headers.get("accept-language")?.toLowerCase().startsWith("km") ??
+    false;
   const { allowed, retryAfter } = rateLimit(
     `contact:${getClientId(request)}`,
     RATE_LIMIT,
@@ -19,7 +22,11 @@ export async function POST(request: Request) {
   );
   if (!allowed) {
     return NextResponse.json(
-      { error: "Too many requests. Please try again shortly." },
+      {
+        error: km
+          ? "សំណើច្រើនពេក។ សូមរង់ចាំបន្តិច រួចព្យាយាមម្ដងទៀត។"
+          : "Too many requests. Please try again shortly.",
+      },
       { status: 429, headers: { "Retry-After": String(retryAfter) } },
     );
   }
@@ -27,9 +34,15 @@ export async function POST(request: Request) {
   let payload: Record<string, unknown>;
   try {
     payload = await request.json();
+    if (!payload || typeof payload !== "object" || Array.isArray(payload))
+      throw new Error("Invalid payload");
   } catch {
     return NextResponse.json(
-      { error: "Invalid request body." },
+      {
+        error: km
+          ? "ទិន្នន័យដែលបានផ្ញើមិនត្រឹមត្រូវ។"
+          : "Invalid request body.",
+      },
       { status: 400 },
     );
   }
@@ -50,25 +63,37 @@ export async function POST(request: Request) {
 
   if (!name || name.length > 100) {
     return NextResponse.json(
-      { error: "Please provide your name." },
+      { error: km ? "សូមបញ្ចូលឈ្មោះរបស់អ្នក។" : "Please provide your name." },
       { status: 400 },
     );
   }
   if (!EMAIL_REGEX.test(email) || email.length > 254) {
     return NextResponse.json(
-      { error: "Please provide a valid email address." },
+      {
+        error: km
+          ? "សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលត្រឹមត្រូវ។"
+          : "Please provide a valid email address.",
+      },
       { status: 400 },
     );
   }
   if (!message || message.length > 5000) {
     return NextResponse.json(
-      { error: "Please provide a message (max 5000 characters)." },
+      {
+        error: km
+          ? "សូមបញ្ចូលសារដែលមានប្រវែងមិនលើសពី ៥០០០ តួអក្សរ។"
+          : "Please provide a message (max 5000 characters).",
+      },
       { status: 400 },
     );
   }
   if (projectType.length > 80) {
     return NextResponse.json(
-      { error: "Please provide a valid project type." },
+      {
+        error: km
+          ? "សូមជ្រើសរើសប្រភេទគម្រោងត្រឹមត្រូវ។"
+          : "Please provide a valid project type.",
+      },
       { status: 400 },
     );
   }
@@ -79,7 +104,11 @@ export async function POST(request: Request) {
       "RESEND_API_KEY is not set — contact form cannot send email.",
     );
     return NextResponse.json(
-      { error: "The contact form is not configured yet." },
+      {
+        error: km
+          ? "ទម្រង់ទំនាក់ទំនងមិនទាន់រួចរាល់ទេ។ សូមទាក់ទងតាមអ៊ីមែល។"
+          : "The contact form is not configured yet.",
+      },
       { status: 500 },
     );
   }
@@ -100,7 +129,11 @@ export async function POST(request: Request) {
   if (error) {
     console.error("Resend error:", error);
     return NextResponse.json(
-      { error: "Failed to send message. Please try again later." },
+      {
+        error: km
+          ? "មិនអាចផ្ញើសារបានទេ។ សូមព្យាយាមម្ដងទៀតនៅពេលក្រោយ។"
+          : "Failed to send message. Please try again later.",
+      },
       { status: 502 },
     );
   }

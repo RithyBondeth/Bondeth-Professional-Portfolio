@@ -270,6 +270,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               lang={lang}
               current={post.format === "note" ? "note" : "post"}
               hubSlug={hub?.slug}
+              articleSlug={post.slug}
               relatedLabPath={post.relatedLab}
             />
 

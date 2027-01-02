@@ -4,7 +4,8 @@ import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 import { isMotionReduced } from "@/shared/lib/motion-preference";
 import { MOTION } from "@/shared/lib/motion-timing";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { useUrlFilters } from "@/shared/hooks/use-url-filters";
 import Link from "next/link";
 import { gsap } from "@/shared/lib/motion/gsap";
 import { Flip } from "@/shared/lib/motion/gsap-flip";
@@ -35,12 +36,17 @@ export function BlogExplorer({
   labels,
   formatLabels,
 }: BlogExplorerProps) {
-  const [query, setQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("all");
-  const [selectedFormat, setSelectedFormat] = useState<
-    "all" | "note" | "article"
-  >("all");
-
+  const { params, update } = useUrlFilters();
+  const query = params.get("q") ?? "";
+  const selectedCategory =
+    categories.find((item) => item.slug === params.get("category"))?.category ??
+    "all";
+  const format = params.get("format");
+  const selectedFormat =
+    format === "article" || format === "note" ? format : "all";
+  const setQuery = (q: string) => update({ q });
+  const setSelectedFormat = (value: string) =>
+    update({ format: value === "all" ? "" : value });
   const normalized = query.trim().toLowerCase();
 
   const reduceMotion = useReducedMotion();
@@ -175,7 +181,7 @@ export function BlogExplorer({
               type="button"
               onClick={() => {
                 captureFlip();
-                setSelectedCategory("all");
+                update({ category: "" });
               }}
               aria-pressed={selectedCategory === "all"}
               aria-label={`${labels.allCategories} (${posts.length})`}
@@ -190,7 +196,7 @@ export function BlogExplorer({
                 type="button"
                 onClick={() => {
                   captureFlip();
-                  setSelectedCategory(category.category);
+                  update({ category: category.slug });
                 }}
                 aria-pressed={selectedCategory === category.category}
                 aria-label={`${category.category} (${category.count})`}

@@ -40,6 +40,7 @@
   max-width: 100%;
 }
 .skill-badge {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.55rem;
@@ -90,5 +91,23 @@
         transparent
       );
     }
+  }
+}
+
+/* Keyboard navigation needs every link in view, including offscreen logos. */
+.technology-frame:has(a:focus-visible) {
+  & [data-draggable] {
+    mask-image: none;
+  }
+  & .marquee-track {
+    animation: none !important;
+    max-width: 100%;
+  }
+  & .technology-row ul {
+    flex-wrap: wrap;
+    gap: 1.25rem 2rem;
+  }
+  & ul[aria-hidden] {
+    display: none;
   }
 }

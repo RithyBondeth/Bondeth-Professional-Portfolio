@@ -1,16 +1,12 @@
 "use client";
 
 import { GlyphHeading } from "@/shared/components/ui/glyph-mound-text";
-import { useRef, useState } from "react";
+import { useUrlFilters } from "@/shared/hooks/use-url-filters";
+import { useRef } from "react";
 import { RotateCcw, Search, X } from "lucide-react";
 import { Select } from "@/shared/components/ui/select";
 import { ProjectCard } from "@/features/portfolio/components/projects/project-card";
-import {
-  PROJECT_GROUPS,
-  type Project,
-  type ProjectCategory,
-  type ProjectGroup,
-} from "@/features/portfolio/domain";
+import { PROJECT_GROUPS, type Project } from "@/features/portfolio/domain";
 import { formatCount, type Dictionary, type Locale } from "@/shared/i18n";
 
 export function ProjectExplorer({
@@ -22,10 +18,12 @@ export function ProjectExplorer({
   dict: Dictionary;
   lang: Locale;
 }) {
-  const [query, setQuery] = useState("");
-  const [platform, setPlatform] = useState<ProjectCategory | "">("");
-  const [group, setGroup] = useState<ProjectGroup | "">("");
-  const [topic, setTopic] = useState("");
+  const { params, update } = useUrlFilters();
+  const query = params.get("q") ?? "";
+  const setQuery = (q: string) => update({ q });
+  const setGroup = (group: string) => update({ group });
+  const setPlatform = (platform: string) => update({ platform });
+  const setTopic = (topic: string) => update({ topic });
   const searchRef = useRef<HTMLInputElement>(null);
   const terms = query
     .toLocaleLowerCase(lang)
@@ -40,7 +38,15 @@ export function ProjectExplorer({
     projects.some((project) => project.group === item),
   );
 
+  const platform =
+    platforms.find((item) => item === params.get("platform")) ?? "";
+  const group = groups.find((item) => item === params.get("group")) ?? "";
+  const topic = topics.find((item) => item === params.get("topic")) ?? "";
+  const skill = projects
+    .flatMap((project) => project.tags)
+    .find((tag) => tag === params.get("skill"));
   const matches = projects.filter((project) => {
+    if (skill && !project.tags.includes(skill)) return false;
     if (platform && project.category !== platform) return false;
     if (group && project.group !== group) return false;
     if (topic && !project.domains?.includes(topic)) return false;
@@ -59,6 +65,12 @@ export function ProjectExplorer({
   });
 
   const activeFilters = [
+    {
+      key: "skill",
+      value: skill,
+      label: skill,
+      clear: () => update({ skill: "" }),
+    },
     { key: "query", value: query, label: query, clear: () => setQuery("") },
     {
       key: "group",
@@ -129,7 +141,7 @@ export function ProjectExplorer({
             <Select
               id="project-collection"
               value={group}
-              onValueChange={(value) => setGroup(value as ProjectGroup | "")}
+              onValueChange={setGroup}
               options={[
                 { value: "", label: dict.projects.filterAll },
                 ...groups.map((item) => ({
@@ -149,9 +161,7 @@ export function ProjectExplorer({
             <Select
               id="project-platform"
               value={platform}
-              onValueChange={(value) =>
-                setPlatform(value as ProjectCategory | "")
-              }
+              onValueChange={setPlatform}
               options={[
                 { value: "", label: dict.projects.filterAll },
                 ...platforms.map((item) => ({ value: item, label: item })),
@@ -213,10 +223,7 @@ export function ProjectExplorer({
             type="button"
             disabled={activeFilters.length === 0}
             onClick={() => {
-              setQuery("");
-              setGroup("");
-              setPlatform("");
-              setTopic("");
+              update({ q: "", group: "", platform: "", topic: "", skill: "" });
               searchRef.current?.focus();
             }}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-xs font-medium text-primary transition-colors hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:text-muted-foreground disabled:opacity-50"

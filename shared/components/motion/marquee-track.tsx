@@ -148,12 +148,13 @@ export function MarqueeRegion({
         velocity: 0,
         moved: false,
       };
-      region.setPointerCapture(e.pointerId);
+      if (!e.target.closest("a")) region.setPointerCapture(e.pointerId);
     }
     function move(e: PointerEvent) {
       if (!drag || drag.id !== e.pointerId) return;
       if (!drag.moved) {
         if (Math.abs(e.clientX - drag.start) < 4) return;
+        region.setPointerCapture(e.pointerId);
         drag.moved = true;
         gliding = false;
         region.dataset.dragging = "";
