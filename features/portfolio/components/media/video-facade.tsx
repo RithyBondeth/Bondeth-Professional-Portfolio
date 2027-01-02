@@ -51,7 +51,7 @@ export function VideoFacade(props: {
           />
           <span className="absolute inset-0 bg-gradient-to-t from-background/80 via-background/10 to-transparent" />
           <span className="absolute inset-0 flex items-center justify-center">
-            <span className="flex size-16 items-center justify-center rounded-full border border-primary/40 bg-background/80 backdrop-blur-sm transition-colors group-hover:border-primary group-hover:bg-primary-fill">
+            <span className="flex size-16 items-center justify-center rounded-full border border-primary/40 bg-background/80 transition-colors group-hover:border-primary group-hover:bg-primary-fill">
               <Play
                 aria-hidden
                 className="ml-0.5 size-6 fill-primary text-primary transition-colors group-hover:fill-primary-foreground group-hover:text-primary-foreground"

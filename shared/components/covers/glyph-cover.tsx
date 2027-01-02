@@ -3,6 +3,7 @@
 // Adapted from PrequelUI Animate Glyph Field (MIT) — https://prequeluianimate.terravidhal.me
 import Image from "next/image";
 import { useEffect, useRef, type ReactNode } from "react";
+import { canvasBudget, lightCanvas } from "@/shared/lib/canvas-budget";
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 import { coverColor, glyphs, glyphIndex, glow, scanner } from "./artwork";
 import styles from "./glyph-cover.module.css";
@@ -28,6 +29,7 @@ export function GlyphCover({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const budget = canvasBudget(30, 20);
     let frame = 0,
       last = 0,
       time = 0,
@@ -44,7 +46,10 @@ export function GlyphCover({
       width = host.clientWidth;
       height = host.clientHeight;
       if (!visible || !width || !height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        lightCanvas() ? 1.25 : 2,
+      );
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -75,10 +80,11 @@ export function GlyphCover({
       if (
         last &&
         (document.documentElement.hasAttribute("data-scrolling") ||
-          now - last < 33)
+          now - last < budget.interval)
       )
         return;
-      time += last ? Math.min(64, now - last) : 0;
+      const started = performance.now();
+      time += last ? Math.min(100, now - last) : 0;
       last = now;
       const scan = scanner(width, height, time);
       if (time >= nextPulse) {
@@ -117,6 +123,7 @@ export function GlyphCover({
         ctx.fillStyle = value < 0.42 ? base : accent;
         ctx.fillText(cell.char, x, y);
       }
+      budget.record(performance.now() - started);
       epoch = tick;
       if (!canvas.hasAttribute("data-active")) canvas.dataset.active = "";
     };

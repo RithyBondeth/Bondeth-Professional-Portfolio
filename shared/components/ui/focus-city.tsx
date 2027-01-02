@@ -442,8 +442,17 @@ export function FocusCity({
   );
   const hovered = blocks.find((block) => block.day.date === hover?.date);
   // Hiding keeps the last position, so the tooltip fades out in place and glides from there next time.
-  const hideHover = () =>
-    setHover((current) => current && { ...current, visible: false });
+  const hideHover = React.useCallback(() => {
+    setHover((current) =>
+      current?.visible ? { ...current, visible: false } : current,
+    );
+  }, []);
+  const tooltipVisible = hover?.visible;
+  React.useEffect(() => {
+    if (!tooltipVisible) return;
+    window.addEventListener("scroll", hideHover, { passive: true, once: true });
+    return () => window.removeEventListener("scroll", hideHover);
+  }, [tooltipVisible, hideHover]);
   const total = available.reduce((sum, block) => sum + block.minutes, 0);
   let streak = 0,
     bestStreak = 0;
@@ -663,29 +672,22 @@ export function FocusCity({
                   if (!block.future && !skipClick.current) selectDay(block.day);
                   skipClick.current = false;
                 }}
-                onPointerEnter={(event) => {
-                  if (
-                    !block.future &&
-                    !drag.current?.moved &&
-                    event.pointerType !== "touch"
-                  )
-                    setHover({
-                      date: block.day.date,
-                      ...pointerPosition(event),
-                      visible: true,
-                    });
-                }}
                 onPointerMove={(event) => {
+                  // Scrolling the SVG under a stationary pointer generates
+                  // pointerenter events for every passing building.
                   if (
-                    !block.future &&
-                    !drag.current?.moved &&
-                    event.pointerType !== "touch"
+                    block.future ||
+                    drag.current ||
+                    event.pointerType === "touch" ||
+                    isHovered ||
+                    document.documentElement.hasAttribute("data-scrolling")
                   )
-                    setHover({
-                      date: block.day.date,
-                      ...pointerPosition(event),
-                      visible: true,
-                    });
+                    return;
+                  setHover({
+                    date: block.day.date,
+                    ...pointerPosition(event),
+                    visible: true,
+                  });
                 }}
               >
                 <polygon
@@ -858,7 +860,7 @@ const styles = `
 .focus-city *,.focus-city *::before,.focus-city *::after{box-sizing:border-box}.focus-city button,.focus-city input{font:inherit;color:inherit}.focus-city button{transition:background .16s ease,color .16s ease,transform .16s ease}.focus-city button:active:not(:disabled){transform:translateY(1px)}.focus-city button:disabled{opacity:.3;cursor:default}.focus-city svg:not(.fc-chart){flex:none}.fc-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .fc-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:23px 24px 0}.fc-heading{display:flex;gap:11px;align-items:center;min-width:0}.fc-emblem{width:34px;height:34px;border:1px solid var(--fc-border);border-radius:9px;display:grid;place-items:center;background:var(--fc-subtle);flex:none}.fc-heading h2{font-size:15px;font-weight:500;letter-spacing:-.3px;line-height:1.3;margin:0}.fc-heading p{font-size:12px;line-height:1.4;color:var(--fc-muted);margin:4px 0 0}.fc-tools{display:flex;align-items:center;gap:8px;flex:none}.fc-range{display:flex;position:relative;align-items:center}.fc-switch{display:flex;padding:3px;background:var(--fc-subtle);border:1px solid var(--fc-border);border-radius:8px;gap:2px}.fc-switch button{display:flex;align-items:center;justify-content:center;gap:5px;border:0;background:transparent;border-radius:5px;height:25px;padding:0 8px;font-size:12px;color:var(--fc-muted)}.fc-switch button:hover{background:var(--fc-hover);color:var(--fc-ink)}.fc-switch button[aria-pressed=true]{background:var(--fc-selected);color:var(--fc-on-selected);box-shadow:0 1px 2px var(--fc-shadow)}.fc-switch button[aria-pressed=true]:hover{background:var(--fc-selected);color:var(--fc-on-selected)}
 .fc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:26px 24px 21px}.fc-stats>div{display:flex;flex-direction:column}.fc-stats>div+div{padding-left:22px;border-left:1px solid var(--fc-border)}.fc-stats span{color:var(--fc-muted);font-size:12px}.fc-stats strong{display:block;font-size:24px;line-height:1.35;font-weight:500;letter-spacing:-.8px;margin:3px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}.fc-stats em{font-size:15px;font-weight:400;font-style:normal;letter-spacing:-.2px}.fc-stats small{font-size:11px;color:var(--fc-muted)}
-.fc-plot-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 24px;color:var(--fc-muted);font-size:11px;min-height:23px}.fc-plot-header>span{display:flex;align-items:center;gap:6px}.fc-camera{height:24px;width:24px;border:0;background:transparent;display:grid;place-items:center;border-radius:5px;padding:0}.fc-camera:hover{background:var(--fc-hover)}.fc-plot{position:relative;margin:0 10px;touch-action:pan-y}.fc-chart{display:block;overflow:visible;user-select:none}.fc-plot[data-view=city] .fc-chart{cursor:grab}.fc-dragging .fc-chart{cursor:grabbing!important}.fc-block{--fc-top:var(--fc-empty)}.fc-block[data-level="1"]{--fc-top:var(--fc-green-1)}.fc-block[data-level="2"]{--fc-top:var(--fc-green-2)}.fc-block[data-level="3"]{--fc-top:var(--fc-green-3)}.fc-block[data-level="4"]{--fc-top:var(--fc-green-4)}.fc-roof{fill:var(--fc-top)}.fc-left{fill:color-mix(in srgb,var(--fc-top) 87%,var(--fc-ink) 13%)}.fc-right{fill:color-mix(in srgb,var(--fc-top) 72%,var(--fc-ink) 28%)}.fc-block{transition:transform .24s cubic-bezier(.2,.8,.3,1)}.fc-block.fc-hovered{transform:translateY(-4px)}.fc-plot[data-view=heatmap] .fc-block.fc-hovered{transform:translateY(-2px)}.fc-face{transition:filter .24s ease}.fc-hovered .fc-face{filter:brightness(1.1)}.fc-axis text{fill:var(--fc-muted);font-size:11px;font-family:inherit}.fc-tooltip{position:absolute;left:0;top:0;opacity:0;transition:opacity .18s ease,transform .16s cubic-bezier(.2,.8,.3,1);will-change:transform,opacity;min-width:150px;z-index:3;pointer-events:none;border:1px solid var(--fc-border);border-radius:8px;padding:8px 10px;box-shadow:0 4px 16px var(--fc-shadow);background:var(--fc-surface);display:flex;flex-direction:column;gap:2px;font-size:11px}.fc-tooltip-visible{opacity:1}@starting-style{.fc-tooltip-visible{opacity:0}}.fc-tooltip>span{color:var(--fc-muted)}.fc-tooltip>strong{font-size:13px;font-weight:500}.fc-tooltip small{font-size:11px;color:var(--fc-muted);font-weight:400}
+.fc-plot-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 24px;color:var(--fc-muted);font-size:11px;min-height:23px}.fc-plot-header>span{display:flex;align-items:center;gap:6px}.fc-camera{height:24px;width:24px;border:0;background:transparent;display:grid;place-items:center;border-radius:5px;padding:0}.fc-camera:hover{background:var(--fc-hover)}.fc-plot{position:relative;margin:0 10px;touch-action:pan-y}.fc-chart{display:block;overflow:visible;user-select:none}.fc-plot[data-view=city] .fc-chart{cursor:grab}.fc-dragging .fc-chart{cursor:grabbing!important}.fc-block{--fc-top:var(--fc-empty)}.fc-block[data-level="1"]{--fc-top:var(--fc-green-1)}.fc-block[data-level="2"]{--fc-top:var(--fc-green-2)}.fc-block[data-level="3"]{--fc-top:var(--fc-green-3)}.fc-block[data-level="4"]{--fc-top:var(--fc-green-4)}.fc-roof{fill:var(--fc-top)}.fc-left{fill:color-mix(in srgb,var(--fc-top) 87%,var(--fc-ink) 13%)}.fc-right{fill:color-mix(in srgb,var(--fc-top) 72%,var(--fc-ink) 28%)}.fc-block{transition:transform .24s cubic-bezier(.2,.8,.3,1)}.fc-block.fc-hovered{transform:translateY(-4px)}.fc-plot[data-view=heatmap] .fc-block.fc-hovered{transform:translateY(-2px)}.fc-hovered .fc-roof{stroke:var(--fc-ink);stroke-width:1}.fc-axis text{fill:var(--fc-muted);font-size:11px;font-family:inherit}.fc-tooltip{position:absolute;left:0;top:0;opacity:0;transition:opacity .18s ease,transform .16s cubic-bezier(.2,.8,.3,1);will-change:transform,opacity;min-width:150px;z-index:3;pointer-events:none;border:1px solid var(--fc-border);border-radius:8px;padding:8px 10px;box-shadow:0 4px 16px var(--fc-shadow);background:var(--fc-surface);display:flex;flex-direction:column;gap:2px;font-size:11px}.fc-tooltip-visible{opacity:1}@starting-style{.fc-tooltip-visible{opacity:0}}.fc-tooltip>span{color:var(--fc-muted)}.fc-tooltip>strong{font-size:13px;font-weight:500}.fc-tooltip small{font-size:11px;color:var(--fc-muted);font-weight:400}
 .fc-legend{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 24px 18px;font-size:11px;color:var(--fc-muted)}.fc-legend>div{display:flex;align-items:center;gap:4px}.fc-legend i{width:10px;height:10px;border-radius:2px;background:var(--fc-empty)}.fc-legend i[data-level="1"]{background:var(--fc-green-1)}.fc-legend i[data-level="2"]{background:var(--fc-green-2)}.fc-legend i[data-level="3"]{background:var(--fc-green-3)}.fc-legend i[data-level="4"]{background:var(--fc-green-4)}.fc-legend>div>span:first-child{margin-right:3px}.fc-legend>div>span:last-child{margin-left:3px}
 .fc-day-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 24px;border-top:1px solid var(--fc-border);background:var(--fc-subtle)}.fc-day-identity{display:flex;align-items:center;gap:10px;min-width:0}.fc-day-icon{display:grid;place-items:center;width:32px;height:32px;flex:none;border:1px solid var(--fc-border);background:var(--fc-surface);border-radius:8px;color:var(--fc-muted)}.fc-day-identity strong{display:block;font-weight:500;font-size:12px}.fc-day-identity div>span{display:block;color:var(--fc-muted);font-size:11px;font-variant-numeric:tabular-nums}.fc-middle-dot{padding:0 6px}.fc-day-nav{display:flex;gap:5px;align-items:center}.fc-day-nav>button{width:44px;height:44px;display:grid;place-items:center;background:var(--fc-surface);border:1px solid var(--fc-border);border-radius:6px;padding:0}.fc-day-nav>button:hover:not(:disabled){background:var(--fc-hover)}.fc-date-picker{margin-right:3px}
 .fc-sessions{border-top:1px solid var(--fc-border)}.fc-sessions summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:40px;padding:0 24px;color:var(--fc-muted);font-size:11px;transition:background .16s ease}.fc-sessions summary::-webkit-details-marker{display:none}.fc-sessions summary:hover{background:var(--fc-hover);color:var(--fc-ink)}.fc-sessions summary>svg{transition:transform .2s ease}.fc-sessions[open] summary>svg{transform:rotate(180deg)}.fc-session-list{padding:0 24px 12px;animation:fc-reveal .18s ease}.fc-session{display:flex;align-items:center;gap:9px;min-height:44px}.fc-session+.fc-session{border-top:1px solid var(--fc-border)}.fc-session-marker{width:5px;height:5px;background:var(--fc-green-3);border-radius:50%;flex:none}.fc-session>div{flex:1;min-width:0}.fc-session strong{display:block;font-size:12px;font-weight:400;overflow-wrap:anywhere}.fc-session a{color:inherit;text-decoration:none}.fc-session a:hover{text-decoration:underline;text-underline-offset:2px}.fc-session>div>span{display:block;color:var(--fc-muted);font-size:11px}.fc-session>span:last-child{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}.fc-empty{color:var(--fc-muted);font-size:12px;margin:3px 0 5px}.fc-sessions summary:active{background:var(--fc-hover)}

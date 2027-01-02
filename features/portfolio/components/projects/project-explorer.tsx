@@ -253,7 +253,6 @@ export function ProjectExplorer({
                       project={project}
                       dict={dict}
                       lang={lang}
-                      eagerPreview
                     />
                   ))}
                 </div>

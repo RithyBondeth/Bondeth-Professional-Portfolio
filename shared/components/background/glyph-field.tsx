@@ -1,5 +1,6 @@
 "use client";
 
+import { canvasBudget, lightCanvas } from "@/shared/lib/canvas-budget";
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 
 import { useEffect, useRef } from "react";
@@ -90,7 +91,7 @@ function hash(value: number) {
  * scramble into code characters, leaving a wake that fades behind it.
  *
  * Cost control: glyphs are blitted from a pre-rendered atlas, empty cells are
- * skipped, the loop is capped at 24fps (12 on touch devices), and requestAnimationFrame
+ * skipped, the loop is capped at 24fps on desktop, and requestAnimationFrame
  * stops when idle or hidden. Reduced motion renders one still frame.
  */
 export function GlyphField() {
@@ -102,10 +103,11 @@ export function GlyphField() {
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
-    const finePointer = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    ).matches;
-    const frameInterval = 1000 / (finePointer ? 24 : 12);
+    const interactive = window.matchMedia(
+      "(min-width: 768px) and (hover: hover) and (pointer: fine)",
+    );
+    const budget = canvasBudget(24, 15);
+    const still = () => reduceMotion || !interactive.matches;
 
     let theme = readTheme();
     let dpr = 1;
@@ -125,9 +127,9 @@ export function GlyphField() {
     let pointerY = -9999;
 
     const layout = () => {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, finePointer ? 1.5 : 1.25);
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, lightCanvas() ? 1 : 1.5);
       canvas.width = Math.round(width * dpr);
 
       const compact = width < 640;
@@ -139,7 +141,7 @@ export function GlyphField() {
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
       const columnWeight = new Float32Array(cols);
       for (let col = 0; col < cols; col++) {
-        const fromCentre = Math.abs(col / (cols - 1) - 0.5) * 2;
+        const fromCentre = Math.abs(col / Math.max(1, cols - 1) - 0.5) * 2;
         columnWeight[col] = 0.24 + 0.76 * Math.pow(fromCentre, 1.3);
       }
 
@@ -162,11 +164,13 @@ export function GlyphField() {
         grid;
       const elapsed = previousDraw
         ? Math.min(now - previousDraw, 100)
-        : frameInterval;
+        : budget.interval;
       // Advance only while active so resuming after a pause doesn't jump.
-      if (!reduceMotion) time += elapsed / 1000;
+      if (!still()) time += elapsed / 1000;
       previousDraw = now;
-      const retention = Math.pow(HEAT_DECAY, elapsed / (1000 / 30));
+      const retention = still()
+        ? 0
+        : Math.pow(HEAT_DECAY, elapsed / (1000 / 30));
       const baseAlpha = theme.dark ? 0.22 : 0.23;
       const srcW = cellW * dpr;
       const srcH = cellH * dpr;
@@ -195,7 +199,7 @@ export function GlyphField() {
           const index = row * cols + col;
 
           // Cursor heat: the lens, plus a decaying wake.
-          let warmth = finePointer ? heat[index] * retention : 0;
+          let warmth = heat[index] * retention;
           if (Math.abs(dy) < HOVER_RADIUS) {
             const dx = col * cellW + cellW / 2 - pointerX;
             if (Math.abs(dx) < HOVER_RADIUS) {
@@ -277,16 +281,18 @@ export function GlyphField() {
         frame = requestAnimationFrame(loop);
         return;
       }
-      if (now - lastFrame >= frameInterval) {
+      if (now - lastFrame >= budget.interval) {
         lastFrame = now;
+        const started = performance.now();
         draw(now);
+        budget.record(performance.now() - started);
         if (now >= animateUntil) return;
       }
       frame = requestAnimationFrame(loop);
     };
 
     const wake = () => {
-      if (!ready || document.hidden || reduceMotion) return;
+      if (!ready || document.hidden || still()) return;
       // Allow the cursor wake to fade before resting on the last frame.
       animateUntil = performance.now() + 1400;
       if (!frame) frame = requestAnimationFrame(loop);
@@ -296,7 +302,7 @@ export function GlyphField() {
       if (disposed) return;
       layout();
       ready = true;
-      if (reduceMotion) draw(0);
+      if (still()) draw(0);
       else wake();
     };
 
@@ -306,9 +312,11 @@ export function GlyphField() {
     fontReady.then(start, start);
 
     const onResize = () => {
-      lastFrame = 0;
+      if (!ready) return;
+      cancelAnimationFrame(frame);
+      frame = previousDraw = lastFrame = 0;
       layout();
-      if (reduceMotion) draw(0);
+      if (still()) draw(0);
       else wake();
     };
 
@@ -332,7 +340,7 @@ export function GlyphField() {
     const themeObserver = new MutationObserver(() => {
       theme = readTheme();
       if (grid) atlas = buildAtlas(grid.cellW, grid.cellH, dpr, theme);
-      if (reduceMotion) draw(0);
+      if (still()) draw(0);
       else wake();
     });
     themeObserver.observe(document.documentElement, {
@@ -348,19 +356,47 @@ export function GlyphField() {
     };
 
     document.addEventListener("visibilitychange", onVisibilityChange);
-    window.addEventListener("resize", onResize);
-    window.addEventListener("blur", onPointerLeave);
-    if (finePointer && !reduceMotion) {
-      window.addEventListener("pointermove", onPointerMove, { passive: true });
-      document.documentElement.addEventListener("pointerleave", onPointerLeave);
-    }
+    // The canvas uses the large viewport height on phones. Browser toolbar
+    // changes during a fling no longer rebuild the grid and glyph atlas.
+    const observer = new ResizeObserver(() => {
+      if (
+        canvas.width !== Math.round(canvas.clientWidth * dpr) ||
+        canvas.height !== Math.round(canvas.clientHeight * dpr)
+      )
+        onResize();
+    });
+    observer.observe(canvas);
+    const syncPointer = () => {
+      if (still()) {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("blur", onPointerLeave);
+        document.documentElement.removeEventListener(
+          "pointerleave",
+          onPointerLeave,
+        );
+        onPointerLeave();
+      } else {
+        window.addEventListener("pointermove", onPointerMove, {
+          passive: true,
+        });
+        window.addEventListener("blur", onPointerLeave);
+        document.documentElement.addEventListener(
+          "pointerleave",
+          onPointerLeave,
+        );
+      }
+      onResize();
+    };
+    interactive.addEventListener("change", syncPointer);
+    syncPointer();
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);
       themeObserver.disconnect();
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      window.removeEventListener("resize", onResize);
+      observer.disconnect();
+      interactive.removeEventListener("change", syncPointer);
       window.removeEventListener("blur", onPointerLeave);
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener(

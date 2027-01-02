@@ -123,7 +123,7 @@ export default async function LandingGithub(props: { lang: Locale }) {
               href={activity.profileUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-fx btn-fx-outline mt-7 inline-flex min-h-10 items-center gap-2 rounded-full border border-border/70 bg-background/55 px-4 text-xs font-semibold text-foreground backdrop-blur-sm hover:border-primary/50 hover:text-primary"
+              className="btn-fx btn-fx-outline mt-7 inline-flex min-h-10 items-center gap-2 rounded-full border border-border/70 bg-background/55 px-4 text-xs font-semibold text-foreground hover:border-primary/50 hover:text-primary"
             >
               <GitHubIcon aria-hidden className="size-3.5" />
               {github.profileCta}

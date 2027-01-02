@@ -19,10 +19,9 @@ export function ProjectCard(props: {
   project: Project;
   dict: Dictionary;
   lang: Locale;
-  eagerPreview?: boolean;
   featured?: boolean;
 }) {
-  const { project, dict, lang, eagerPreview, featured } = props;
+  const { project, dict, lang, featured } = props;
   const primary = getPrimaryLink(project);
   const featuredResult =
     project.visibility === "public" ? project.featuredResult : undefined;
@@ -40,12 +39,12 @@ export function ProjectCard(props: {
             fallback={dict.projects.previewUnavailable}
             openLabel={dict.projects.openPreview}
             closeLabel={dict.projects.closePreview}
-            eager={eagerPreview}
+            featured={featured}
           />
 
           {badge && (
             <div
-              className={`absolute right-3 top-3 flex items-center gap-1 rounded-lg border bg-background/80 px-2 py-1 backdrop-blur-sm ${
+              className={`absolute right-3 top-3 flex items-center gap-1 rounded-lg border bg-background/80 px-2 py-1 ${
                 badge.live ? "border-emerald-500/25" : "border-border/60"
               }`}
             >

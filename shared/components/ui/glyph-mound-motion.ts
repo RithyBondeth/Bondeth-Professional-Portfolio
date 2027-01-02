@@ -130,9 +130,23 @@ export function animateGlyphs(root: HTMLElement) {
     if (reuse) return;
     peak = Math.min(height * 0.58, prominent ? 69 : heading ? 38 : 26);
     center = rotating ? Math.min(width * 0.45, 235) : width / 2;
+    // A fling only needs the text nodes for opacity. Defer canvas readback
+    // until a particle actually needs the letter mask, then reuse it.
     words = phrases.map((phrase) =>
-      Array.from(phrase.querySelectorAll<HTMLElement>("[data-word]"), (word) =>
-        measure(word, rect),
+      Array.from(
+        phrase.querySelectorAll<HTMLElement>("[data-word]"),
+        (node) => {
+          let grains: Grain[] | undefined;
+          return {
+            node,
+            get grains() {
+              return (grains ??= measure(
+                node,
+                root.getBoundingClientRect(),
+              ).grains);
+            },
+          };
+        },
       ),
     );
   }
@@ -174,8 +188,9 @@ export function animateGlyphs(root: HTMLElement) {
     if (progress < 0 || progress > 1.47) return;
     // Thin only the in-flight effect. Cursor scatter keeps the full letter mask.
     const stride = scrollLinked ? 3 : 1;
-    for (let i = 0; i < word.grains.length; i += stride) {
-      const { x, y, seed, offset, bend } = word.grains[i];
+    const grains = word.grains;
+    for (let i = 0; i < grains.length; i += stride) {
+      const { x, y, seed, offset, bend } = grains[i];
       const age = progress - seed * 0.27;
       if (age < 0 || age > 1.2) continue;
       const q = smooth(age);

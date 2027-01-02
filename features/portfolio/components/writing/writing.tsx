@@ -84,7 +84,7 @@ export default async function LandingWriting(props: { lang: Locale }) {
             return (
               <article
                 key={lab.path}
-                className="card-interactive group flex h-full flex-col overflow-clip rounded-lg border border-border/60 bg-card/85 backdrop-blur-sm"
+                className="card-interactive group flex h-full flex-col overflow-clip rounded-lg border border-border/60 bg-card/85"
               >
                 <div className="relative grid h-44 place-items-center overflow-clip border-b border-border/50 bg-secondary/50 px-5">
                   <span
@@ -116,6 +116,7 @@ export default async function LandingWriting(props: { lang: Locale }) {
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3">
                     <Link
+                      prefetch={false}
                       href={`/${lang}${lab.path}`}
                       className="btn-fx btn-fx-primary inline-flex min-h-10 items-center gap-2 rounded-full bg-primary-fill px-4 text-xs font-semibold text-primary-foreground"
                     >
@@ -128,6 +129,7 @@ export default async function LandingWriting(props: { lang: Locale }) {
                     </Link>
                     {lab.writeUp ? (
                       <Link
+                        prefetch={false}
                         href={`/${lang}/blog/${lab.writeUp.slug}`}
                         title={lab.writeUp.title}
                         className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-field-muted-foreground transition-colors hover:text-primary"
@@ -160,9 +162,10 @@ export default async function LandingWriting(props: { lang: Locale }) {
             >
               {latest.map((post) => (
                 <Link
+                  prefetch={false}
                   key={post.slug}
                   href={`/${lang}/blog/${post.slug}`}
-                  className="card-interactive group flex h-full flex-col rounded-lg border border-border/60 bg-card/85 p-5 backdrop-blur-sm"
+                  className="card-interactive group flex h-full flex-col rounded-lg border border-border/60 bg-card/85 p-5"
                 >
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                     <time dateTime={post.date}>{formatDate(post.date)}</time>
@@ -212,8 +215,9 @@ export default async function LandingWriting(props: { lang: Locale }) {
 function SeeAll({ href, label }: { href: string; label: string }) {
   return (
     <Link
+      prefetch={false}
       href={href}
-      className="btn-fx btn-fx-outline inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-border/70 bg-background/55 px-4 text-xs font-semibold text-foreground backdrop-blur-sm hover:border-primary/50 hover:text-primary"
+      className="btn-fx btn-fx-outline inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-border/70 bg-background/55 px-4 text-xs font-semibold text-foreground hover:border-primary/50 hover:text-primary"
     >
       {label}
       <ArrowRight aria-hidden data-btn-arrow className="size-3.5" />

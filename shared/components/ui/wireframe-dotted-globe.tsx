@@ -1,5 +1,6 @@
 "use client";
 
+import { canvasBudget, lightCanvas } from "@/shared/lib/canvas-budget";
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 
 import {
@@ -275,7 +276,10 @@ export function WireframeDottedGlobe({
       size = Math.max(1, Math.floor(rect.width));
       radius = size * 0.43;
 
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        lightCanvas() ? 1.25 : 2,
+      );
       canvas.width = Math.round(size * dpr);
       canvas.height = Math.round(size * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -290,12 +294,14 @@ export function WireframeDottedGlobe({
     // Idle drift. The loop only runs while the globe is on screen (and rAF
     // already pauses in background tabs), so an off-screen globe costs nothing.
     const startedAt = performance.now();
+    const budget = canvasBudget(30, 20);
     let previousTime = startedAt;
     let frame = 0;
 
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
-      const delta = Math.min(32, now - previousTime);
+      if (now - previousTime < budget.interval) return;
+      const delta = Math.min(100, now - previousTime);
       previousTime = now;
 
       if (
@@ -306,6 +312,7 @@ export function WireframeDottedGlobe({
       )
         return;
 
+      const started = performance.now();
       const elapsed = now - startedAt;
       const drift = (elapsed / 18000) * Math.PI * 2;
       const targetLongitude = HOME_ROTATION[0] + Math.sin(drift) * 22;
@@ -315,6 +322,7 @@ export function WireframeDottedGlobe({
       rotation[1] += (targetLatitude - rotation[1]) * easeBack;
       projection.rotate(rotation);
       render();
+      budget.record(performance.now() - started);
     };
 
     const intersectionObserver = new IntersectionObserver(([entry]) => {

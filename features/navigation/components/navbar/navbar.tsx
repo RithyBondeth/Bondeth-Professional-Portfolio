@@ -147,7 +147,6 @@ export default function Navbar(props: { lang: Locale }) {
   const menuOpenRef = useRef(false);
   const menuToggleRef = useRef<HTMLButtonElement>(null);
   const hiddenRef = useRef(false);
-  const lastYRef = useRef(0);
   const onHome = pathname === `/${lang}`;
   const isExploreActive = EXPLORE_IDS.includes(activeSection);
 
@@ -185,13 +184,13 @@ export default function Navbar(props: { lang: Locale }) {
   }, [exploreOpen]);
 
   useEffect(() => {
-    menuOpenRef.current = menuOpen;
+    menuOpenRef.current = menuOpen || exploreOpen;
     // Opening the menu must always bring the bar back.
-    if (menuOpen && hiddenRef.current) {
+    if (menuOpenRef.current && hiddenRef.current) {
       hiddenRef.current = false;
       setNavHidden(false);
     }
-  }, [menuOpen]);
+  }, [menuOpen, exploreOpen]);
 
   useEffect(() => {
     const sectionIds = navLinks
@@ -210,6 +209,7 @@ export default function Navbar(props: { lang: Locale }) {
     // (including deferred images and content-visibility), not on every scroll.
     let positions: { id: string; top: number }[] = [];
     let dirty = true;
+    let anchor = window.scrollY;
     let reduced = isMotionReduced();
     let frame = 0;
     const update = () => {
@@ -217,29 +217,17 @@ export default function Navbar(props: { lang: Locale }) {
       const y = window.scrollY;
       setScrolled(y > 20);
 
-      // Hide the bar while scrolling down through the page, bring it back the
-      // moment the user scrolls up — classic focus-on-content pattern.
-      // Reduced motion keeps the bar permanently visible.
-      if (reduced) {
-        hiddenRef.current = false;
-        setNavHidden(false);
-      } else {
-        const goingDown = y > lastYRef.current + 6;
-        const goingUp = y < lastYRef.current - 6;
-        if (
-          goingDown &&
-          y > 400 &&
-          !menuOpenRef.current &&
-          !hiddenRef.current
-        ) {
-          hiddenRef.current = true;
-          setNavHidden(true);
-        } else if ((goingUp || y <= 400) && hiddenRef.current) {
-          hiddenRef.current = false;
-          setNavHidden(false);
-        }
+      // Measure travel from the last turning point. Small trackpad deltas
+      // add up, while a few pixels of jitter won't reverse the transition.
+      const pinned = reduced || menuOpenRef.current || y <= 400;
+      const hidden = hiddenRef.current;
+      const nextHidden = !pinned && (hidden ? y > anchor - 8 : y > anchor + 16);
+      if (pinned || nextHidden !== hidden) anchor = y;
+      else anchor = hidden ? Math.max(anchor, y) : Math.min(anchor, y);
+      if (nextHidden !== hidden) {
+        hiddenRef.current = nextHidden;
+        setNavHidden(nextHidden);
       }
-      lastYRef.current = y;
 
       const threshold = window.innerHeight * 0.35;
       let current = "";
@@ -355,12 +343,12 @@ export default function Navbar(props: { lang: Locale }) {
         hiddenRef.current = false;
         setNavHidden(false);
       }}
-      className={`fixed top-3 left-3 right-3 z-50 py-1 mx-auto max-w-6xl overflow-hidden rounded-2xl border backdrop-blur-xl transition-[background-color,border-color,box-shadow,transform] duration-300 ease-out lg:overflow-visible ${
+      className={`fixed top-3 left-3 right-3 z-50 py-1 mx-auto max-w-6xl overflow-hidden rounded-2xl border transition-[background-color,border-color,box-shadow,translate] duration-300 ease-out lg:overflow-visible ${
         navHidden ? "-translate-y-[calc(100%+1rem)]" : "translate-y-0"
       } ${
         scrolled || menuOpen
-          ? "border-border/70 bg-background/92 shadow-2xl shadow-black/12 dark:shadow-black/45"
-          : "border-border/45 bg-background/72 shadow-lg shadow-black/6"
+          ? "border-border/70 bg-background/97 shadow-2xl shadow-black/12 dark:shadow-black/45"
+          : "border-border/45 bg-background/90 shadow-lg shadow-black/6"
       }`}
     >
       <div className="mx-auto flex items-center justify-between px-4 py-2.5 sm:px-5">
@@ -410,7 +398,7 @@ export default function Navbar(props: { lang: Locale }) {
             <ul
               inert={!exploreOpen}
               aria-hidden={!exploreOpen}
-              className={`absolute left-0 top-full z-60 mt-2 flex min-w-40 origin-top flex-col gap-0.5 rounded-lg border border-border bg-background/95 p-1 shadow-xl shadow-black/10 backdrop-blur-md transition-[opacity,transform] duration-200 ease-out dark:shadow-black/40 ${
+              className={`absolute left-0 top-full z-60 mt-2 flex min-w-40 origin-top flex-col gap-0.5 rounded-lg border border-border bg-background/95 p-1 shadow-xl shadow-black/10 backdrop-blur-md transition-[opacity,translate] duration-200 ease-out dark:shadow-black/40 ${
                 exploreOpen
                   ? "translate-y-0 opacity-100"
                   : "pointer-events-none -translate-y-1 opacity-0"

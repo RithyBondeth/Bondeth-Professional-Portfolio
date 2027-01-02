@@ -33,14 +33,14 @@ export function ProjectMedia({
   project,
   fallback,
   detail = false,
-  eager = false,
+  featured = false,
   openLabel,
   closeLabel,
 }: {
   project: Project;
   fallback: string;
   detail?: boolean;
-  eager?: boolean;
+  featured?: boolean;
   openLabel: string;
   closeLabel: string;
 }) {
@@ -77,9 +77,13 @@ export function ProjectMedia({
           src={hasHero ? preview : (dimensions[preview]?.thumbnail ?? preview)}
           alt=""
           fill
-          loading={eager ? "eager" : "lazy"}
+          loading="lazy"
           unoptimized={!hasHero}
-          sizes="(min-width: 1200px) 560px, (min-width: 768px) 46vw, 90vw"
+          sizes={
+            featured
+              ? "(min-width: 1200px) 564px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 48px)"
+              : "(min-width: 1200px) 368px, (min-width: 1024px) calc(33.33vw - 32px), (min-width: 640px) calc(50vw - 36px), calc(100vw - 48px)"
+          }
           className="object-cover"
           data-card-media=""
         />

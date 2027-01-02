@@ -68,6 +68,7 @@ export function RevealFallback() {
       document.querySelectorAll(TARGETS).forEach((el) => {
         if (tracked.has(el)) return;
         tracked.add(el);
+        if (el.closest("[data-scroll-story]")) return;
         if (!root.classList.contains("reveal-js")) {
           const { top } = el.getBoundingClientRect();
           if (top < viewportBottom) {

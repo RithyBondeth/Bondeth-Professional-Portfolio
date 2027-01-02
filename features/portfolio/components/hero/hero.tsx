@@ -207,7 +207,7 @@ export default function LandingHero({ lang }: { lang: Locale }) {
               alt={lang === "km" ? "ហែម ឫទ្ធីបណ្ឌិត" : "Rithy Bondeth"}
               fill
               preload
-              sizes="(max-width: 1023px) 226px, (max-width: 1279px) 40vw, 465px"
+              sizes="(max-width: 1023px) 226px, (max-width: 1159px) calc(40.5vw - 45px), 409px"
               className="portrait-image z-10 object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             />
             <span aria-hidden className="portrait-scan z-30" />
@@ -220,7 +220,7 @@ export default function LandingHero({ lang }: { lang: Locale }) {
               className="!w-12 lg:!w-16"
             />
           </div>
-          <div className="hero-portrait-detail absolute bottom-[2%] right-0 rounded-full border border-border/60 bg-background/92 px-3 py-1.5 shadow-[0_12px_30px_rgb(0_0_0/.12)] backdrop-blur-xl lg:px-5 lg:py-2.5">
+          <div className="hero-portrait-detail absolute bottom-[2%] right-0 rounded-full border border-border/60 bg-background/92 px-3 py-1.5 shadow-[0_12px_30px_rgb(0_0_0/.12)] lg:px-5 lg:py-2.5">
             <div className="flex items-center gap-2.5">
               <span className="size-2.5 shrink-0 rounded-full bg-emerald-500" />
               <p className="text-xs font-semibold text-foreground sm:text-sm">

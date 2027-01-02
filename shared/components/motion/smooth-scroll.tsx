@@ -1,7 +1,11 @@
 "use client";
 
-import { isMotionReduced } from "@/shared/lib/motion-preference";
-import { useEffect } from "react";
+import {
+  isMotionReduced,
+  REDUCED_MOTION_QUERY,
+} from "@/shared/lib/motion-preference";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { MOTION } from "@/shared/lib/motion-timing";
 import { usePathname } from "next/navigation";
 
 /**
@@ -29,6 +33,28 @@ export function scrollToSection(id: string, animate = true) {
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const previousPath = useRef(pathname);
+
+  // Only soften client navigations. Leave initial paint, native hash jumps,
+  // the persistent navigation and the cover's own transform alone.
+  useLayoutEffect(() => {
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
+    const main = document.querySelector("#smooth-content main");
+    if (!main?.animate || isMotionReduced() || window.location.hash) return;
+    const entrance = main.animate([{ opacity: 0.76 }, { opacity: 1 }], {
+      id: "route-entrance",
+      duration: MOTION.fast,
+      easing: MOTION.easeFeedback,
+    });
+    const media = window.matchMedia(REDUCED_MOTION_QUERY);
+    const cancel = () => entrance.cancel();
+    media.addEventListener("change", cancel);
+    return () => {
+      media.removeEventListener("change", cancel);
+      cancel();
+    };
+  }, [pathname]);
 
   // One passive signal for decorative effects. No React renders are needed while scrolling.
   useEffect(() => {

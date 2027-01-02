@@ -879,7 +879,11 @@ html[lang="km"] .rag-lab h4 {
 
   /* Keep entrance delays on the reveal properties only. Cards that are also
      reveal targets retain their hover transitions without a stagger delay. */
-  html.reveal-js :is(.reveal-on-view, .reveal-heading, .stagger-on-view > *) {
+  /* Homepage content stays in its final position as the viewport moves. */
+  html.reveal-js
+    :is(.reveal-on-view, .reveal-heading, .stagger-on-view > *):not(
+      [data-scroll-story] *
+    ) {
     animation: none;
     --reveal-delay: calc(min(var(--rv-i, 0), 3) * 25ms);
     transition:
@@ -890,7 +894,8 @@ html[lang="km"] .rag-lab h4 {
 
   html.reveal-js
     :is(.reveal-on-view, .reveal-heading, .stagger-on-view > *):not(
-      .is-revealed
+      .is-revealed,
+      [data-scroll-story] *
     ) {
     opacity: 0;
     transform: translateY(10px);
@@ -1105,7 +1110,16 @@ main:not([data-scroll-story]) > section:not(:first-of-type, #projects) {
   opacity: var(--ambient-noise);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (max-width: 767px), (hover: none), (pointer: coarse) {
+  .ambient-glyphs {
+    height: 100lvh;
+  }
+  .ambient-glow {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .ambient-blob {
     will-change: transform;
   }
@@ -1124,16 +1138,11 @@ main:not([data-scroll-story]) > section:not(:first-of-type, #projects) {
   }
 }
 
-/* Hold decorative loops while the viewport moves. Keep interactive controls,
-   the technology marquee and the film independent of scroll state. */
-html[data-scrolling]
-  :is(
-    .ambient-blob,
-    .portrait-tech-track,
-    .hero-scroll,
-    svg[data-mood],
-    svg[data-mood] *
-  ) {
+/* Limit scroll invalidation to these layers. Matching every SVG descendant
+   forces style updates across the entire page at the start of a gesture. */
+html[data-scrolling] .ambient-blob,
+html[data-scrolling] .portrait-tech-track,
+html[data-scrolling] .hero-scroll {
   animation-play-state: paused !important;
 }
 
@@ -1835,11 +1844,8 @@ html[data-scrolling]
     var(--card-sheen) 50%,
     transparent 65%
   );
-  background-size: 250% 100%;
-  background-position: 100% 0;
-  transition:
-    opacity var(--motion-feedback) ease-out,
-    background-position 700ms var(--motion-ease);
+  /* Fade the highlight without repainting the gradient every frame. */
+  transition: opacity var(--motion-feedback) ease-out;
 }
 
 .card-interactive [data-card-arrow],
@@ -1861,7 +1867,6 @@ html[data-scrolling]
   }
   .card-interactive:hover::after {
     opacity: 1;
-    background-position: 0 0;
   }
   .card-interactive:hover [data-card-arrow] {
     transform: translateX(4px);
@@ -1924,10 +1929,10 @@ html[data-scrolling]
 }
 
 .project-card {
-  --card-lift: -7px;
+  --card-lift: -4px;
   transition:
     var(--card-hover-transition),
-    transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+    transform var(--motion-feedback) var(--motion-ease);
 }
 
 .project-card::after {
@@ -1941,7 +1946,7 @@ html[data-scrolling]
 }
 
 .project-card .project-card-preview [data-card-media] {
-  transition: transform 650ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 380ms var(--motion-ease);
 }
 
 .project-card-title {
@@ -1978,7 +1983,7 @@ html[data-scrolling]
   }
 
   .project-card:hover .project-card-preview [data-card-media] {
-    transform: scale(1.055);
+    transform: scale(1.035);
   }
 }
 
@@ -2051,6 +2056,20 @@ html[data-scrolling]
    like it depressed too, and :active does not stick the way :hover does. */
 .btn-fx:active:not(:disabled) {
   translate: 0 1px;
+  transition-duration: 80ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .btn-fx:active:not(:disabled) {
+    scale: 0.98;
+  }
+  .project-card-preview button span {
+    transition: scale var(--motion-fast) var(--motion-ease-feedback);
+  }
+  .project-card-preview button:active span {
+    scale: 0.9;
+    transition-duration: 80ms;
+  }
 }
 
 .btn-fx-primary::after {
