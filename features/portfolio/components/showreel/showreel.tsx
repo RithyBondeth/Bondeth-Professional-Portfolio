@@ -24,25 +24,48 @@ export default function LandingShowreel({ lang }: { lang: Locale }) {
   const teaserRef = useRef<HTMLVideoElement>(null);
   const filmRef = useRef<HTMLVideoElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [previewReady, setPreviewReady] = useState(false);
   const [filmOpen, setFilmOpen] = useState(false);
 
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
+    // Avoid starting a video download while passing through the section.
+    // Once playing, keep it running through small scroll adjustments.
+    let timer = 0;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        window.removeEventListener("scroll", schedule);
+        setPreviewReady(true);
+      }, 180);
+    };
+    const cancel = () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", schedule);
+    };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.25);
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
+          window.addEventListener("scroll", schedule, { passive: true });
+          schedule();
+        } else {
+          cancel();
+          setPreviewReady(false);
+        }
       },
       { threshold: 0.25 },
     );
     observer.observe(stage);
-    return () => observer.disconnect();
+    return () => {
+      cancel();
+      observer.disconnect();
+    };
   }, []);
 
   // The preview is decorative. Keep it muted and pause it when the page or film
   // is out of view. Reduced-motion visitors continue to see the poster.
-  const previewEnabled = !reducedMotion && visible;
+  const previewEnabled = !reducedMotion && previewReady;
   useEffect(() => {
     const teaser = teaserRef.current;
     if (!teaser) return;

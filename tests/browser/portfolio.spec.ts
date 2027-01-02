@@ -572,11 +572,35 @@ test("the showreel keeps playback controls inside the film dialog", async ({
   await expect(film).toBeHidden();
 });
 
+test("slow upward scrolling reveals the navigation without flickering", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/en");
+  await expect(page.locator("html")).toHaveClass(/reveal-js/);
+  const nav = page.locator("nav.fixed").first();
+  await expect(nav).toHaveCSS("transition-property", /translate/);
+  await page.evaluate(() => window.scrollTo(0, 650));
+  await expect(nav).not.toBeInViewport();
+  await page.evaluate(async () => {
+    for (let i = 0; i < 12; i++) {
+      window.scrollBy(0, -2);
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  await expect(nav).toBeInViewport({ ratio: 0.95 });
+});
+
 test("fast scrolling keeps section positions stable and restores idle motion", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 1360, height: 850 });
+  const previews: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/bondeth-studio-preview.mp4"))
+      previews.push(request.url());
+  });
   await page.goto("/en");
   await expect(page.locator("html")).toHaveClass(/reveal-js/);
   const result = await page.evaluate(async () => {
@@ -592,6 +616,7 @@ test("fast scrolling keeps section positions stable and restores idle motion", a
     }
     return { fast, drift: Math.abs(top() - initial) };
   });
+  expect(previews).toEqual([]);
   expect(result.fast).toBe(true);
   expect(result.drift).toBeLessThan(10);
   await expect(page.locator("html")).not.toHaveAttribute("data-scrolling");

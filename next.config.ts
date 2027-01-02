@@ -7,6 +7,9 @@ const nextConfig: NextConfig = {
 
   images: {
     qualities: [75, 90],
+    // Bridge the 384–640px gap for portraits and the 1200–1920px gap for artwork.
+    imageSizes: [32, 48, 64, 96, 128, 256, 384, 480, 576],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1440, 1920, 2048, 3840],
     // Default is ['image/webp'] alone. AVIF lands 20-30% under WebP at the
     // same quality, which is worth having when the project previews are
     // multi-megabyte screenshots. Order matters: the first format the

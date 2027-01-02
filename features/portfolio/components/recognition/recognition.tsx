@@ -121,7 +121,7 @@ export default function LandingRecognition(props: { lang: Locale }) {
                               className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
                             />
                             {Boolean(item.certificate) && index === 0 && (
-                              <span className="absolute inset-x-1 bottom-1 truncate rounded bg-background/85 px-1.5 py-0.5 text-center font-mono text-[10px] text-foreground backdrop-blur-sm">
+                              <span className="absolute inset-x-1 bottom-1 truncate rounded bg-background/85 px-1.5 py-0.5 text-center font-mono text-[10px] text-foreground">
                                 {copy.certificateLabel}
                               </span>
                             )}

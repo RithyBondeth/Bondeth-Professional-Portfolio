@@ -59,7 +59,7 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
     <footer className="relative overflow-hidden border-t border-border/55 bg-background [--muted-foreground:var(--field-muted-foreground)]">
       <div className="relative mx-auto max-w-6xl border-x border-border/60">
         <div className="relative px-6 pt-12 sm:pt-16">
-          <div className="flex flex-col gap-6 rounded-3xl border border-border/65 bg-background/65 p-6 shadow-sm backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="flex flex-col gap-6 rounded-3xl border border-border/65 bg-background/65 p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-primary">
                 {dict.footer.ctaEyebrow}
@@ -69,6 +69,7 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
               </h2>
             </div>
             <Link
+              prefetch={false}
               href={`/${lang}#contact`}
               onClick={(event) => handleNavClick(event, "/#contact")}
               className="btn-fx btn-fx-primary inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-fill px-5 py-3 font-mono text-xs font-semibold text-primary-foreground"
@@ -81,6 +82,7 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 py-12 sm:py-14 lg:grid-cols-[1.45fr_0.75fr_0.75fr_1fr] lg:gap-12">
             <div className="col-span-2 lg:col-span-1">
               <Link
+                prefetch={false}
                 href={`/${lang}`}
                 aria-label={siteConfig.name}
                 className="inline-flex"
@@ -155,6 +157,7 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
                   .map(({ href }) => (
                     <li key={href}>
                       <Link
+                        prefetch={false}
                         href={localizeHref(href, lang)}
                         onClick={(event) => handleNavClick(event, href)}
                         className="text-xs text-field-muted-foreground transition-colors hover:text-primary"
@@ -173,6 +176,7 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
               <ul className="mt-4 space-y-2.5 text-xs">
                 <li>
                   <Link
+                    prefetch={false}
                     href={`/${lang}/projects`}
                     className="text-field-muted-foreground transition-colors hover:text-primary"
                   >
@@ -181,6 +185,7 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
                 </li>
                 <li>
                   <Link
+                    prefetch={false}
                     href={`/${lang}/labs`}
                     className="text-field-muted-foreground transition-colors hover:text-primary"
                   >
@@ -189,6 +194,7 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
                 </li>
                 <li>
                   <Link
+                    prefetch={false}
                     href={`/${lang}/blog`}
                     className="text-field-muted-foreground transition-colors hover:text-primary"
                   >
@@ -197,6 +203,7 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
                 </li>
                 <li>
                   <Link
+                    prefetch={false}
                     href={`/${lang}/news`}
                     className="text-field-muted-foreground transition-colors hover:text-primary"
                   >
@@ -205,6 +212,7 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
                 </li>
                 <li>
                   <Link
+                    prefetch={false}
                     href={`/${lang}/resume`}
                     className="text-field-muted-foreground transition-colors hover:text-primary"
                   >
@@ -238,12 +246,14 @@ export default function Footer(props: { lang: Locale; initialYear: number }) {
                 © {year} {siteConfig.name}. {dict.footer.rights}
               </span>
               <Link
+                prefetch={false}
                 href={`/${lang}/privacy`}
                 className="pointer-events-auto transition-colors hover:text-primary"
               >
                 {dict.footer.privacy}
               </Link>
               <Link
+                prefetch={false}
                 href={`/${lang}/terms`}
                 className="pointer-events-auto transition-colors hover:text-primary"
               >

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useTheme } from "@/shared/components/theme/theme-provider";
+import { canvasBudget } from "@/shared/lib/canvas-budget";
 import { useReducedMotion } from "@/shared/hooks/use-reduced-motion";
 
 const layers = 7;
@@ -225,6 +226,8 @@ export function RidgelineDitherFooter({ lang }: { lang: "en" | "km" }) {
 
     let raf = 0;
     let visible = false;
+    let needsLayout = true;
+    const budget = canvasBudget(24, 12);
     let lastDraw = 0;
     const pointerMedia = window.matchMedia(
       "(hover: hover) and (pointer: fine)",
@@ -434,15 +437,20 @@ export function RidgelineDitherFooter({ lang }: { lang: "en" | "km" }) {
     const loop = (now: number) => {
       raf = 0;
       if (!visible) return;
-      const interval = 1000 / (pointerMedia.matches ? 24 : 12);
       if (
-        now - lastDraw >= interval &&
+        (needsLayout || now - lastDraw >= budget.interval) &&
         !document.documentElement.hasAttribute("data-scrolling")
       ) {
+        if (needsLayout) {
+          layout();
+          needsLayout = false;
+        }
+        const started = performance.now();
         draw(now);
+        budget.record(performance.now() - started);
         lastDraw = now;
       }
-      if (!reduced) raf = requestAnimationFrame(loop);
+      if (!reduced || needsLayout) raf = requestAnimationFrame(loop);
     };
 
     const onMove = (event: PointerEvent) => {
@@ -468,10 +476,11 @@ export function RidgelineDitherFooter({ lang }: { lang: "en" | "km" }) {
       windV += tx < cols / 2 ? 1.4 : -1.4;
     };
 
+    // Keep the last bitmap across viewport crossings. Even the first
+    // terrain allocation and noise pass must wait for the gesture to end.
     const resize = new ResizeObserver(() => {
-      if (!visible) return;
-      layout();
-      draw(performance.now());
+      needsLayout = true;
+      if (visible && !raf) raf = requestAnimationFrame(loop);
     });
     const intersection = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -484,10 +493,7 @@ export function RidgelineDitherFooter({ lang }: { lang: "en" | "km" }) {
       const now = performance.now();
       revealAt.current ??= reduced ? now - 2700 : now;
       lastTick = now;
-      layout();
-      draw(now);
-      lastDraw = now;
-      if (!reduced && !raf) raf = requestAnimationFrame(loop);
+      if ((!reduced || needsLayout) && !raf) raf = requestAnimationFrame(loop);
     });
     resize.observe(scene);
     intersection.observe(scene);

@@ -56,16 +56,6 @@ export default function LandingSkills({ lang }: { lang: Locale }) {
               );
             })}
           </MarqueeRegion>
-          {["left", "right"].map((side) => (
-            <div key={side} className={`technology-blur ${side}`} aria-hidden>
-              {[1, 2, 4, 7].map((radius) => (
-                <span
-                  key={radius}
-                  style={{ backdropFilter: `blur(${radius}px)` }}
-                />
-              ))}
-            </div>
-          ))}
         </div>
       </div>
     </section>

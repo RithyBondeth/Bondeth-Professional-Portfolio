@@ -20,11 +20,12 @@ export function AmbientPointerGlow() {
   useEffect(() => {
     const glow = document.getElementById("ambient-glow");
     if (!glow) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches)
-      return;
+    const interactive = window.matchMedia(
+      "(min-width: 768px) and (hover: hover) and (pointer: fine)",
+    );
     if (reduceMotion) return;
 
-    const half = glow.offsetWidth / 2;
+    let half = glow.offsetWidth / 2;
     let targetX = window.innerWidth / 2;
     let targetY = window.innerHeight / 3;
     let x = targetX;
@@ -42,19 +43,28 @@ export function AmbientPointerGlow() {
     };
 
     const onPointerMove = (event: PointerEvent) => {
+      if (!interactive.matches || event.pointerType === "touch") return;
       targetX = event.clientX;
       targetY = event.clientY;
-      glow.dataset.active = "";
+      if (!glow.hasAttribute("data-active")) glow.dataset.active = "";
       if (!frame) frame = requestAnimationFrame(tick);
     };
 
     const onLeave = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
       delete glow.dataset.active;
     };
+    const resize = () => {
+      onLeave();
+      half = glow.offsetWidth / 2;
+    };
+    interactive.addEventListener("change", resize);
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
+      interactive.removeEventListener("change", resize);
       window.removeEventListener("pointermove", onPointerMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       if (frame) cancelAnimationFrame(frame);

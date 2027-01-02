@@ -28,7 +28,7 @@ export function TechBadges(props: {
   const chip =
     size === "sm"
       ? "gap-1.5 px-2 py-1 text-[10px]"
-      : "gap-2 px-2.5 py-1.5 text-xs";
+      : "gap-2 px-2.5 py-1.5 text-[11px]";
   const glyph = size === "sm" ? "size-3" : "size-3.5";
 
   return (
@@ -49,7 +49,7 @@ export function TechBadges(props: {
                   : undefined
               }
               className={cn(
-                "tech-badge inline-flex items-center rounded-lg border border-border/60 bg-background font-mono text-muted-foreground",
+                "tech-badge inline-flex items-center rounded-lg border border-border/60 bg-background font-mono font-light text-muted-foreground",
                 chip,
               )}
             >

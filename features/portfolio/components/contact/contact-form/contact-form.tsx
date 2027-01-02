@@ -223,6 +223,7 @@ export default function ContactForm(props: { lang: Locale }) {
       <p className="text-center text-[10px] leading-5 text-muted-foreground">
         {t.privacyNotice}{" "}
         <Link
+          prefetch={false}
           href={`/${lang}/privacy`}
           className="underline decoration-border underline-offset-4 transition-colors hover:text-primary"
         >

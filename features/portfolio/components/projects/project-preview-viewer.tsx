@@ -16,7 +16,8 @@ export function ProjectPreviewViewer({
   closeLabel: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [isOpen, setIsOpen] = useState(false);
+  // Reuse the already decoded inline image until the larger source is ready.
+  const [placeholder, setPlaceholder] = useState<string | null>(null);
 
   return (
     <>
@@ -25,9 +26,11 @@ export function ProjectPreviewViewer({
         aria-haspopup="dialog"
         aria-label={`${openLabel}: ${title}`}
         title={openLabel}
-        onClick={() => {
+        onClick={(event) => {
+          const preview =
+            event.currentTarget.parentElement?.querySelector("img");
+          setPlaceholder(preview?.currentSrc ?? "");
           dialog.current?.showModal();
-          setIsOpen(true);
         }}
         className="group/expand absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
       >
@@ -38,7 +41,7 @@ export function ProjectPreviewViewer({
       <dialog
         ref={dialog}
         aria-label={`${openLabel}: ${title}`}
-        onClose={() => setIsOpen(false)}
+        onClose={() => setPlaceholder(null)}
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overscroll-contain overflow-hidden bg-neutral-950 text-white backdrop:bg-neutral-950"
       >
         <div className="grid h-full grid-rows-[auto_minmax(0,1fr)]">
@@ -54,14 +57,28 @@ export function ProjectPreviewViewer({
               <X aria-hidden size={20} />
             </button>
           </div>
-          {isOpen && (
+          {placeholder !== null && (
             <div className="relative mx-2 mb-2 sm:mx-5 sm:mb-5">
+              {placeholder && (
+                <Image
+                  src={placeholder}
+                  alt=""
+                  fill
+                  unoptimized
+                  loading="eager"
+                  className="object-contain"
+                />
+              )}
               <Image
                 src={src}
                 alt={title}
                 fill
-                unoptimized
+                sizes="calc(100vw - 16px)"
                 loading="eager"
+                fetchPriority="high"
+                onLoad={() =>
+                  setPlaceholder((value) => (value === null ? null : ""))
+                }
                 className="object-contain"
               />
             </div>

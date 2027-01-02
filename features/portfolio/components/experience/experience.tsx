@@ -111,7 +111,7 @@ export default function LandingExperience(props: { lang: Locale }) {
 
       {/* Organizations Section */}
       <div className="mx-auto mt-20 w-full">
-        <div className="overflow-hidden rounded-2xl border border-border/50 bg-card/50 py-6 shadow-[0_24px_70px_rgb(0_0_0/.06)] backdrop-blur-sm sm:py-8">
+        <div className="overflow-hidden rounded-2xl border border-border/50 bg-card/85 py-6 shadow-[0_24px_70px_rgb(0_0_0/.06)] sm:py-8">
           <div className="mb-5 flex flex-col items-center gap-2 px-6 text-center sm:mb-7">
             <p className="text-sm font-semibold tracking-[-.01em] text-foreground sm:text-base">
               {dict.experience.organizations}

@@ -33,8 +33,7 @@
   gap: 1.25rem 2rem;
   padding-inline: 1rem;
 }
-.technology-row ul[aria-hidden],
-.technology-blur {
+.technology-row ul[aria-hidden] {
   display: none;
 }
 .technology-row .marquee-track {
@@ -44,16 +43,16 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  font-size: clamp(0.92rem, 1.4vw, 1.125rem);
-  font-weight: 600;
-  letter-spacing: -0.035em;
+  font-size: clamp(0.75rem, 1vw, 0.875rem);
+  font-weight: 300;
+  letter-spacing: normal;
   line-height: 1.25;
   white-space: nowrap;
   user-select: none;
 }
 .skill-badge-icon {
-  width: 1.55em;
-  height: 1.55em;
+  width: 1.5rem;
+  height: 1.5rem;
   flex: none;
   color: var(--brand-light);
 }
@@ -82,41 +81,14 @@
       gap: 52px;
       padding-inline: 26px;
     }
-    & .technology-blur {
-      display: block;
-      position: absolute;
-      inset-block: 1px;
-      width: min(14%, 10rem);
-      pointer-events: none;
-    }
-    & .technology-blur.left {
-      left: 0;
-      --edge: to left;
-    }
-    & .technology-blur.right {
-      right: 0;
-      --edge: to right;
-    }
-    & .technology-blur span {
-      position: absolute;
-      inset: 0;
+    /* Fade the moving rows at the edges without filtering each frame. */
+    & [data-draggable] {
       mask-image: linear-gradient(
-        var(--edge),
-        transparent var(--start),
-        black calc(var(--start) + 30%)
+        to right,
+        transparent,
+        black 10% 90%,
+        transparent
       );
-    }
-    & .technology-blur span:nth-child(1) {
-      --start: 0%;
-    }
-    & .technology-blur span:nth-child(2) {
-      --start: 25%;
-    }
-    & .technology-blur span:nth-child(3) {
-      --start: 50%;
-    }
-    & .technology-blur span:nth-child(4) {
-      --start: 70%;
     }
   }
 }
